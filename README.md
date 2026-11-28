@@ -14,7 +14,7 @@ Editor de video vertical (1080×1920) con Claude: tú grabas, Claude edita con e
 ## Instalar
 En Claude Code:
 ```
-/plugin marketplace add <ruta-o-repositorio-de-este-plugin>
+/plugin marketplace add jonathanariasv-alt/estilo-jhotto-arve
 /plugin install estilo-jhotto-arve@estilo-jhotto-arve
 ```
 Después abre Claude Code en la carpeta donde quieres trabajar y escribe: **configurar**.
