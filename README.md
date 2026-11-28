@@ -4,7 +4,7 @@ Editor de video vertical (1080×1920) con Claude: tú grabas, Claude edita con e
 
 ## Qué trae
 - **3 skills**
-  - `configurar` — instala y verifica todo (FFmpeg, Node, Python con numpy, HyperFrames 0.9.102, gl-transitions, fuentes), arma tu carpeta de trabajo y hace un render de prueba. Tú no abres ninguna terminal.
+  - `configurar` — instala y verifica todo (FFmpeg, Node, Python con numpy, HyperFrames 0.9.102, transcripción local en español con Parakeet, recorte de persona, gl-transitions, fuentes), arma tu carpeta de trabajo y hace un render de prueba. Tú no abres ninguna terminal.
   - `editar-mi-estilo` — el flujo de 7 fases: análisis → look → ideas → hoja de edición → fotos de control → **tu "dale"** → render con medición → aprendizajes.
   - `recetas` — persona dinámica, explicador con datos, collage editorial y cierre con CTA.
 - **146 efectos aprobados** en 9 grupos (cámara, transiciones de corte, papel, trazos a mano, títulos, datos, interfaz, cierre y golpes, 40 transiciones gl), cada uno con su vitrina.
@@ -40,9 +40,14 @@ tu-carpeta/
 ## Requisitos
 - Windows 10/11 (con winget) o macOS (con Homebrew). Linux funciona con su gestor de paquetes.
 - Internet solo para instalar y para cargar GSAP al renderizar.
+- Unos 1,5 GB libres para los modelos locales (transcripción ~640 MB, recorte de persona ~170 MB, onnxruntime ~240 MB), descargados una sola vez.
 
 ## Versión
-1.0.0 · HyperFrames fijo en **0.9.102** · gl-transitions 3.4.0 · Fontsource 5.3.0.
+1.0.1 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
+
+### Cambios
+- **1.0.1** — `configurar` instala y prueba la transcripción local (Parakeet) y el modelo de recorte de persona, y comprueba que FFmpeg traiga `zscale` (HDR→SDR). `editar-mi-estilo` transcribe siempre con `--engine parakeet -l es`.
+- **1.0.0** — primera versión.
 
 ## Licencia
 Uso personal, prohibido revender (`LICENSE`). Los videos que hagas son tuyos. Componentes de terceros con su propia licencia: `LICENCIAS.md`.

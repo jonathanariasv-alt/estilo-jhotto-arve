@@ -20,6 +20,7 @@ El objetivo no es "editar bien": es que cada video quede **al nivel de las vitri
 
 ## 2. Herramientas (todo gratis y local)
 - **HyperFrames, versión fija 0.9.102.** Siempre `npx --yes hyperframes@0.9.102 <comando>` desde `Componentes/` (render, snapshot, lint, transcribe, remove-background). Render SIEMPRE local.
+- **Transcripción:** `transcribe --engine parakeet -l es` (modelo Parakeet local, lo instala `configurar`). Nunca whisper ni servicios de pago.
 - **FFmpeg** para color, cortes, escalas, audio y medición.
 - **Python con numpy** para medir: paleta, cara, huecos, movimiento (`Componentes/medir.py`, `Componentes/tools/cara.py`). No hace falta opencv.
 - **Node** para los scripts de `Componentes/tools/` (`preparar_clip.mjs`, `clip_prueba.mjs`).

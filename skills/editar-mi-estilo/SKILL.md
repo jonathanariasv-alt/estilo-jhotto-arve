@@ -10,7 +10,7 @@ Este flujo es **cerrado**: no se inventan estilos, efectos ni gráficos fuera de
 ## Antes de empezar (siempre)
 1. Lee completos, en este orden de prioridad: `aprendizajes.md` → `CLAUDE.md` → `estilo.md`. Si chocan, manda ese orden.
 2. Ten a mano `catalogo.md` (lo permitido) y `Componentes/biblioteca.md` (lo aprobado, por defecto de cada familia y uso limitado).
-3. Si falta alguna herramienta o la carpeta `Componentes/`, corre primero la skill `configurar`.
+3. Si falta alguna herramienta, el modelo de transcripción (`npx --yes hyperframes@0.9.102 models list` → `parakeet … installed`) o la carpeta `Componentes/`, corre primero la skill `configurar`.
 4. HyperFrames SIEMPRE fijo: `npx --yes hyperframes@0.9.102 <comando>`, desde `Componentes/`.
 5. Temporales y fotos sueltas solo en `Componentes/_tmp/`. Nunca en carpetas temporales del sistema.
 
@@ -18,7 +18,7 @@ Nombres: `<video>` = nombre del archivo sin extensión. Todo lo intermedio va en
 
 ## Fase 1 — Análisis → `Trabajo/<video>/analisis.md`
 1. **Material:** si el clip es HDR (iPhone: `color_transfer` = `arib-std-b67` o `smpte2084`), pásalo a SDR Rec.709 antes de medir (`zscale … tonemap=mobius`, igual que `tools/preparar_clip.mjs`). Escala 1080×1920, 30 p → `Componentes/assets/<video>/base.mp4`.
-2. **Transcripción** por palabra: `npx --yes hyperframes@0.9.102 transcribe assets/<video>/base.mp4` (local). Corrige nombres, marcas y tildes.
+2. **Transcripción** por palabra (Parakeet, local y gratis): `npx --yes hyperframes@0.9.102 transcribe assets/<video>/base.mp4 --engine parakeet -l es -d ../Trabajo/<video>` → `Trabajo/<video>/transcript.json`. Corrige nombres, marcas, tildes y puntuación, y guarda la versión corregida como `Trabajo/<video>/transcripcion.json`. Si dice que Parakeet no está instalado, corre la skill `configurar` (no uses whisper ni servicios de pago).
 3. **Cortes:** arranques en falso, repeticiones y silencios > 0,4 s (deja 0,1 s de aire).
 4. **Paleta de 5** (base oscura, base clara, neutro claro, acento 1, acento 2) medida del outfit, producto y fondo, con contraste comprobado (≥ 4,5:1 en textos). Anota qué pares NO pasan.
 5. **Cara y zona prohibida por segundo:** extrae un cuadro por segundo a 270×480 en `rgb24` como `c_<t>.rgb` (`ffmpeg -ss <t> -i base.mp4 -frames:v 1 -vf scale=270:480 -f rawvideo -pix_fmt rgb24 c_<t>.rgb`) y corre `python tools/cara.py <carpeta> <n_segundos> Trabajo/<video>/cara.json`. Zona prohibida = cabeza (con pelo) + 8 % a los lados y abajo + 150 px sobre el pelo.

@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Marketplace del Estilo Jhotto Arve (un solo plugin).",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "plugins": [
     {
       "name": "estilo-jhotto-arve",
       "source": "./",
       "description": "Editor de video vertical con el Estilo Jhotto Arve: 7 fases, 146 efectos aprobados, recetas y medición de calidad. Todo local y gratis.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Jhotto Arve"
       }

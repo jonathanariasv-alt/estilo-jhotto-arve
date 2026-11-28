@@ -1,6 +1,6 @@
 ---
 name: configurar
-description: Instala y verifica todo lo que necesita el Estilo Jhotto Arve (FFmpeg, Node, Python con numpy, HyperFrames 0.9.102, gl-transitions y fuentes), copia las reglas y la biblioteca de componentes a la carpeta de trabajo del usuario y termina con un render de prueba. Úsala la primera vez, cuando el usuario diga "configurar", "instalar el estilo", o cuando falte alguna herramienta.
+description: Instala y verifica todo lo que necesita el Estilo Jhotto Arve (FFmpeg, Node, Python con numpy, HyperFrames 0.9.102, transcripción local Parakeet, recorte de persona, gl-transitions y fuentes), copia las reglas y la biblioteca de componentes a la carpeta de trabajo del usuario y termina con un render de prueba. Úsala la primera vez, cuando el usuario diga "configurar", "instalar el estilo", o cuando falte alguna herramienta.
 ---
 
 # Configurar el Estilo Jhotto Arve
@@ -14,6 +14,7 @@ Haz TÚ todo el trabajo: el usuario nunca abre una terminal ni corre comandos. H
 ## 1. Detecta el sistema
 - Windows: usa `winget`. Mac: usa Homebrew (`brew`). Linux: el gestor de paquetes del sistema (apt, dnf).
 - Revisa primero qué ya existe: `ffmpeg -version`, `ffprobe -version`, `node -v` (necesita ≥ 18), `npm -v`, `python --version` o `python3 --version`. Instala solo lo que falte.
+- FFmpeg debe traer el filtro `zscale` (pasa los clips HDR del iPhone a SDR en la Fase 1 y en `preparar_clip.mjs`): `ffmpeg -hide_banner -filters` debe listar `zscale`. Las versiones de winget (Gyan) y Homebrew lo traen; en Linux, si falta, instala un FFmpeg estático completo (johnvansickle.com).
 
 ## 2. Instala lo que falte (todo gratis)
 | Herramienta | Windows (winget) | Mac (Homebrew) |
@@ -54,7 +55,12 @@ Dentro de `TRABAJO/Componentes/`:
 3. `npx --yes hyperframes@0.9.102 --version` → debe decir `0.9.102`.
 4. `npx --yes hyperframes@0.9.102 skills` → instala las skills de HyperFrames (hyperframes, hyperframes-cli, hyperframes-registry, media-use…).
 5. `npx --yes hyperframes@0.9.102 doctor` → revisa Chrome para render y FFmpeg. Si falta el navegador de render: `npx --yes hyperframes@0.9.102 browser ensure`.
-6. Las fuentes ya vienen como `.woff2` en `assets/fonts/` con `assets/fuentes.css` (funcionan sin internet). Verifica que `fuentes.css` tenga 64 familias distintas.
+6. Las fuentes ya vienen como `.woff2` en `assets/fonts/` con `assets/fuentes.css` (funcionan sin internet). Verifica que `fuentes.css` tenga 64 familias distintas (más `Bagnard Sans`, incluida aparte: el conteo da 65).
+7. **Transcripción local (Fase 1)** — avísale: "Descargo el modelo de transcripción en español (unos 640 MB, una sola vez)". `npx --yes hyperframes@0.9.102 models install parakeet` → instala Parakeet (`parakeet-tdt-0.6b-v3`, ONNX, gratis, sin internet al usarlo, tiempos por palabra; detecta el español solo). Es el motor con el que se hicieron los videos de referencia. Luego `npx --yes hyperframes@0.9.102 models list` debe decir `parakeet … installed`.
+8. **Recorte de persona (Fases 5 y prueba)** — descarga una vez el modelo `u2net_human_seg` (~170 MB) y onnxruntime (~240 MB) quitando el fondo de una imagen de prueba: `ffmpeg -v error -y -f lavfi -i testsrc2=s=320x568 -frames:v 1 _tmp/prueba_fondo.png` y `npx --yes hyperframes@0.9.102 remove-background _tmp/prueba_fondo.png -o _tmp/prueba_recorte.png`.
+9. El `doctor` marca con ✗ **whisper-cpp, TTS (Kokoro), BGM (MusicGen) y Docker**: son opcionales y el estilo no los usa (la transcripción va con Parakeet). No los instales; díselo al usuario en una línea.
+
+Todo lo descargado por HyperFrames queda en `~/.cache/hyperframes/` (compartido entre carpetas de trabajo: no se repite si configuras otra carpeta).
 
 ## 5. Verifica (tabla corta para el usuario)
 | Qué | Cómo | Debe dar |
@@ -66,7 +72,12 @@ Dentro de `TRABAJO/Componentes/`:
 | gl-transitions | `node -p "require('./node_modules/gl-transitions/package.json').version"` | 3.4.0 |
 | Fuentes | contar familias en `assets/fuentes.css` | 64 |
 | Sonidos | `Componentes/assets/sonidos/*.wav` | 15 |
-| Composición | `cp vitrinas/0-prueba.html index.html` y `npx --yes hyperframes@0.9.102 lint .` | 0 errores |
+| FFmpeg HDR→SDR | `ffmpeg -hide_banner -filters` contiene `zscale` | sí |
+| Transcripción | `ffmpeg -v error -y -f lavfi -i sine=frequency=440:duration=2 -ar 16000 -ac 1 _tmp/prueba_voz.wav` y `npx --yes hyperframes@0.9.102 transcribe _tmp/prueba_voz.wav --engine parakeet -l es -d _tmp --json` | `"ok":true`, `"engine":"parakeet"` (0 palabras: es un tono) |
+| Recorte | `ffprobe -v error -show_entries stream=pix_fmt -of csv=p=0 _tmp/prueba_recorte.png` | `rgba` |
+| Composición | `cp vitrinas/0-prueba.html index.html` y `npx --yes hyperframes@0.9.102 lint .` | sin errores, salvo `missing_local_asset` de `assets/clip_usuario/…` (se crean en la prueba final) |
+
+Borra luego los archivos de prueba de `_tmp/` (`prueba_*`, `transcript.json`).
 
 Si algo falla, arréglalo tú y vuelve a verificar antes de seguir.
 
@@ -77,6 +88,7 @@ Pregúntale al usuario: **"¿Tienes un clip tuyo de 5 a 10 s, vertical, hablando
 1. Desde `Componentes/`: `node tools/preparar_clip.mjs "../Material grabado/<su clip>"`. Normaliza el clip (HDR → SDR, 1080×1920, 30 p) y prepara en `assets/clip_usuario/` todo lo que leen las vitrinas, incluidos los recortes de la persona (quitar el fondo tarda unos minutos: avísale).
 2. `cp vitrinas/0-prueba.html index.html` y `npx --yes hyperframes@0.9.102 render . -o ../Resultados/prueba_instalacion.mp4 --quality delivery`.
 3. Revisa 3–4 fotogramas tú mismo (fuentes, transición, sonido) y ábrele el video.
+3b. Prueba la transcripción con su voz: `npx --yes hyperframes@0.9.102 transcribe assets/clip_usuario/base.mp4 --engine parakeet -l es -d _tmp --json` y muéstrale las primeras 10 palabras con sus tiempos. Debe dar más de 0 palabras y reconocer lo que dice. Borra `_tmp/transcript.json`.
 4. Ofrece renderizar la vitrina del rim flash (`vitrinas/13-rimflash.html`) o la de texto detrás de la cabeza (`vitrinas/7-titulos-b.html`) para ver los efectos con persona sobre su clip.
 
 **Si no tiene clip:**
