@@ -1,0 +1,48 @@
+# Estilo Jhotto Arve — plugin de Claude Code
+
+Editor de video vertical (1080×1920) con Claude: tú grabas, Claude edita con el **Estilo Jhotto Arve** y tú das el **"dale"** antes de cada render. Todo local y gratis: no hay que pagar nada aparte de Claude.
+
+## Qué trae
+- **3 skills**
+  - `configurar` — instala y verifica todo (FFmpeg, Node, Python con numpy, HyperFrames 0.9.102, gl-transitions, fuentes), arma tu carpeta de trabajo y hace un render de prueba. Tú no abres ninguna terminal.
+  - `editar-mi-estilo` — el flujo de 7 fases: análisis → look → ideas → hoja de edición → fotos de control → **tu "dale"** → render con medición → aprendizajes.
+  - `recetas` — persona dinámica, explicador con datos, collage editorial y cierre con CTA.
+- **146 efectos aprobados** en 9 grupos (cámara, transiciones de corte, papel, trazos a mano, títulos, datos, interfaz, cierre y golpes, 40 transiciones gl), cada uno con su vitrina.
+- **Medición de calidad** (`medir.py`): ritmo, cámara quieta, choques con la cara, % de papel y volumen.
+- **15 sonidos propios** (whoosh, golpe, pop, click, rasgado), 64 fuentes libres y texturas de papel.
+
+## Instalar
+En Claude Code:
+```
+/plugin marketplace add <ruta-o-repositorio-de-este-plugin>
+/plugin install estilo-jhotto-arve@estilo-jhotto-arve
+```
+Después abre Claude Code en la carpeta donde quieres trabajar y escribe: **configurar**.
+
+## Usar
+1. Pon tu video en `Material grabado/`.
+2. Escribe: **edita mi video** (o el nombre del archivo).
+3. Claude te muestra el plan, la hoja de edición y las fotos de control. Revisa y responde **"dale"** para el render.
+4. El video sale en `Resultados/<nombre>_v1.mp4` con su tabla de medición.
+5. Si algo no te gusta, dilo y di por qué: Claude lo corrige y lo anota en `aprendizajes.md` para que no vuelva a pasar.
+
+## Carpeta de trabajo (la crea `configurar`)
+```
+tu-carpeta/
+├── CLAUDE.md, estilo.md, aprendizajes.md, catalogo.md   reglas
+├── Material grabado/    tus videos (nunca se modifican)
+├── Trabajo/<video>/     análisis, hoja de edición, fotos de control
+├── Resultados/          videos terminados
+├── Recursos/            sonidos, texturas, recortes
+└── Componentes/         efectos, vitrinas, herramientas (proyecto de HyperFrames)
+```
+
+## Requisitos
+- Windows 10/11 (con winget) o macOS (con Homebrew). Linux funciona con su gestor de paquetes.
+- Internet solo para instalar y para cargar GSAP al renderizar.
+
+## Versión
+1.0.0 · HyperFrames fijo en **0.9.102** · gl-transitions 3.4.0 · Fontsource 5.3.0.
+
+## Licencia
+Uso personal, prohibido revender (`LICENSE`). Los videos que hagas son tuyos. Componentes de terceros con su propia licencia: `LICENCIAS.md`.

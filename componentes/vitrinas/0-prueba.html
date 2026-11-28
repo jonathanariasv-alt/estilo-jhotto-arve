@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina de prueba — instalación</title>
+  <!-- Vitrina corta (8 s) para verificar la instalación: video del usuario, fuentes, GSAP, WebGL (transición gl), sonidos y render.
+       Muestra 01 push-in, 74 per-word-rise (subtítulo dos voces), 68 headline-slam y 125 PhotoDevelop.
+       Lee assets/clip_usuario/ (lo prepara tools/preparar_clip.mjs desde "Material grabado/"). -->
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <script src="assets/gl_40.js"></script>
+  <style>
+    html, body { margin: 0; background: var(--base-oscura); }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--voz-1); }
+    #cam { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 45%; }
+    #cam video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    #gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; }
+    #fotos { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+    .g { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
+    /* 74 per-word-rise, subtítulo dos voces en la franja del pecho */
+    .sub { position: absolute; left: 64px; right: 64px; top: 1190px; text-align: center; white-space: nowrap; }
+    .sub span { display: inline-block; opacity: 0; margin: 0 12px; color: var(--base-clara); text-shadow: 0 4px 16px rgba(36,31,35,.55); }
+    .sub .s1 { font: 800 76px/1 var(--voz-1); letter-spacing: -0.02em; }
+    .sub .s2 { font: italic 400 150px/1 var(--voz-2); }
+    /* 68 headline-slam en el tercio superior, dentro del margen del 5 % */
+    #slam { position: absolute; left: 64px; right: 64px; top: 170px; text-align: center; font: 400 230px/1 var(--rotulo); color: var(--acento-1); letter-spacing: 0.01em; opacity: 0; text-shadow: 0 8px 24px rgba(36,31,35,.25); }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="vitrina-prueba" data-width="1080" data-height="1920" data-duration="8" data-fps="30">
+  <div id="cam"><video id="v1" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="8" data-media-start="0" data-track-index="0" data-has-audio="true" playsinline></video></div>
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="fotos"><img id="de0" src="assets/clip_usuario/gl/prueba_de.jpg"><img id="a0" src="assets/clip_usuario/gl/prueba_a.jpg"></div>
+  <div id="g74" class="g clip" data-start="0" data-duration="2.9" data-track-index="2"><div class="sub"><span class="s1">tu</span><span class="s2">estilo</span></div></div>
+  <div id="g68" class="g clip" data-start="3" data-duration="2.5" data-track-index="3"><div id="slam">LISTO</div></div>
+  <div id="g74b" class="g clip" data-start="6.2" data-duration="1.8" data-track-index="2"><div class="sub"><span class="s1">instalación</span><span class="s2">lista</span></div></div>
+  <div id="etq" class="etiqueta clip" data-start="0" data-duration="8" data-track-index="9"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num" id="e-num">01</div><div class="etiqueta-nom" id="e-nom">push-in</div><div class="etiqueta-des" id="e-des">Empuje lento de base</div></div></div>
+  <audio id="s1" class="clip" src="assets/sonidos/pop_1.wav" data-start="0.4" data-duration="0.12" data-track-index="10" data-volume="0.5"></audio>
+  <audio id="s2" class="clip" src="assets/sonidos/golpe_1.wav" data-start="3.0" data-duration="0.38" data-track-index="11" data-volume="0.5"></audio>
+  <audio id="s3" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="5.55" data-duration="0.42" data-track-index="12" data-volume="0.4"></audio>
+  <audio id="s4" class="clip" src="assets/sonidos/pop_2.wav" data-start="6.3" data-duration="0.12" data-track-index="10" data-volume="0.5"></audio>
+</div>
+<script src="estilo/estilo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = A.F, DUR = 8, tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  A.rasgar(".etiqueta-papel", 7, 12, 77);
+  A.etiqueta(tl, "etq", 0, DUR, 1);
+  function nombre(t, num, nom, des) { tl.set("#e-num", { textContent: num }, t); tl.set("#e-nom", { textContent: nom }, t); tl.set("#e-des", { textContent: des }, t); }
+
+  /* 01 push-in de base + 74 per-word-rise */
+  tl.fromTo("#cam", { scale: 1 }, { scale: 1.06, duration: 3, ease: "none", immediateRender: false }, 0);
+  nombre(0.4, "74", "per-word-rise", "Subtítulo dos voces, palabra por palabra");
+  [["#g74 .s1", 0.4], ["#g74 .s2", 0.75], ["#g74b .s1", 6.3], ["#g74b .s2", 6.7]].forEach(function (p) {
+    tl.fromTo(p[0], { opacity: 0, y: 30, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 6 * F, ease: "power2.out", immediateRender: false }, p[1]); });
+
+  /* 68 headline-slam: escala máx. 1,12, dentro del margen, sacudida de 3 cuadros; punch-in de cámara */
+  nombre(3.0, "68", "headline-slam", "Titular que cae con sacudida");
+  tl.set("#cam", { scale: 1.15 }, 3.0);
+  tl.fromTo("#cam", { scale: 1.15 }, { scale: 1.19, duration: 2.5, ease: "none", immediateRender: false }, 3.0);
+  tl.fromTo("#slam", { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 4 * F, ease: "power3.in", immediateRender: false }, 3.0);
+  tl.fromTo("#cam", { x: 8, y: -6 }, { x: 0, y: 0, duration: 3 * F, ease: "none", immediateRender: false }, 3.0 + 4 * F);
+  tl.to("#slam", { opacity: 0, duration: 4 * F }, 5.3);
+
+  /* 125 PhotoDevelop (0,4 s) del plano medio al cerrado; después la cámara queda en el mismo encuadre (1,35, origen 50 % 45 %) */
+  nombre(5.1, "125", "PhotoDevelop", "Foto que se revela (transición gl)");
+  tl.set("#cam", { scale: 1, x: 0, y: 0 }, 5.5);
+  tl.set("#cam", { scale: 1.35 }, 6.0);
+  tl.fromTo("#cam", { scale: 1.35 }, { scale: 1.39, duration: 2, ease: "none", immediateRender: false }, 6.0);
+
+  var T0 = 5.6, DT = 0.4, cv = document.getElementById("gl"), gl = cv.getContext("webgl", { preserveDrawingBuffer: true, premultipliedAlpha: false });
+  var VS = "attribute vec2 _p; varying vec2 _uv; void main(){ gl_Position = vec4(_p,0.0,1.0); _uv = _p*0.5+0.5; }";
+  var tr = window.GL40.find(function (x) { return x.name === "PhotoDevelop"; }), P = null, buf = null, texs = {};
+  var PARAMS = { wash: 0.65, tint: 1 };   // parámetros fuertes aprobados (vitrina 12-gl-fix)
+  function comp(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  function prepara() {
+    if (P) return;
+    var FS = "precision highp float; varying vec2 _uv; uniform sampler2D from, to; uniform float progress, ratio;\n" +
+      "vec4 getFromColor(vec2 uv){ return texture2D(from, uv); } vec4 getToColor(vec2 uv){ return texture2D(to, uv); }\n" + tr.glsl + "\nvoid main(){ gl_FragColor = transition(_uv); }";
+    P = gl.createProgram(); gl.attachShader(P, comp(gl.VERTEX_SHADER, VS)); gl.attachShader(P, comp(gl.FRAGMENT_SHADER, FS));
+    gl.bindAttribLocation(P, 0, "_p"); gl.linkProgram(P);
+    buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  }
+  function tex(id) {
+    if (texs[id]) return texs[id];
+    var img = document.getElementById(id); if (!img.complete || !img.naturalWidth) return null;
+    var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); });
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return (texs[id] = x);
+  }
+  function draw(pr) {
+    prepara(); var a = tex("de0"), b = tex("a0"); if (!a || !b) return false;
+    gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a); gl.uniform1i(gl.getUniformLocation(P, "from"), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, b); gl.uniform1i(gl.getUniformLocation(P, "to"), 1);
+    gl.uniform1f(gl.getUniformLocation(P, "progress"), pr); gl.uniform1f(gl.getUniformLocation(P, "ratio"), 1080 / 1920);
+    Object.keys(tr.paramsTypes).forEach(function (k) {   // todos los parámetros, siempre
+      var ty = tr.paramsTypes[k], v = [].concat(PARAMS[k] !== undefined ? PARAMS[k] : tr.defaultParams[k]).map(Number), n = v.length, L = gl.getUniformLocation(P, k);
+      if (/^(int|bool|ivec|bvec)/.test(ty)) gl["uniform" + n + "iv"](L, v); else if (ty.indexOf("mat") === 0) gl["uniformMatrix" + Math.sqrt(n) + "fv"](L, false, v); else gl["uniform" + n + "fv"](L, v);
+    });
+    gl.viewport(0, 0, 1080, 1920); gl.drawArrays(gl.TRIANGLES, 0, 3); return true;
+  }
+  A.driver(tl, 0, DUR, function (t) {
+    if (t < T0 || t >= T0 + DT) { cv.style.opacity = 0; return; }
+    cv.style.opacity = draw(Math.min(1, (t - T0) / DT)) ? 1 : 0;
+  });
+
+  tl.set({}, {}, DUR);
+  window.__timelines["vitrina-prueba"] = tl;
+})();
+</script>
+</body>
+</html>

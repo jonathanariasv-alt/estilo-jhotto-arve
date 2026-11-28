@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina 5B — Títulos y tipografía animada</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    html, body { margin: 0; background: #241f23; }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+    #cam { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 45%; }
+    #cam > video, .rec, .torso { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .torso { clip-path: ellipse(210px 300px at 540px 1360px); }
+    .capa { position: absolute; inset: 0; pointer-events: none; }
+    .claro { color: var(--base-clara); text-shadow: 0 4px 18px rgba(36,31,35,.6); }
+    .sans { font-family: var(--voz-1); font-weight: 800; letter-spacing: -0.02em; }
+    .serif { font-family: var(--voz-2); font-style: italic; font-weight: 400; letter-spacing: 0; }
+    .anton { font-family: "Anton", sans-serif; font-weight: 400; }
+    .oc { opacity: 0; }
+    .w { display: inline-block; white-space: nowrap; }
+    .fila { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; }
+    .letras span { display: inline-block; }
+
+    #bi1 { top: 1150px; font-size: 76px; } #bi2 { top: 1240px; font-size: 320px; line-height: 1; }
+    .tw { position: absolute; left: 0; width: 1080px; text-align: center; font: 400 80px/1 var(--maquina); color: var(--base-clara); text-shadow: 0 3px 14px rgba(36,31,35,.7); white-space: nowrap; }
+    .tw span { opacity: 0; }
+    #tw1 { top: 1190px; } #tw2 { top: 1300px; }
+    #cursor { position: absolute; left: 0; top: 0; width: 14px; height: 84px; background: var(--base-clara); opacity: 0; box-shadow: 0 3px 12px rgba(36,31,35,.5); }
+    #tr0 { top: 1150px; font-size: 76px; } #tr1 { top: 1250px; font-size: 200px; line-height: 1; }
+    #vf { top: 1230px; font-family: "Inter Tight", sans-serif; font-size: 150px; line-height: 1; letter-spacing: -0.02em; }
+    #st { top: 1240px; font-size: 120px; line-height: 1; }
+    #st-svg { position: absolute; inset: 0; }
+    #ww { top: 1230px; font-family: "Inter Tight", sans-serif; font-size: 180px; line-height: 1; }
+    #tm0 { top: 1140px; font-size: 76px; }
+    #tm1 { position: absolute; left: 0; width: 1080px; top: 1230px; text-align: center; filter: drop-shadow(0 8px 18px rgba(36,31,35,.55)); }
+    #tm1 span { display: inline-block; font-family: "Anton", sans-serif; font-size: 190px; line-height: 1; letter-spacing: 0.01em;
+      background-image: url("assets/papel/papel_oscuro_codigo.png"); background-size: 1080px 1920px; background-color: #241f23; background-blend-mode: multiply;
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #sd { position: absolute; inset: 0; }
+    #bu { top: 1230px; font-size: 230px; line-height: 1; }
+    #td { top: 1220px; font-size: 270px; line-height: 1; }
+    /* 81 palabra gigante tenue detrás (dentro de #cam, por detrás del recorte) */
+    #mk { position: absolute; left: 0; width: 1080px; top: 300px; text-align: center; font-family: "Anton", sans-serif; font-size: 400px; line-height: 1; color: var(--acento-1); white-space: nowrap; }
+    #pt { top: 1250px; font-size: 170px; line-height: 1; }
+    .prisma { position: absolute; left: 0; width: 1080px; top: 1250px; text-align: center; font-size: 170px; line-height: 1; white-space: nowrap; }
+    #pr-r { color: rgba(233,9,43,.85); } #pr-a { color: rgba(52,73,125,.85); }
+    /* 62 capas detrás (dentro de #cam) */
+    #px1 { position: absolute; left: 0; width: 1080px; top: 330px; text-align: center; font-family: "Anton", sans-serif; font-size: 360px; line-height: 1; color: var(--acento-1); white-space: nowrap; }
+    #px2 { position: absolute; left: 0; width: 1080px; top: 170px; text-align: center; font-family: var(--voz-1); font-weight: 800; font-size: 130px; line-height: 1; color: var(--base-oscura); white-space: nowrap; letter-spacing: -0.02em; }
+
+    /* ---- Posiciones según las reglas del estilo: nunca sobre el estampado (x≈320–730, y≈1230–1760);
+       variar tercio superior (T, tinta oscura sobre el techo) / franja alta del pecho (P, y 1126–1222) /
+       lados del pecho (L, R) / detrás (D). Secuencia: T T R P L T T P T R D P D ---- */
+    #bi1 { top: 170px; font-size: 72px; } #bi2 { top: 250px; font-size: 250px; }
+    #bi1, #bi2, .tw, #ww, #tm0, #bu, #tw1, #tw2 { color: var(--base-oscura); text-shadow: none; }
+    #bi2 { color: var(--acento-1-papel); }
+    .tw { font-size: 72px; } #tw1 { top: 250px; } #tw2 { top: 350px; }
+    #cursor { background: var(--base-oscura); height: 74px; box-shadow: none; }
+    #tr0, #tr1, #td { left: auto; right: 54px; width: auto; text-align: right; }
+    #tr0 { top: 1140px; font-size: 54px; } #tr1 { top: 1210px; font-size: 108px; }
+    #vf { top: 1128px; font-size: 92px; }
+    #st { left: 54px; width: auto; text-align: left; top: 1150px; font-size: 84px; }
+    #st-b { display: block; font-size: 120px !important; line-height: 1.05; }
+    #ww { top: 250px; font-size: 170px; }
+    #tm0 { top: 160px; font-size: 64px; } #tm0 .w { color: var(--base-oscura); text-shadow: none; }
+    #tm1 { top: 240px; filter: drop-shadow(0 6px 12px rgba(36,31,35,.25)); }
+    #bu { top: 250px; font-size: 230px; }
+    #td { top: 1170px; font-size: 140px; }
+    #pt, .prisma { top: 190px; font-size: 140px; width: 1000px; } #pt { color: var(--base-oscura); text-shadow: none; } #pr-r { color: var(--acento-1); } #pr-a { color: var(--acento-2); }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="vitrina-5b" data-width="1080" data-height="1920" data-duration="30.55" data-fps="30">
+  <div id="cam">
+    <video id="v1" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.55" data-track-index="0" data-has-audio="true" playsinline></video>
+    <!-- 81 y 62: texto detrás de ti -->
+    <div id="g81" class="capa clip" data-start="23.5" data-duration="2.35" data-track-index="1"><div id="mk" class="oc">NADA</div></div>
+    <div id="g62" class="capa clip" data-start="28.2" data-duration="2.35" data-track-index="1"><div id="px1" class="oc">ESTILO</div><div id="px2" class="oc">comenta</div></div>
+    <video id="r81" class="clip rec" src="assets/clip_usuario/recorte_23.5.webm" data-start="23.5" data-duration="2.35" data-track-index="2" muted playsinline></video>
+    <video id="t81" class="clip torso" src="assets/clip_usuario/tramo_23.5.mp4" data-start="23.5" data-duration="2.35" data-track-index="3" muted playsinline></video>
+    <video id="r62" class="clip rec" src="assets/clip_usuario/recorte_28.2.webm" data-start="28.2" data-duration="2.35" data-track-index="4" muted playsinline></video>
+    <video id="t62" class="clip torso" src="assets/clip_usuario/tramo_28.2.mp4" data-start="28.2" data-duration="2.35" data-track-index="5" muted playsinline></video>
+  </div>
+
+  <!-- 75 blur-in -->
+  <div class="capa clip" data-start="0" data-duration="2.35" data-track-index="6">
+    <div id="bi1" class="fila sans claro"><span class="w oc" id="bi-a">Todos</span> <span class="w oc" id="bi-b">editan</span> <span class="w oc" id="bi-c">con</span></div>
+    <div id="bi2" class="fila serif claro oc">IA</div>
+  </div>
+  <!-- 76 typewriter -->
+  <div class="capa clip" data-start="2.35" data-duration="2.35" data-track-index="6"><div id="tw1" class="tw">todos los videos</div><div id="tw2" class="tw">se ven iguales</div><div id="cursor"></div></div>
+  <!-- 85 tracking-in -->
+  <div class="capa clip" data-start="4.7" data-duration="2.35" data-track-index="6"><div id="tr0" class="fila sans claro oc">porque la IA</div><div id="tr1" class="fila anton claro oc letras"><span>S</span><span>I</span><span>N</span><span>&nbsp;</span><span>G</span><span>U</span><span>Í</span><span>A</span></div></div>
+  <!-- 78 variable-font-flex -->
+  <div class="capa clip" data-start="7.05" data-duration="2.35" data-track-index="6"><div id="vf" class="fila claro oc">predecible</div></div>
+  <!-- 77 strikethrough-replace -->
+  <div class="capa clip" data-start="9.4" data-duration="2.35" data-track-index="6">
+    <div id="st" class="fila sans claro oc"><span id="st-a">mismos</span> <span id="st-b" class="serif" style="font-size:150px">colores</span></div>
+    <svg id="st-svg" viewBox="0 0 1080 1920"><path id="st-raya" fill="none" stroke="#241f23" stroke-width="14" stroke-linecap="round"/></svg>
+  </div>
+  <!-- 79 weight-wave -->
+  <div class="capa clip" data-start="11.75" data-duration="3.3" data-track-index="6"><div id="ww" class="fila claro letras oc"><span>m</span><span>i</span><span>&nbsp;</span><span>e</span><span>s</span><span>t</span><span>i</span><span>l</span><span>o</span></div></div>
+  <!-- 80 texture-mask-text (papel azul dentro de las letras; acento de papel) -->
+  <div class="capa clip" data-start="15.05" data-duration="1.4" data-track-index="6"><div id="tm0" class="fila sans claro"><span class="w oc" id="tm-a">le pasé 5</span></div><div id="tm1" class="oc"><span>referencias</span></div></div>
+  <!-- 82 stitched-text-draw -->
+  <svg id="sd" class="clip" data-start="16.45" data-duration="2.85" data-track-index="6" viewBox="0 0 1080 1920"><defs><clipPath id="sd-clip"><rect id="sd-rect" x="0" y="1100" width="0" height="150"/></clipPath></defs>
+    <g clip-path="url(#sd-clip)" style="filter:drop-shadow(0 4px 10px rgba(36,31,35,.55))"><text x="540" y="1214" text-anchor="middle" font-family="Archivo Black" font-size="104" fill="#eeebe7" stroke="#241f23" stroke-width="7" stroke-dasharray="16 10" stroke-linecap="round" paint-order="fill">de cada una</text></g></svg>
+  <!-- 83 bottom-up-letters -->
+  <div class="capa clip" data-start="19.3" data-duration="1.85" data-track-index="6"><div id="bu" class="fila anton claro letras"><span>C</span><span>O</span><span>L</span><span>O</span><span>R</span><span>E</span><span>S</span></div></div>
+  <!-- 84 top-down-letters -->
+  <div class="capa clip" data-start="21.15" data-duration="2.35" data-track-index="6"><div id="td" class="fila anton claro letras"><span>F</span><span>O</span><span>N</span><span>D</span><span>O</span></div></div>
+  <!-- 86 yt-prism-title -->
+  <div class="capa clip" data-start="25.85" data-duration="2.35" data-track-index="6"><div id="pr-r" class="prisma serif oc">cómo lo hago</div><div id="pr-a" class="prisma serif oc">cómo lo hago</div><div id="pt" class="fila serif claro oc">cómo lo hago</div></div>
+
+  <div id="etq" class="etiqueta clip" data-start="0" data-duration="30.55" data-track-index="9"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num" id="e-num">75</div><div class="etiqueta-nom" id="e-nom">blur-in</div><div class="etiqueta-des" id="e-des"></div></div></div>
+  <audio id="a1" class="clip" src="assets/sonidos/click_1.wav" data-start="2.72" data-duration="0.05" data-track-index="10" data-volume="0.4"></audio>
+  <audio id="a2" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="26.4" data-duration="0.45" data-track-index="11" data-volume="0.35"></audio>
+</div>
+
+<script src="estilo/estilo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = A.F, DUR = 30.55, tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  A.rasgar(".etiqueta-papel", 7, 12, 901);
+  function nombre(t, num, nom, des) { tl.set("#e-num", { textContent: num }, t); tl.set("#e-nom", { textContent: nom }, t); tl.set("#e-des", { textContent: des }, t); }
+  A.etiqueta(tl, "etq", 0, DUR, 1);
+  for (var w = 0; w < 13; w++) { var t0 = w * 2.35; tl.set("#cam", { scale: 1 }, t0); tl.to("#cam", { scale: 1.05, duration: 2.35, ease: "none" }, t0); }
+  var R = document.getElementById("root"), sc = function () { return 1080 / R.getBoundingClientRect().width; };
+  function rel(el) { var r = el.getBoundingClientRect(), b = R.getBoundingClientRect(), k = sc(); return { x: (r.left - b.left) * k, y: (r.top - b.top) * k, w: r.width * k, h: r.height * k }; }
+
+  /* 75 blur-in: "IA" aparece desde el desenfoque */
+  nombre(0, "75", "blur-in", "Aparece desde el desenfoque");
+  [["#bi-a", 0.64], ["#bi-b", 1.36], ["#bi-c", 1.84]].forEach(function (p) { tl.set(p[0], { opacity: 1 }, p[1]); });
+  tl.fromTo("#bi2", { opacity: 0, scale: 1.12, filter: "blur(24px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 9 * F, ease: "power2.out", immediateRender: false }, 2.12);
+
+  /* 76 typewriter: se escribe letra por letra con cursor, al ritmo de la voz */
+  nombre(2.35, "76", "typewriter", "Máquina de escribir con cursor");
+  (function () { var spans = [];
+    ["#tw1", "#tw2"].forEach(function (s) { var el = document.querySelector(s), txt = el.textContent; el.textContent = ""; for (var i = 0; i < txt.length; i++) { var sp = document.createElement("span"); sp.textContent = txt[i]; el.appendChild(sp); spans.push(sp); } });
+    var t0 = 2.72, t1 = 4.36, paso = (t1 - t0) / spans.length;
+    spans.forEach(function (sp, i) { var t = t0 + i * paso, r = rel(sp); tl.set(sp, { opacity: 1 }, t); tl.set("#cursor", { opacity: 1, x: r.x + r.w + 4, y: r.y }, t); });
+    for (var t = 4.4; t < 4.7; t += 0.25) { tl.set("#cursor", { opacity: 0 }, t); tl.set("#cursor", { opacity: 1 }, t + 0.125); }
+  })();
+
+  /* 85 tracking-in: "SIN GUÍA" aparece cerrando el espacio entre letras */
+  nombre(4.7, "85", "tracking-in", "Se revela cerrando el espaciado");
+  tl.set("#tr0", { opacity: 1 }, 4.8);
+  tl.set("#tr1", { opacity: 1 }, 5.4);
+  (function () { var ls = document.querySelectorAll("#tr1 span"), c = (ls.length - 1) / 2; ls.forEach(function (el, i) { tl.fromTo(el, { x: (i - c) * 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.55, ease: "power3.out", immediateRender: false }, 5.4); }); })();
+
+  /* 78 variable-font-flex: "predecible" pasa de fina y estrecha a negra y ancha (pesos de Inter Tight a saltos) */
+  nombre(7.05, "78", "variable-font-flex", "De media y estrecha a negra y ancha");
+  tl.set("#vf", { opacity: 1, fontWeight: 500, scaleX: 0.86 }, 7.4);
+  [500, 600, 700, 800, 900].forEach(function (wgt, k) { tl.set("#vf", { fontWeight: wgt, scaleX: 0.86 + k * 0.035 }, 7.52 + k * 3 * F); });
+
+  /* 77 strikethrough-replace: se tacha la palabra vieja y aparece la nueva (colores → letras → ritmo) */
+  nombre(9.4, "77", "strikethrough-replace", "Tacha y reemplaza la palabra");
+  (function () {
+    var cambios = [[9.45, "mismos", "colores"], [9.95, "mismas", "letras"], [11.3, "mismo", "ritmo"]], tachas = [9.62, 11.05];
+    tl.set("#st", { opacity: 1 }, 9.45);
+    cambios.forEach(function (c, i) { tl.set("#st-a", { textContent: c[1] }, c[0]); tl.set("#st-b", { textContent: c[2] }, c[0]);
+      if (i > 0) { tl.set("#st-raya", { attr: { d: "" } }, c[0]); tl.fromTo("#st-b", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, c[0]); } });
+    // la raya se calcula sobre la palabra que se tacha (medida con la palabra puesta)
+    var medidas = [];
+    [["mismos", "colores"], ["mismas", "letras"]].forEach(function (par) { document.getElementById("st-a").textContent = par[0]; document.getElementById("st-b").textContent = par[1]; medidas.push(rel(document.getElementById("st-b"))); });
+    document.getElementById("st-a").textContent = "mismos"; document.getElementById("st-b").textContent = "colores";
+    tachas.forEach(function (t, i) { var m = medidas[i], y = m.y + m.h * 0.55, d = "M " + (m.x - 10) + " " + (y + 6) + " Q " + (m.x + m.w / 2) + " " + (y - 8) + " " + (m.x + m.w + 12) + " " + (y + 2), p = document.getElementById("st-raya");
+      tl.set(p, { attr: { d: d }, strokeDasharray: 1400, strokeDashoffset: 1400 }, t); tl.to(p, { strokeDashoffset: 0, duration: 6 * F, ease: "power2.out" }, t); });
+  })();
+
+  /* 79 weight-wave: una ola de grosor recorre "mi estilo" letra por letra */
+  nombre(11.75, "79", "weight-wave", "Ola de grosor letra por letra");
+  tl.set("#ww", { opacity: 1 }, 13.76);
+  (function () { var ls = document.querySelectorAll("#ww span"); gsap.set(ls, { fontWeight: 400 });
+    for (var k = 0; k <= 24; k++) { var t = 13.76 + k * F; ls.forEach(function (el, i) { var d = k - i * 1.6, v = Math.max(0, 1 - Math.abs(d - 4) / 4); tl.set(el, { fontWeight: Math.round((400 + 500 * v) / 100) * 100 }, t); }); }
+  })();
+
+  /* 80 texture-mask-text: "referencias" recortado con textura de papel azul (acento de papel) */
+  nombre(15.05, "80", "texture-mask-text", "Letras con textura de papel oscuro");
+  tl.set("#tm-a", { opacity: 1 }, 15.05);
+  tl.fromTo("#tm1", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 5 * F, ease: "back.out(1.6)", immediateRender: false }, 15.36);
+
+  /* 82 stitched-text-draw: "de cada una" se cose puntada a puntada (12 por segundo) */
+  nombre(16.45, "82", "stitched-text-draw", "Texto que se dibuja como puntada");
+  (function () { var r = document.getElementById("sd-rect"); for (var k = 0; k <= 10; k++) tl.set(r, { attr: { width: 150 + k * 93 } }, 17.62 + k / 24); tl.set(r, { attr: { width: 0 } }, 0); })();
+
+  /* 83 bottom-up-letters: "COLORES" sube letra por letra */
+  nombre(19.3, "83", "bottom-up-letters", "Letras que suben una a una");
+  document.querySelectorAll("#bu span").forEach(function (el, i) { tl.fromTo(el, { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 6 * F, ease: "power3.out", immediateRender: false }, 19.5 + i * 2 * F); tl.set(el, { opacity: 0 }, 0); });
+
+  /* 84 top-down-letters: "FONDO" baja en escalera */
+  nombre(21.15, "84", "top-down-letters", "Letras que bajan en escalera");
+  document.querySelectorAll("#td span").forEach(function (el, i) { tl.fromTo(el, { opacity: 0, y: -200 }, { opacity: 1, y: 0, duration: 6 * F, ease: "bounce.out", immediateRender: false }, 21.95 + i * 3 * F); tl.set(el, { opacity: 0 }, 0); });
+
+  /* 81 mk-emphasis-type: "NADA" gigante y tenue se desliza DETRÁS de ti (a la altura del pecho, nunca de la cara) */
+  nombre(23.5, "81", "mk-emphasis-type", "Palabra gigante detrás de tu cabeza");
+  tl.fromTo("#mk", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 4 * F, ease: "power2.out", immediateRender: false }, 24.2);
+  tl.fromTo("#mk", { x: 30 }, { x: -30, duration: 1.65, ease: "none", immediateRender: false }, 24.2);
+
+  /* 86 yt-prism-title: "cómo lo hago" se enfoca y una franja roja y azul se junta */
+  nombre(25.85, "86", "yt-prism-title", "Enfoque con franja roja y azul");
+  tl.fromTo("#pt", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power2.out", immediateRender: false }, 26.48);
+  [["#pr-r", -46, -10], ["#pr-a", 46, 10]].forEach(function (p) { tl.fromTo(p[0], { opacity: 0.95, x: p[1], y: p[2] }, { x: 0, y: 0, duration: 0.42, ease: "power3.out", immediateRender: false }, 26.48); tl.to(p[0], { opacity: 0, duration: 0.1, ease: "none" }, 26.82); });
+
+  /* 62 caption-parallax-layers: "ESTILO" (atrás, tenue) y "comenta" (medio) detrás de ti, con paralaje */
+  nombre(28.2, "62", "caption-parallax-layers", "Dos capas detrás de tu cabeza");
+  tl.fromTo("#px2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 4 * F, ease: "power2.out", immediateRender: false }, 28.8);
+  tl.fromTo("#px1", { opacity: 0, scale: 0.85 }, { opacity: 0.35, scale: 0.94, duration: 4 * F, ease: "power2.out", immediateRender: false }, 28.84);
+  tl.to("#px1", { opacity: 1, scale: 1, duration: 3 * F, ease: "power2.out" }, 29.84);
+  tl.fromTo("#px2", { x: -24 }, { x: 24, duration: 1.75, ease: "none", immediateRender: false }, 28.8);
+  tl.fromTo("#px1", { x: 14 }, { x: -14, duration: 1.71, ease: "none", immediateRender: false }, 28.84);
+
+  tl.set({}, {}, DUR);
+  window.__timelines["vitrina-5b"] = tl;
+})();
+</script>
+</body>
+</html>

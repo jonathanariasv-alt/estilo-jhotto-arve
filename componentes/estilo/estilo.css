@@ -1,0 +1,56 @@
+/* Estilo Jhotto Arve — base común de todos los componentes adaptados.
+   Paleta de ejemplo: en cada video se cambia por la medida del outfit, producto y fondo (Fase 1). */
+/* Las fuentes se enlazan aparte: assets/fuentes.css */
+
+:root {
+  --base-oscura: #241f23;
+  --base-clara: #eeebe7;
+  --papel: #dcd5cd;
+  --acento-1: #e9092b;      /* camiseta */
+  --acento-1-papel: #b5071f; /* acento 1 oscurecido para leerse sobre papel */
+  --acento-2: #34497d;      /* pantalón */
+
+  /* alias que leen los efectos de HyperFrames */
+  --bg: var(--base-oscura);
+  --fg: var(--base-clara);
+  --surface: var(--papel);
+  --brand: var(--acento-1);
+  --accent: var(--acento-1);
+  --accent-2: var(--acento-2);
+  --font-display: "Inter Tight", sans-serif;
+
+  --voz-1: "Inter Tight", sans-serif;
+  --voz-2: "Instrument Serif", serif;
+  --rotulo: "Anton", sans-serif;
+  --maquina: "Special Elite", monospace;
+  --mano: "Caveat", cursive;
+}
+
+/* Papel: textura + sombra de contacto (estilo.md §5). El borde rasgado se pone con ESTILO.rasgar(). */
+.papel {
+  background-color: var(--papel);
+  background-image: url("../assets/papel/papel_neutro_codigo.png");
+  background-size: 1080px 1920px;
+  background-blend-mode: multiply;
+}
+.papel-sombra { filter: drop-shadow(0 6px 6px rgba(36, 31, 35, 0.32)); }
+.papel-rojo { background-color: var(--acento-1); }
+.papel-azul { background-color: var(--acento-2); }
+.papel-oscuro { background-image: url("../assets/papel/papel_oscuro_codigo.png"); background-color: var(--base-oscura); }
+
+/* Cinta adhesiva semitransparente con bordes dentados */
+.cinta {
+  position: absolute; width: 150px; height: 42px; opacity: 0.68;
+  background: linear-gradient(180deg, rgba(238, 235, 231, 0.92), rgba(220, 213, 205, 0.85));
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 16% 8%, 20% 0, 80% 0, 84% 9%, 88% 0, 92% 8%, 96% 0, 100% 9%,
+    100% 92%, 96% 100%, 92% 90%, 88% 100%, 84% 92%, 80% 100%, 20% 100%, 16% 91%, 12% 100%, 8% 92%, 4% 100%, 0 90%);
+}
+
+/* Etiqueta de la vitrina: abajo, fuera de la cara */
+.etiqueta { position: absolute; left: 150px; top: 1640px; width: 780px; height: 118px; }
+.etiqueta-in { position: absolute; inset: 0; opacity: 0; }
+.etiqueta-papel { position: absolute; inset: 0; }
+.etiqueta-num, .etiqueta-nom, .etiqueta-des { z-index: 1; }
+.etiqueta-num { position: absolute; left: 34px; top: 16px; font: 400 50px/1 var(--maquina); color: var(--acento-1-papel); }
+.etiqueta-nom { position: absolute; left: 130px; top: 18px; font: 400 46px/1 var(--maquina); color: var(--base-oscura); white-space: nowrap; }
+.etiqueta-des { position: absolute; left: 130px; top: 72px; font: 600 30px/1 var(--voz-1); color: #4a4247; white-space: nowrap; }

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina 3 — Papel, collage y textura</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    html, body { margin: 0; background: #241f23; }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+    #fondo { position: absolute; inset: 0; }
+    .capa { position: absolute; inset: 0; overflow: hidden; }
+    .enc { position: absolute; inset: 0; }
+    .enc video, .enc img, .pleno { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .sobre { position: absolute; inset: 0; opacity: 0; }
+    #capaB { opacity: 0; }
+    .cubre { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+    #lavado-claro { background: var(--base-clara); }
+
+    /* 30 collage */
+    .retazo { position: absolute; width: 420px; height: 460px; opacity: 0; }
+    /* 32 tinta */
+    #tinta { position: absolute; left: 190px; top: 1190px; width: 700px; height: 300px; }
+    #tinta-in { position: absolute; inset: 0; opacity: 0; }
+    #tinta-papel { position: absolute; inset: 0; }
+    #tinta-marca { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: italic 400 170px/1 var(--voz-2); color: var(--base-oscura); opacity: 0; }
+    #tinta-lienzo { position: absolute; left: 0; top: 0; width: 700px; height: 300px; }
+    /* 31 congelado vestido */
+    #foto { position: absolute; inset: 0; opacity: 0; }
+    #foto-marco { position: absolute; inset: 0; }
+    #foto-img { position: absolute; left: 26px; top: 26px; width: 1028px; height: 1868px; overflow: hidden; }
+    #foto-img img { position: absolute; left: -26px; top: -26px; width: 1080px; height: 1920px; }
+    #foto-c1 { left: 60px; top: 30px; transform: rotate(-32deg); }
+    #foto-c2 { left: 880px; top: 40px; transform: rotate(28deg); }
+    /* 33 trama de puntos */
+    #puntos-tinta { position: absolute; inset: 0; background: var(--acento-1); opacity: 0; }
+    /* 34, 36 fondos detrás del recorte */
+    .fondo-rec { position: absolute; inset: 0; opacity: 0; }
+    #campo { background: var(--papel); }
+    #campo canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #tablero-reja { position: absolute; inset: 0; opacity: 0.16; background-image: linear-gradient(var(--base-oscura) 2px, transparent 2px), linear-gradient(90deg, var(--base-oscura) 2px, transparent 2px); background-size: 90px 90px; }
+    .rec { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; filter: drop-shadow(7px 0 0 #eeebe7) drop-shadow(-7px 0 0 #eeebe7) drop-shadow(0 7px 0 #eeebe7) drop-shadow(0 -7px 0 #eeebe7) drop-shadow(0 14px 12px rgba(36,31,35,.4)); }
+    .torso { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; clip-path: ellipse(210px 300px at 540px 1360px); }
+    /* 42 cinemagraph: la foto quieta tapa todo menos la cara */
+    #cine { -webkit-mask-image: radial-gradient(ellipse 190px 250px at 540px 800px, transparent 70%, #000 100%); mask-image: radial-gradient(ellipse 190px 250px at 540px 800px, transparent 70%, #000 100%); }
+    /* 40 grade split */
+    #filo-look { position: absolute; top: -20px; left: -9px; width: 18px; height: 1960px; opacity: 0; }
+    /* 37 grano, 38 viñeta, 39 luz */
+    #grano { position: absolute; inset: -260px; opacity: 0; background: url("assets/clip_usuario/g3/grano.png"); background-size: 1024px 1024px; mix-blend-mode: overlay; }
+    #vineta { background: radial-gradient(ellipse 62% 52% at 50% 45%, transparent 40%, rgba(36,31,35,.88) 100%); }
+    #barrido { position: absolute; left: -1000px; top: -400px; width: 900px; height: 2800px; opacity: 0; mix-blend-mode: screen; transform: rotate(18deg); background: linear-gradient(90deg, transparent, rgba(238,235,231,.15) 15%, rgba(238,235,231,1) 50%, rgba(238,235,231,.15) 85%, transparent); }
+    #llave { background: radial-gradient(ellipse 70% 40% at 45% 28%, rgba(238,235,231,.35), transparent 70%); mix-blend-mode: screen; }
+    /* 29 rasgado */
+    #rasgo { position: absolute; inset: 0; opacity: 0; }
+    .mitad { position: absolute; inset: 0; }
+    .mitad .nucleo { position: absolute; inset: 0; background-color: #f3efe9; }
+    .mitad .cont { position: absolute; inset: 0; }
+    .mitad video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    /* 41 monitor */
+    #monitor { position: absolute; inset: 0; opacity: 0; perspective: 1400px; }
+    #escritorio { position: absolute; inset: 0; }
+    #pantalla-w { position: absolute; left: 90px; top: 250px; width: 900px; height: 1600px; transform-style: preserve-3d; }
+    #bisel { position: absolute; left: -34px; top: -34px; right: -34px; bottom: -34px; border-radius: 18px; }
+    #pantalla { position: absolute; inset: 0; overflow: hidden; border-radius: 6px; }
+    #pantalla video { position: absolute; left: -90px; top: -160px; width: 1080px; height: 1920px; object-fit: cover; }
+    #led { position: absolute; inset: 0; opacity: 0.22; mix-blend-mode: multiply; background: repeating-linear-gradient(90deg, #e9092b 0 2px, #eeebe7 2px 4px, #34497d 4px 6px); }
+    #brillo { position: absolute; inset: 0; background: linear-gradient(125deg, rgba(238,235,231,.22), transparent 40%); }
+    /* 43 camcorder en papel */
+    .hud { position: absolute; opacity: 0; }
+    #hud-rec { left: 70px; top: 130px; width: 300px; height: 104px; }
+    #hud-rec b { position: absolute; left: 110px; top: 0; bottom: 0; display: flex; align-items: center; font: 400 64px/1 var(--rotulo); color: var(--base-oscura); letter-spacing: 0.04em; }
+    #hud-punto { position: absolute; left: 34px; top: 26px; width: 54px; height: 54px; border-radius: 50%; }
+    #hud-bat { left: 760px; top: 140px; width: 250px; height: 90px; }
+    .bat-barra { position: absolute; top: 24px; width: 36px; height: 42px; background: var(--base-oscura); }
+    .esq { position: absolute; width: 130px; height: 130px; opacity: 0; }
+    .esq i { position: absolute; }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="vitrina-3" data-width="1080" data-height="1920" data-duration="37.8" data-fps="30">
+  <div id="fondo" class="papel"></div>
+
+  <div id="capaA" class="capa"><div id="encA" class="enc">
+    <video id="vA1" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.6" data-track-index="0" data-has-audio="true" playsinline></video>
+    <video id="vA2" class="clip" src="assets/clip_usuario/base.mp4" data-start="30.6" data-duration="7.2" data-media-start="0.4" data-track-index="1" data-has-audio="true" playsinline></video>
+    <div id="trama2-w" class="sobre"><video id="vT2" class="clip" src="assets/clip_usuario/g3/trama2.mp4" data-start="8.1" data-duration="2.5" data-track-index="2" muted playsinline></video></div>
+    <div id="trama5-w" class="sobre"><video id="vT5" class="clip" src="assets/clip_usuario/g3/trama5.mp4" data-start="8.1" data-duration="2.5" data-track-index="3" muted playsinline></video></div>
+    <div id="lechoso-w" class="sobre"><video id="vGL" class="clip" src="assets/clip_usuario/g3/plano_lechoso.mp4" data-start="20.5" data-duration="2.5" data-track-index="4" muted playsinline></video></div>
+    <div id="look-w" class="sobre"><video id="vGK" class="clip" src="assets/clip_usuario/g3/plano_look.mp4" data-start="20.5" data-duration="2.5" data-track-index="5" muted playsinline></video></div>
+    <div id="cine" class="sobre"><img src="assets/clip_usuario/g3/congelado_162.png" alt="" /></div>
+  </div></div>
+  <div id="filo-look" class="papel"></div>
+
+  <!-- 34 y 36: fondo nuevo + tú recortado (video) -->
+  <div id="campo" class="fondo-rec"><canvas id="campo-lienzo" width="540" height="960"></canvas></div>
+  <div id="tablero" class="fondo-rec papel"><div id="tablero-reja"></div></div>
+  <div id="rec1-w" class="sobre"><video id="vR1" src="assets/clip_usuario/recorte_13.1.webm" data-start="13.1" data-duration="2.5" data-track-index="6" muted class="clip rec" playsinline></video><video id="vR1t" src="assets/clip_usuario/tramo_13.1.mp4" data-start="13.1" data-duration="2.5" data-track-index="7" muted class="clip torso" playsinline></video></div>
+  <div id="rec2-w" class="sobre"><video id="vR2" src="assets/clip_usuario/recorte_18.0.webm" data-start="18" data-duration="2.5" data-track-index="8" muted class="clip rec" playsinline></video><video id="vR2t" src="assets/clip_usuario/tramo_18.0.mp4" data-start="18" data-duration="2.5" data-track-index="9" muted class="clip torso" playsinline></video></div>
+
+  <div id="puntos-tinta"></div>
+  <div id="capaB" class="capa"><div id="encB" class="enc">
+    <video id="vB1" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.2" data-track-index="10" muted playsinline></video>
+    <video id="vB2" class="clip" src="assets/clip_usuario/base.mp4" data-start="30.2" data-duration="7.6" data-track-index="11" muted playsinline></video>
+  </div></div>
+  <!-- 29: la toma se parte en dos hojas de papel (contenido + núcleo blanco con fibras + sombra) -->
+  <div id="rasgo">
+    <div id="mitad-i" class="mitad"><div class="nucleo papel"></div><div class="cont"><video id="vRi" class="clip" src="assets/clip_usuario/base.mp4" data-start="30.2" data-duration="0.4" data-media-start="30.2" data-track-index="12" muted playsinline></video></div></div>
+    <div id="mitad-d" class="mitad"><div class="nucleo papel"></div><div class="cont"><video id="vRd" class="clip" src="assets/clip_usuario/base.mp4" data-start="30.2" data-duration="0.4" data-media-start="30.2" data-track-index="13" muted playsinline></video></div></div>
+  </div>
+
+  <!-- 31 congelado vestido -->
+  <div id="foto"><div id="foto-marco" class="papel papel-sombra"></div><div id="foto-img"><img src="assets/clip_usuario/g3/congelado_752.png" alt="" /></div><div id="foto-c1" class="cinta"></div><div id="foto-c2" class="cinta"></div></div>
+  <!-- 32 tinta -->
+  <div id="tinta"><div id="tinta-in"><div id="tinta-papel" class="papel papel-sombra"></div><div id="tinta-marca">iguales</div><canvas id="tinta-lienzo" width="700" height="300"></canvas></div></div>
+  <!-- 30 retazos -->
+  <div id="retazos"><i class="retazo papel papel-sombra" style="left:-60px;top:-60px"></i><i class="retazo papel papel-sombra papel-rojo" style="left:220px;top:-60px"></i><i class="retazo papel papel-sombra papel-azul" style="left:500px;top:-60px"></i><i class="retazo papel papel-sombra papel-azul" style="left:780px;top:-60px"></i><i class="retazo papel papel-sombra" style="left:-60px;top:270px"></i><i class="retazo papel papel-sombra" style="left:220px;top:270px"></i><i class="retazo papel papel-sombra" style="left:500px;top:270px"></i><i class="retazo papel papel-sombra" style="left:780px;top:270px"></i><i class="retazo papel papel-sombra" style="left:-60px;top:600px"></i><i class="retazo papel papel-sombra papel-rojo" style="left:220px;top:600px"></i><i class="retazo papel papel-sombra papel-azul" style="left:500px;top:600px"></i><i class="retazo papel papel-sombra papel-azul" style="left:780px;top:600px"></i><i class="retazo papel papel-sombra" style="left:-60px;top:930px"></i><i class="retazo papel papel-sombra" style="left:220px;top:930px"></i><i class="retazo papel papel-sombra" style="left:500px;top:930px"></i><i class="retazo papel papel-sombra" style="left:780px;top:930px"></i><i class="retazo papel papel-sombra" style="left:-60px;top:1260px"></i><i class="retazo papel papel-sombra papel-rojo" style="left:220px;top:1260px"></i><i class="retazo papel papel-sombra papel-azul" style="left:500px;top:1260px"></i><i class="retazo papel papel-sombra papel-azul" style="left:780px;top:1260px"></i><i class="retazo papel papel-sombra" style="left:-60px;top:1590px"></i><i class="retazo papel papel-sombra" style="left:220px;top:1590px"></i><i class="retazo papel papel-sombra" style="left:500px;top:1590px"></i><i class="retazo papel papel-sombra" style="left:780px;top:1590px"></i></div>
+  <!-- 41 monitor -->
+  <div id="monitor"><div id="escritorio" class="papel"></div><div id="pantalla-w"><div id="bisel" class="papel papel-oscuro papel-sombra"></div><div id="pantalla"><video id="vM" class="clip" src="assets/clip_usuario/base.mp4" data-start="32.8" data-duration="2.5" data-media-start="2.6" data-track-index="12" muted playsinline></video><div id="led"></div><div id="brillo"></div></div></div></div>
+  <!-- 43 hud de papel -->
+  <div id="hud-rec" class="hud papel papel-sombra"><i id="hud-punto" class="papel papel-rojo"></i><b>REC</b></div>
+  <div id="hud-bat" class="hud papel papel-sombra"><i class="bat-barra" style="left:40px"></i><i class="bat-barra" style="left:86px"></i><i class="bat-barra" style="left:132px"></i><i style="position:absolute;left:186px;top:34px;width:14px;height:22px;background:#241f23"></i></div>
+  <div id="esq1" class="esq" style="left:70px;top:270px"><i class="papel" style="left:0;top:0;width:130px;height:22px"></i><i class="papel" style="left:0;top:0;width:22px;height:130px"></i></div>
+  <div id="esq2" class="esq" style="left:880px;top:270px"><i class="papel" style="right:0;top:0;width:130px;height:22px"></i><i class="papel" style="right:0;top:0;width:22px;height:130px"></i></div>
+  <div id="esq3" class="esq" style="left:70px;top:1440px"><i class="papel" style="left:0;bottom:0;width:130px;height:22px"></i><i class="papel" style="left:0;bottom:0;width:22px;height:130px"></i></div>
+  <div id="esq4" class="esq" style="left:880px;top:1440px"><i class="papel" style="right:0;bottom:0;width:130px;height:22px"></i><i class="papel" style="right:0;bottom:0;width:22px;height:130px"></i></div>
+  <!-- luces y texturas encima de todo -->
+  <div id="llave" class="cubre"></div>
+  <div id="barrido"></div>
+  <div id="vineta" class="cubre"></div>
+  <div id="grano"></div>
+  <div id="lavado-claro" class="cubre"></div>
+
+  <div id="e30" class="etiqueta clip" data-start="0" data-duration="3.0" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">30</div><div class="etiqueta-nom">paper-collage-reveal</div><div class="etiqueta-des">Retazos de papel que tapan y vuelan</div></div></div>
+  <div id="e32" class="etiqueta clip" data-start="3" data-duration="2.6" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">32</div><div class="etiqueta-nom">ink-bleed-reveal</div><div class="etiqueta-des">Tinta que florece en el papel y revela</div></div></div>
+  <div id="e31" class="etiqueta clip" data-start="5.6" data-duration="2.5" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">31</div><div class="etiqueta-nom" style="font-size:36px;top:24px">freeze-frame-dressing</div><div class="etiqueta-des">Congelado vestido con papel y cinta</div></div></div>
+  <div id="e35" class="etiqueta clip" data-start="8.1" data-duration="2.5" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">35</div><div class="etiqueta-nom">ordered-dither-pass</div><div class="etiqueta-des">Trama de impresión: de 2 colores a limpio</div></div></div>
+  <div id="e33" class="etiqueta clip" data-start="10.6" data-duration="2.5" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">33</div><div class="etiqueta-nom">halftone-dissolve</div><div class="etiqueta-des">Disolución con puntos de trama</div></div></div>
+  <div id="e34" class="etiqueta clip" data-start="13.1" data-duration="2.5" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">34</div><div class="etiqueta-nom">halftone-field</div><div class="etiqueta-des">Campo de puntos detrás de ti</div></div></div>
+  <div id="e42" class="etiqueta clip" data-start="15.6" data-duration="2.4" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">42</div><div class="etiqueta-nom">cinemagraph</div><div class="etiqueta-des">Foto quieta con una sola zona viva</div></div></div>
+  <div id="e36" class="etiqueta clip" data-start="18" data-duration="2.5" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">36</div><div class="etiqueta-nom">yt-lcd-background</div><div class="etiqueta-des">Tablero de papel con retícula detrás de ti</div></div></div>
+  <div id="e40" class="etiqueta clip" data-start="20.5" data-duration="2.5" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">40</div><div class="etiqueta-nom">grade-split-reveal</div><div class="etiqueta-des">Antes y después del look con borde que barre</div></div></div>
+  <div id="e37" class="etiqueta clip" data-start="23" data-duration="2.5" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">37</div><div class="etiqueta-nom">grain-overlay</div><div class="etiqueta-des">Grano de película animado</div></div></div>
+  <div id="e38" class="etiqueta clip" data-start="25.5" data-duration="2.5" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">38</div><div class="etiqueta-nom">vignette</div><div class="etiqueta-des">Viñeta que oscurece los bordes</div></div></div>
+  <div id="e39" class="etiqueta clip" data-start="28" data-duration="2.2" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">39</div><div class="etiqueta-nom">light-sweep-pass</div><div class="etiqueta-des">Barrido de luz que cruza la escena</div></div></div>
+  <div id="e29" class="etiqueta clip" data-start="30.2" data-duration="2.6" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">29</div><div class="etiqueta-nom">torn-paper-rip</div><div class="etiqueta-des">Rasgado de papel que cruza el cuadro</div></div></div>
+  <div id="e41" class="etiqueta clip" data-start="32.8" data-duration="2.5" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">41</div><div class="etiqueta-nom">filmed-screen</div><div class="etiqueta-des">Tu toma filmada en un monitor</div></div></div>
+  <div id="e43" class="etiqueta clip" data-start="35.3" data-duration="2.5" data-track-index="30"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">43</div><div class="etiqueta-nom">camcorder-hud</div><div class="etiqueta-des">Interfaz de cámara en papel</div></div></div>
+
+  <audio id="x1" class="clip" src="assets/sonidos/rasgado_1.wav" data-start="2.42" data-duration="0.3" data-track-index="31" data-volume="0.45"></audio>
+  <audio id="x2" class="clip" src="assets/sonidos/click_1.wav" data-start="3.75" data-duration="0.05" data-track-index="32" data-volume="0.45"></audio>
+  <audio id="x3" class="clip" src="assets/sonidos/golpe_1.wav" data-start="7.52" data-duration="0.18" data-track-index="31" data-volume="0.45"></audio>
+  <audio id="x4" class="clip" src="assets/sonidos/click_2.wav" data-start="8.48" data-duration="0.05" data-track-index="32" data-volume="0.45"></audio>
+  <audio id="x5" class="clip" src="assets/sonidos/click_3.wav" data-start="12.45" data-duration="0.05" data-track-index="31" data-volume="0.45"></audio>
+  <audio id="x6" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="18.35" data-duration="0.45" data-track-index="32" data-volume="0.45"></audio>
+  <audio id="x7" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="20.9" data-duration="0.45" data-track-index="31" data-volume="0.45"></audio>
+  <audio id="x8" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="28.45" data-duration="0.45" data-track-index="32" data-volume="0.45"></audio>
+  <audio id="x9" class="clip" src="assets/sonidos/rasgado_2.wav" data-start="30.2" data-duration="0.3" data-track-index="31" data-volume="0.45"></audio>
+  <audio id="x10" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="32.95" data-duration="0.45" data-track-index="32" data-volume="0.45"></audio>
+  <audio id="x11" class="clip" src="assets/sonidos/click_1.wav" data-start="35.5" data-duration="0.05" data-track-index="31" data-volume="0.45"></audio>
+</div>
+
+<script src="estilo/estilo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = A.F;
+  var tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  A.rasgar(".retazo", 16, 30, 301);
+  A.rasgar("#tinta-papel", 7, 12, 311);
+  A.rasgar("#foto-marco", 8, 16, 313);
+  A.rasgar("#filo-look", 4, 14, 317);
+  A.rasgar("#hud-rec, #hud-bat", 6, 12, 319);
+  A.rasgar(".etiqueta-papel", 7, 12, 31);
+
+  var EN = { M: { scale: 1, x: 0, y: 0, transformOrigin: "50% 50%" }, B: { scale: 1.4, x: 0, y: 0, transformOrigin: "50% 36%" }, C: { scale: 1.2, x: -110, y: 0, transformOrigin: "50% 50%" } };
+  var REPOSO = { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, clipPath: "none", filter: "none", transformOrigin: "50% 50%" };
+  gsap.set("#encA", EN.M);
+  function cambio(a, b, t0, fin) { // B toma el encuadre nuevo al inicio; al final A lo copia y B se oculta
+    tl.set("#encB", EN[b], t0 + 0.001); tl.set("#capaB", Object.assign({}, REPOSO, { opacity: 0 }), t0 + 0.001);
+    tl.set("#encA", EN[b], fin); tl.set("#capaA", REPOSO, fin); tl.set("#capaB", { opacity: 0 }, fin + 0.001);
+  }
+  function escalon(t, fps) { return Math.floor(t * (fps || 12) + 1e-6) / (fps || 12); }
+
+  /* 30 paper-collage-reveal (0–3): entre "con IA," y "todos los videos": retazos de papel tapan el cuadro en 2 saltos
+     y vuelan uno por uno (12 pos/s) dejando ver la toma lateral. 0,4 s en total */
+  (function () { var t = 2.45, g = A.azar(331);
+    var rz = Array.prototype.slice.call(document.querySelectorAll(".retazo"));
+    rz.forEach(function (el, i) {
+      var giro = (g() - 0.5) * 16, dx = (g() - 0.5) * 500, sale = t + 2 / 12 + Math.floor(g() * 3) / 12;
+      tl.set(el, { opacity: 1, scale: 1.25, rotation: giro }, t); tl.set(el, { scale: 1, rotation: giro / 2 }, t + 1 / 12);
+      tl.set(el, { x: dx * 0.4, y: -260, rotation: giro * 2, scale: 1.08 }, sale);
+      tl.set(el, { x: dx, y: -900, rotation: giro * 3, scale: 1.15 }, sale + 1 / 12);
+      tl.set(el, { opacity: 0 }, sale + 2 / 12);
+    });
+    tl.set("#capaB", { opacity: 1 }, t + 2 / 12);
+    cambio("M", "C", 0, t + 6 / 12);
+  })();
+
+  /* 32 ink-bleed-reveal (3–5,6): en "se ven iguales" la tinta roja florece en un papel y al retirarse deja escrito "iguales" (12 pos/s) */
+  (function () { var t0 = 3.62, dur = 0.9;
+    var cv = document.getElementById("tinta-lienzo"), ctx = cv.getContext("2d"), off = document.createElement("canvas");
+    off.width = 700; off.height = 300; var ox = off.getContext("2d"), g = A.azar(353), blobs = [];
+    for (var i = 0; i < 7; i++) blobs.push({ x: 160 + g() * 380, y: 80 + g() * 140, r: 70 + g() * 60, d: g() * 0.2 });
+    function pinta(x) {
+      var u = escalon(Math.max(0, x)) / dur; ctx.clearRect(0, 0, 700, 300); if (u <= 0 || u >= 1) return;
+      ox.clearRect(0, 0, 700, 300); ox.filter = "blur(16px)"; ox.fillStyle = "#000";
+      blobs.forEach(function (b) { var v = u < 0.45 ? Math.min(1, (u - b.d * 0.5) / 0.4) : Math.max(0, 1 - (u - 0.45) / 0.5); if (v <= 0) return; ox.beginPath(); ox.arc(b.x, b.y, b.r * v, 0, Math.PI * 2); ox.fill(); });
+      var im = ox.getImageData(0, 0, 700, 300), out = ctx.createImageData(700, 300);
+      for (var p = 3; p < im.data.length; p += 4) if (im.data[p] > 120) { out.data[p - 3] = 181; out.data[p - 2] = 7; out.data[p - 1] = 31; out.data[p] = 235; }
+      ctx.putImageData(out, 0, 0);
+    }
+    A.entraPapel(tl, "#tinta-in", 3.3, -2);
+    A.vaiven(tl, "#tinta-in", 3.3 + 2 / 12, 5.25, -2, 357);
+    A.driver(tl, t0, dur, pinta);
+    tl.set("#tinta-marca", { opacity: 1 }, t0 + 0.45);
+    A.salePapel(tl, "#tinta-in", 5.25, -2);
+  })();
+
+  /* 31 freeze-frame-dressing (5,6–8,1): en "predecible" flash, la toma se congela y queda como foto de papel con cinta */
+  (function () { var c = 7.52;
+    tl.to("#lavado-claro", { opacity: 0.9, duration: 0.04, ease: "power4.in" }, c);
+    tl.to("#lavado-claro", { opacity: 0, duration: 0.2, ease: "power3.out" }, c + 0.05);
+    tl.set("#foto", { opacity: 1, scale: 1, rotation: 0 }, c + 0.04);
+    tl.set("#capaA", { opacity: 0 }, c + 0.04);
+    [[0.95, -1], [0.9, -2], [0.86, -3]].forEach(function (p, k) { tl.set("#foto", { scale: p[0], rotation: p[1] }, c + 0.12 + k / 12); });
+    A.vaiven(tl, "#foto", c + 0.12 + 3 / 12, 8.0, -3, 361);
+    tl.set("#foto", { opacity: 0 }, 8.04); tl.set("#capaA", { opacity: 1 }, 8.04);
+  })();
+
+  /* 35 ordered-dither-pass (8,1–10,6): "mismos colores" en trama de 2 colores, luego 5 colores de tu paleta, y limpio en "mismas letras" */
+  tl.set("#trama2-w", { opacity: 1 }, 8.45); tl.set("#trama2-w", { opacity: 0 }, 9.15);
+  tl.set("#trama5-w", { opacity: 1 }, 9.15); tl.set("#trama5-w", { opacity: 0 }, 9.72);
+
+  /* 33 halftone-dissolve (10,6–13,1): entre "mismo ritmo." y "Yo le enseñé": puntos de tinta roja crecen en trama y se abren
+     en ventanas a la toma nueva. 0,4 s */
+  (function () { var t0 = 12.45, dur = 0.4, paso = 54, cols = 21, filas = 36, g = A.azar(371), um = [];
+    for (var r = 0; r < filas; r++) for (var c = 0; c < cols; c++) { var dx = c - 10, dy = (r - 17) * 0.6; um.push(Math.min(1, Math.hypot(dx, dy) / 13) * 0.7 + g() * 0.3); }
+    function camino(extra, desfase, u) { var s = ""; for (var r = 0; r < filas; r++) for (var c = 0; c < cols; c++) {
+        var v = Math.min(1, Math.max(0, (u - desfase - um[r * cols + c] * 0.55) / 0.3)), rad = v * 42 + (v > 0 ? extra : 0); if (rad <= 0.5) continue;
+        var x = c * paso + 27, y = r * paso + 27; s += "M" + (x - rad).toFixed(1) + " " + y + "a" + rad.toFixed(1) + " " + rad.toFixed(1) + " 0 1 0 " + (2 * rad).toFixed(1) + " 0a" + rad.toFixed(1) + " " + rad.toFixed(1) + " 0 1 0 " + (-2 * rad).toFixed(1) + " 0"; }
+      return s ? "path('" + s + "')" : "path('M0 0')"; }
+    A.driver(tl, t0, dur, function (x) {
+      var u = x / dur, on = x > 0 && x < dur;
+      gsap.set("#puntos-tinta", { opacity: on ? 1 : 0, clipPath: on ? camino(6, 0, u) : "none" });
+      gsap.set("#capaB", { opacity: x > 0 ? 1 : 0, clipPath: on ? camino(0, 0.12, u) : "none" });
+    });
+    cambio("C", "M", 10.6, t0 + dur + 0.02);
+  })();
+
+  /* 34 halftone-field (13,1–15,6): en "mi estilo" tu fondo se vuelve un campo de puntos azules que fluye; tú recortado delante.
+     Los puntos se apagan alrededor de la cabeza */
+  (function () { var cv = document.getElementById("campo-lienzo"), ctx = cv.getContext("2d");
+    function dibuja(x) { ctx.clearRect(0, 0, 540, 960); ctx.fillStyle = "#34497d";
+      for (var y = 12; y < 960; y += 24) for (var xx = 12; xx < 540; xx += 24) {
+        var ola = 0.5 + 0.5 * Math.sin(xx * 0.018 + y * 0.011 - x * 2.4) * Math.cos(y * 0.007 + x * 1.1);
+        var cara = Math.hypot((xx - 270) / 170, (y - 400) / 230); var m = Math.min(1, Math.max(0, (cara - 1) / 0.6));
+        var r = 10 * ola * m; if (r < 0.6) continue; ctx.beginPath(); ctx.arc(xx, y, r, 0, Math.PI * 2); ctx.fill(); } }
+    A.driver(tl, 13.1, 2.5, dibuja);
+    [0.3, 0.7, 1].forEach(function (o, k) { tl.set("#campo", { opacity: o }, 13.7 + k / 12); });
+    tl.set("#rec1-w", { opacity: 1 }, 13.7);
+    tl.set(["#campo", "#rec1-w"], { opacity: 0 }, 15.55);
+  })();
+
+  /* 42 cinemagraph (15,6–18): en "le dije qué me gustaba" todo se congela (manos y cuerpo) menos tu cara, que sigue viva y hablando; sin cambiar el color del material (estilo v3 §6.4) */
+  tl.set("#cine", { opacity: 1 }, 16.2); tl.set("#cine", { opacity: 0 }, 17.6);
+
+  /* 36 yt-lcd-background (18–20,5): en "y ahora" el fondo pasa a tablero de papel con retícula; tú recortado delante */
+  [0.4, 1].forEach(function (o, k) { tl.set("#tablero", { opacity: o, y: (1 - o) * 120 }, 18.42 + k / 12); });
+  tl.set("#rec2-w", { opacity: 1 }, 18.42);
+  tl.set(["#tablero", "#rec2-w"], { opacity: 0 }, 20.45);
+
+  /* 40 grade-split-reveal (20,5–23): toma lechosa sin look; un borde de papel barre y deja el look, se detiene a la mitad para comparar y termina */
+  (function () { tl.set(["#lechoso-w", "#look-w"], { opacity: 1 }, 20.5); tl.set("#look-w", { clipPath: "inset(0px 1080px 0px 0px)" }, 20.5);
+    var pos = { v: 0 };
+    A.driver(tl, 20.9, 1.45, function (x) {
+      var e = x < 0.4 ? 0.5 * (1 - Math.pow(1 - x / 0.4, 3)) : x < 1.1 ? 0.5 : 0.5 + 0.5 * Math.pow(Math.min(1, (x - 1.1) / 0.35), 2);
+      var edge = 1080 * e, on = x > 0 && x < 1.45;
+      gsap.set("#look-w", { clipPath: x >= 1.45 ? "none" : "inset(0px " + (1080 - edge).toFixed(1) + "px 0px 0px)" });
+      gsap.set("#filo-look", { opacity: on ? 1 : 0, x: edge });
+    });
+    tl.set(["#lechoso-w", "#look-w"], { opacity: 0 }, 23.0);
+  })();
+
+  /* 37 grain-overlay (23–25,5): grano animado (cambia cada cuadro, posiciones con semilla) */
+  (function () { var g = A.azar(383); tl.to("#grano", { opacity: 0.6, duration: 0.3 }, 23.2);
+    for (var t = 23.2; t < 25.4; t += F) tl.set("#grano", { x: Math.round(g() * 250 - 125), y: Math.round(g() * 250 - 125) }, t);
+    tl.to("#grano", { opacity: 0, duration: 0.2 }, 25.25); })();
+
+  /* 38 vignette (25,5–28) */
+  tl.to("#vineta", { opacity: 1, duration: 0.5, ease: "sine.out" }, 25.7); tl.to("#vineta", { opacity: 0, duration: 0.4, ease: "sine.in" }, 27.55);
+
+  /* 39 light-sweep-pass (28–30,2): una banda de luz cruza en diagonal en "comenta" y queda una luz suave desde arriba */
+  tl.set("#barrido", { opacity: 1, x: 0 }, 28.45); tl.to("#barrido", { x: 2600, duration: 0.9, ease: "power1.inOut" }, 28.45); tl.set("#barrido", { opacity: 0 }, 29.36);
+  tl.to("#llave", { opacity: 1, duration: 0.4 }, 29.1); tl.to("#llave", { opacity: 0, duration: 0.25 }, 29.9);
+
+  /* 29 torn-paper-rip (30,2–32,8): al cambiar de idea la toma se rasga en dos hojas de papel que se separan
+     (4 posiciones a 12 pos/s = 0,33 s). Cada hoja: la imagen impresa se rompe un poco antes que el papel, así que
+     en el filo queda el núcleo blanco grueso (8–30 px) con fibras finas, y la hoja proyecta sombra al levantarse.
+     Debajo aparece la toma nueva; esconde la vuelta del clip */
+  (function () { var t0 = 30.2, g = A.azar(391), linea = [];
+    // línea de rasgado: ondulación grande + quiebres medianos + ruido fino
+    for (var y = -60; y <= 1980; y += 6) {
+      var x = 540 + Math.sin(y * 0.0042 + 1.3) * 70 + Math.sin(y * 0.013) * 24 + (g() - 0.5) * 10;
+      linea.push({ y: y, x: x, fibra: g() < 0.35 ? 4 + g() * 14 : g() * 3, ancho: 0 });
+    }
+    // ancho del núcleo blanco: varía suave a lo largo del filo (más ancho en la hoja izquierda)
+    linea.forEach(function (p, i) { p.anchoI = 14 + 16 * (0.5 + 0.5 * Math.sin(p.y * 0.006 + 2.1)) + (g() - 0.5) * 4; p.anchoD = 5 + 6 * (0.5 + 0.5 * Math.sin(p.y * 0.009)); });
+    function poli(lado, tipo) {
+      var pts = linea.filter(function (p, i) { return tipo === "nucleo" || i % 3 === 0; }).map(function (p) {
+        var x = tipo === "nucleo" ? p.x + (lado < 0 ? p.fibra : -p.fibra) : p.x + (lado < 0 ? -p.anchoI : p.anchoD);
+        return x.toFixed(1) + "px " + p.y + "px";
+      });
+      var borde = lado < 0 ? "-200px" : "1280px";
+      return "polygon(" + borde + " -60px," + pts.join(",") + "," + borde + " 1980px)";
+    }
+    document.querySelector("#mitad-i .nucleo").style.clipPath = poli(-1, "nucleo");
+    document.querySelector("#mitad-i .cont").style.clipPath = poli(-1, "cont");
+    document.querySelector("#mitad-d .nucleo").style.clipPath = poli(1, "nucleo");
+    document.querySelector("#mitad-d .cont").style.clipPath = poli(1, "cont");
+    tl.set("#rasgo", { opacity: 1 }, t0); tl.set("#capaA", { opacity: 0 }, t0); tl.set("#capaB", { opacity: 1 }, t0);
+    // [desplazamiento x, giro, alto de la sombra]
+    [[8, 0.6, 8], [140, 2.5, 18], [470, 5.5, 30], [980, 9, 40]].forEach(function (p, k) {
+      var t = t0 + k / 12, sombra = "drop-shadow(0 " + p[2] + "px " + (p[2] * 1.2).toFixed(0) + "px rgba(36,31,35,.5))";
+      tl.set("#mitad-i", { x: -p[0], y: -p[2] * 0.4, rotation: -p[1], transformOrigin: "0% 100%", filter: sombra }, t);
+      tl.set("#mitad-d", { x: p[0], y: -p[2] * 0.3, rotation: p[1], transformOrigin: "100% 100%", filter: sombra }, t);
+    });
+    tl.set("#rasgo", { opacity: 0 }, t0 + 4 / 12);
+    cambio("M", "B", t0 - 0.05, t0 + 4 / 12);
+  })();
+
+  /* 41 filmed-screen (32,8–35,3): en "todos los videos" la toma se ve filmada en un monitor de papel que gira en 3D;
+     vuelve a pantalla completa al terminar la idea */
+  tl.set("#monitor", { opacity: 1 }, 32.95);
+  tl.fromTo("#pantalla-w", { rotationY: 0, rotationX: 0, scale: 1.18, z: 0 }, { rotationY: -16, rotationX: 7, scale: 0.9, duration: 0.6, ease: "power3.out", immediateRender: false }, 32.95);
+  tl.to("#pantalla-w", { rotationY: 9, rotationX: 4, scale: 0.94, duration: 1.4, ease: "sine.inOut" }, 33.55);
+  tl.to("#pantalla-w", { rotationY: 0, rotationX: 0, scale: 1.18, duration: 0.25, ease: "power3.in" }, 34.95);
+  tl.set("#monitor", { opacity: 0 }, 35.2);
+
+  /* 43 camcorder-hud (35,3–37,8): REC con punto que parpadea, batería en barras y esquinas; todo en papel (stop motion) */
+  A.entraPapel(tl, "#hud-rec", 35.45, -2); A.entraPapel(tl, "#hud-bat", 35.6, 2);
+  ["#esq1", "#esq2", "#esq3", "#esq4"].forEach(function (s, i) { A.entraPapel(tl, s, 35.5 + i / 12, 0); });
+  A.vaiven(tl, "#hud-rec", 35.45 + 2 / 12, 37.6, -2, 401); A.vaiven(tl, "#hud-bat", 35.6 + 2 / 12, 37.6, 2, 402);
+  for (var t = 35.6; t < 37.6; t += 0.5) { tl.set("#hud-punto", { opacity: 0 }, t + 0.25); tl.set("#hud-punto", { opacity: 1 }, t + 0.5); }
+  ["#hud-rec", "#hud-bat", "#esq1", "#esq2", "#esq3", "#esq4"].forEach(function (s) { A.salePapel(tl, s, 37.55, 0); });
+
+  /* Etiquetas */
+  var V = [["30",[0,3]],["32",[3,5.6]],["31",[5.6,8.1]],["35",[8.1,10.6]],["33",[10.6,13.1]],["34",[13.1,15.6]],["42",[15.6,18]],["36",[18,20.5]],["40",[20.5,23]],["37",[23,25.5]],["38",[25.5,28]],["39",[28,30.2]],["29",[30.2,32.8]],["41",[32.8,35.3]],["43",[35.3,37.8]]];
+  V.forEach(function (e, i) { A.etiqueta(tl, "e" + e[0], e[1][0], e[1][1], i + 1); });
+  tl.set({}, {}, 37.8);
+  window.__timelines["vitrina-3"] = tl;
+})();
+</script>
+</body>
+</html>

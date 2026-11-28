@@ -1,0 +1,23 @@
+# Dependencias (se instalan con la skill configurar)
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+# Temporales y estado local
+_tmp/
+.hyperframes/
+index.html
+
+# Clip y videos del usuario: nunca se suben
+componentes/assets/clip_usuario/
+Material grabado/
+Trabajo/
+Resultados/
+*.mp4
+*.mov
+*.webm
+*.m4v
+
+# Archivos de más de 50 MB (git no filtra por tamaño: se listan aquí si aparecen)
+# (ninguno al publicar la v1.0.0)

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina 6 — Datos y explicación</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="assets/mundo_110m.js"></script>
+  <style>
+    html, body { margin: 0; background: #241f23; }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+    /* Registro Limpio: fondo PLANO del neutro claro detrás del modo tarjeta */
+    #fondo { position: absolute; inset: 0; background: var(--papel); }
+    #cam { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 50%; }
+    #cam video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .g { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
+    .oc { opacity: 0; }
+    .serif { font-family: var(--voz-2); font-style: italic; font-weight: 400; }
+    .negra { font-family: "Archivo Black", sans-serif; font-weight: 400; }
+    .sans { font-family: var(--voz-1); font-weight: 800; letter-spacing: -0.02em; }
+    .tit { position: absolute; left: 0; width: 1080px; text-align: center; color: var(--base-oscura); white-space: nowrap; }
+    .tit em { color: var(--acento-1-papel); }
+    .fuente { position: absolute; left: 70px; font: 500 30px/1 var(--voz-1); color: rgba(36,31,35,.72); letter-spacing: 0.01em; }
+    .medido { position: absolute; font: 700 26px/1 var(--voz-1); letter-spacing: 0.12em; color: var(--base-clara); background: var(--base-oscura); padding: 10px 16px 9px; border-radius: 8px; }
+
+    /* 96 world-map */
+    #m-tit { top: 190px; font-size: 92px; line-height: 1; }
+    #m-svg { position: absolute; left: 60px; top: 360px; transform-origin: 50% 50%; width: 960px; height: 470px; }
+    #m-svg path { stroke: var(--papel); stroke-width: 0.8; }
+
+    /* Modo tarjeta 50/50: los gráficos bajan para llenar la mitad de arriba (115–950) */
+    #g89, #g93, #g87, #g91, #g90 { transform: translateY(70px); } #g95 { transform: translateY(100px); }
+    /* 89 chart-story */
+    #c-tit1 { top: 110px; font-size: 76px; } #c-tit2 { top: 196px; font-size: 130px; line-height: 1; }
+    .barra { position: absolute; bottom: 1920px; width: 140px; background: var(--base-oscura); border-radius: 10px 10px 0 0; transform-origin: 50% 100%; }
+    .play { position: absolute; top: 762px; width: 0; height: 0; border-left: 34px solid var(--base-oscura); border-top: 20px solid transparent; border-bottom: 20px solid transparent; opacity: 0; }
+    #c-base { position: absolute; left: 90px; width: 900px; top: 740px; height: 6px; background: var(--base-oscura); transform-origin: 0 50%; }
+    #c-svg { position: absolute; inset: 0; }
+    #c-igual { position: absolute; left: 0; width: 1080px; top: 352px; text-align: center; font-size: 74px; color: var(--acento-1-papel); }
+
+    /* 95 flowchart-vertical */
+    .nodo { position: absolute; left: 50%; text-align: center; white-space: nowrap; border-radius: 28px; box-shadow: 0 8px 20px rgba(36,31,35,.12); }
+    #f1 { top: 120px; padding: 22px 70px; background: var(--base-oscura); color: var(--base-clara); font: 400 96px/1 "Archivo Black", sans-serif; }
+    #f2 { top: 340px; padding: 24px 56px; background: var(--base-clara); color: var(--base-oscura); font: italic 400 96px/1 var(--voz-2); }
+    #f3 { top: 600px; padding: 26px 54px; background: var(--acento-1); color: var(--base-clara); font: 400 80px/1 "Archivo Black", sans-serif; }
+    #f-svg { position: absolute; inset: 0; }
+    #f-svg path { fill: none; stroke: var(--base-oscura); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+    #f-no { position: absolute; left: 584px; top: 506px; font: italic 400 72px/1 var(--voz-2); color: var(--acento-1-papel); }
+
+    /* 92 mk-line-graph (pantalla completa, tinta oscura sobre el techo; lejos de la lámpara x > 790) */
+    #l-tit { position: absolute; left: 70px; top: 110px; font: 400 70px/1 "Archivo Black", sans-serif; color: var(--base-oscura); }
+    #l-svg { position: absolute; inset: 0; }
+    #l-svg .eje { stroke: var(--base-oscura); stroke-width: 6; fill: none; stroke-linecap: round; }
+    #l-svg .linea { stroke: var(--acento-1); stroke-width: 12; fill: none; stroke-linecap: round; }
+    #l-svg circle { fill: var(--base-oscura); stroke: var(--base-clara); stroke-width: 6; }
+    .l-lab { position: absolute; font: italic 400 64px/1 var(--voz-2); color: var(--base-oscura); transform: translateX(-50%); white-space: nowrap; }
+
+    /* 93 before-after-wipe (modo tarjeta) */
+    .ba { position: absolute; left: 60px; top: 110px; width: 960px; height: 700px; border-radius: 30px; overflow: hidden; box-shadow: 0 8px 22px rgba(36,31,35,.14); }
+    #ba-a { background: var(--base-clara); }
+    #ba-b { background: var(--base-oscura); }
+    .ba-lab { position: absolute; left: 0; width: 960px; top: 70px; text-align: center; font-size: 96px; line-height: 1; white-space: nowrap; }
+    #ba-a .ba-lab { color: var(--base-oscura); } #ba-b .ba-lab { color: var(--base-clara); }
+    .sw { position: absolute; top: 290px; width: 250px; height: 250px; border-radius: 22px; }
+    .sw-n { position: absolute; top: 566px; width: 250px; text-align: center; font: 600 40px/1 var(--voz-1); }
+    #ba-a .sw { background-size: cover; background-position: center; box-shadow: 0 4px 12px rgba(36,31,35,.18); } #ba-a .sw-n { color: rgba(36,31,35,.75); }
+    #ba-b .sw-n { color: var(--base-clara); }
+    #ba-div { position: absolute; top: 90px; width: 10px; height: 740px; background: var(--acento-1); border-radius: 5px; }
+    #ba-pom { position: absolute; left: -31px; top: 335px; width: 72px; height: 72px; border-radius: 50%; background: var(--acento-1); box-shadow: 0 4px 12px rgba(36,31,35,.3); }
+
+    /* 87 count-up (modo tarjeta) */
+    #k-pre { top: 100px; font-size: 84px; line-height: 1; }
+    #k-num { top: 190px; font-size: 330px; line-height: 1; }
+    #k-ref { top: 540px; font-size: 92px; line-height: 1; }
+    .ref { position: absolute; top: 680px; width: 170px; height: 130px; border-radius: 22px; background: var(--base-clara); box-shadow: 0 8px 20px rgba(36,31,35,.12); font: 700 40px/130px var(--voz-1); text-align: center; color: #4a4247; letter-spacing: 0.06em; opacity: 0; }
+    .ref.on { background: var(--base-oscura); color: var(--base-clara); }
+
+    /* 88 number-wheel (pantalla completa, junto a la cabeza sobre la cortina oscura) */
+    #w-box { position: absolute; left: 800px; top: 400px; width: 220px; text-align: center; }
+    #w-ven { position: relative; height: 250px; overflow: hidden; }
+    #w-tira { position: absolute; left: 0; top: 0; width: 220px; }
+    #w-tira div { height: 250px; font: 400 240px/250px "Archivo Black", sans-serif; color: var(--base-clara); text-shadow: 0 6px 18px rgba(36,31,35,.55); }
+    #w-de { font: italic 400 76px/1 var(--voz-2); color: var(--base-clara); text-shadow: 0 4px 14px rgba(36,31,35,.6); margin-top: 6px; }
+    #w-pre { position: absolute; left: 0; width: 1080px; top: 1126px; text-align: center; font-size: 74px; color: var(--base-clara); text-shadow: 0 4px 18px rgba(36,31,35,.6); }
+
+    /* 91 mk-progress-stat (modo tarjeta) — dato MEDIDO en este video */
+    #p-pre { top: 110px; font-size: 80px; line-height: 1; }
+    #p-num { top: 200px; font-size: 330px; line-height: 1; }
+    #p-num small { font-size: 180px; }
+    #p-pista { position: absolute; left: 90px; top: 600px; width: 900px; height: 56px; border-radius: 28px; background: rgba(36,31,35,.14); overflow: hidden; }
+    #p-barra { position: absolute; left: 0; top: 0; height: 56px; width: 0; border-radius: 28px; background: var(--acento-1); }
+    #p-lab { position: absolute; left: 90px; top: 690px; font: 600 44px/1 var(--voz-1); color: var(--base-oscura); }
+    #p-med { left: 90px; top: 770px; }
+
+    /* 90 data-chart (modo tarjeta) — dato MEDIDO en este video */
+    #d-tit { position: absolute; left: 70px; top: 100px; font: 400 66px/1.05 "Archivo Black", sans-serif; color: var(--base-oscura); }
+    #d-sub { position: absolute; left: 70px; top: 248px; font: italic 400 58px/1 var(--voz-2); color: var(--acento-1-papel); }
+    .fila-d { position: absolute; left: 70px; width: 940px; height: 86px; }
+    .fila-d b { position: absolute; left: 0; top: 22px; width: 300px; font: 600 42px/1 var(--voz-1); color: var(--base-oscura); white-space: nowrap; }
+    .fila-d i { position: absolute; left: 300px; top: 0; height: 86px; width: 0; border-radius: 0 12px 12px 0; }
+    .fila-d span { position: absolute; top: 18px; white-space: nowrap; font: 400 52px/1 "Archivo Black", sans-serif; color: var(--base-oscura); opacity: 0; }
+    #d-grid { position: absolute; left: 370px; top: 340px; width: 4px; height: 440px; background: var(--base-oscura); }
+    #d-med { left: 70px; top: 800px; }
+
+    /* 94 split-flap-board (pantalla completa, sobre el techo; lejos de la lámpara x > 790) */
+    #b-tab { position: absolute; left: 70px; top: 160px; }
+    .fl { position: absolute; width: 84px; height: 116px; border-radius: 10px; background: var(--base-oscura); box-shadow: 0 6px 14px rgba(36,31,35,.28); overflow: hidden; }
+    .fl::after { content: ""; position: absolute; left: 0; right: 0; top: 57px; height: 3px; background: rgba(238,235,231,.18); }
+    .fl b { position: absolute; inset: 0; font: 400 76px/116px "Archivo Black", sans-serif; color: var(--base-clara); text-align: center; }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="vitrina-6" data-width="1080" data-height="1920" data-duration="30.55" data-fps="30">
+  <div id="fondo"></div>
+  <div id="sombra" style="position:absolute;inset:0;filter:drop-shadow(0 18px 34px rgba(36,31,35,.22))"><div id="cam"><video id="v1" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.55" data-track-index="0" data-has-audio="true" playsinline></video></div></div>
+
+  <!-- 96 world-map (0–2,72) -->
+  <div id="g96" class="g clip" data-start="0" data-duration="2.72" data-track-index="1">
+    <div id="m-tit" class="tit"><span class="negra">Todos editan con</span> <em class="serif">IA</em></div>
+    <svg id="m-svg" viewBox="0 0 960 470"></svg>
+  </div>
+
+  <!-- 89 chart-story (2,72–4,48) -->
+  <div id="g89" class="g clip" data-start="2.72" data-duration="1.76" data-track-index="1">
+    <div id="c-tit1" class="tit sans oc">todos los videos</div>
+    <div id="c-tit2" class="tit serif oc"><em>se ven iguales</em></div>
+    <div id="c-barras"></div>
+    <div id="c-base"></div>
+  </div>
+
+  <!-- 95 flowchart-vertical (4,48–8,48) -->
+  <div id="g95" class="g clip" data-start="4.48" data-duration="4.0" data-track-index="1">
+    <svg id="f-svg" viewBox="0 0 1080 1920"><path id="fa1" d="M540 252 L540 330 M520 312 L540 334 L560 312"/><path id="fa2" d="M540 478 L540 590 M520 572 L540 594 L560 572"/></svg>
+    <div id="f1" class="nodo oc">IA</div>
+    <div id="f2" class="nodo oc">¿con guía?</div>
+    <div id="f-no" class="oc">no</div>
+    <div id="f3" class="nodo oc">edición predecible</div>
+  </div>
+
+  <!-- 92 mk-line-graph (8,48–12,7) pantalla completa -->
+  <div id="g92" class="g clip" data-start="8.48" data-duration="4.22" data-track-index="1">
+    <div id="l-tit" class="oc">mismo</div>
+    <svg id="l-svg" viewBox="0 0 1080 1920"><path class="eje" id="l-eje" d="M80 200 L80 440 L760 440"/><path class="linea" id="l-lin" d="M80 340 L760 340"/>
+      <circle id="lc1" cx="190" cy="340" r="0"/><circle id="lc2" cx="420" cy="340" r="0"/><circle id="lc3" cx="650" cy="340" r="0"/></svg>
+    <div id="ll1" class="l-lab oc" style="left:190px;top:240px">colores</div>
+    <div id="ll2" class="l-lab oc" style="left:420px;top:240px">letras</div>
+    <div id="ll3" class="l-lab oc" style="left:650px;top:240px">ritmo</div>
+  </div>
+
+  <!-- 93 before-after-wipe (12,7–14,4) -->
+  <div id="g93" class="g clip" data-start="12.7" data-duration="1.7" data-track-index="1">
+    <div id="ba-a" class="ba"><div class="ba-lab serif">IA sin guía</div>
+      <i class="sw" style="left:45px;background-image:url(assets/clip_usuario/cuadro_1.jpg)"></i><i class="sw" style="left:355px;background-image:url(assets/clip_usuario/cuadro_2.jpg)"></i><i class="sw" style="left:665px;background-image:url(assets/clip_usuario/cuadro_3.jpg)"></i>
+      <div class="sw-n" style="left:45px">igual</div><div class="sw-n" style="left:355px">igual</div><div class="sw-n" style="left:665px">igual</div></div>
+    <div id="ba-b" class="ba"><div class="ba-lab serif">con mi estilo</div>
+      <i class="sw" style="left:45px;background:#E9092B"></i><i class="sw" style="left:355px;background:#34497D"></i><i class="sw" style="left:665px;background:#DCD5CD"></i>
+      <div class="sw-n" style="left:45px">camiseta</div><div class="sw-n" style="left:355px">pantalón</div><div class="sw-n" style="left:665px">fondo</div></div>
+    <div id="ba-div"><i id="ba-pom"></i></div>
+  </div>
+
+  <!-- 87 count-up (14,4–16,16) -->
+  <div id="g87" class="g clip" data-start="14.4" data-duration="1.76" data-track-index="1">
+    <div id="k-pre" class="tit serif oc"><em>le pasé</em></div>
+    <div id="k-num" class="tit negra oc">1</div>
+    <div id="k-ref" class="tit negra oc">referencias</div>
+    <div id="k1" class="ref" style="left:55px">REF</div><div id="k2" class="ref" style="left:251px">REF</div><div id="k3" class="ref" style="left:455px">REF</div><div id="k4" class="ref" style="left:659px">REF</div><div id="k5" class="ref" style="left:855px">REF</div>
+  </div>
+
+  <!-- 88 number-wheel (16,16–18,48) pantalla completa -->
+  <div id="g88" class="g clip" data-start="16.16" data-duration="2.32" data-track-index="1">
+    <div id="w-box" class="oc"><div id="w-ven"><div id="w-tira"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div></div><div id="w-de">de 5</div></div>
+    <div id="w-pre" class="sans oc">de cada <span class="serif" style="font-size:104px">una</span></div>
+  </div>
+
+  <!-- 91 mk-progress-stat (18,48–20,6) dato medido -->
+  <div id="g91" class="g clip" data-start="18.48" data-duration="2.12" data-track-index="1">
+    <div id="p-pre" class="tit serif oc"><em>los colores de mi ropa</em></div>
+    <div id="p-num" class="tit negra oc">21<small>%</small></div>
+    <div id="p-pista" class="oc"><i id="p-barra"></i></div>
+    <div id="p-lab" class="oc">del cuadro es el rojo de la camiseta</div>
+    <div id="p-med" class="medido oc">EJEMPLO</div>
+  </div>
+
+  <!-- 90 data-chart (20,6–22,64) dato medido -->
+  <div id="g90" class="g clip" data-start="20.6" data-duration="2.04" data-track-index="1">
+    <div id="d-tit" class="oc">De qué color es<br>este cuadro</div>
+    <div id="d-sub" class="oc">mi ropa y mi fondo</div>
+    <div id="d-grid" class="oc"></div>
+    <div class="fila-d" id="dr1" style="top:350px"><b>rojo camiseta</b><i style="background:#E9092B"></i><span>21 %</span></div>
+    <div class="fila-d" id="dr2" style="top:456px"><b>azul pantalón</b><i style="background:#34497D"></i><span>9 %</span></div>
+    <div class="fila-d" id="dr3" style="top:562px"><b>oscuro fondo</b><i style="background:#241F23"></i><span>24 %</span></div>
+    <div class="fila-d" id="dr4" style="top:668px"><b>claro fondo</b><i style="background:#EEEBE7;box-shadow:inset 0 0 0 3px rgba(36,31,35,.35)"></i><span>46 %</span></div>
+    <div id="d-med" class="medido oc">EJEMPLO</div>
+  </div>
+
+  <!-- 94 split-flap-board (22,64–30,55) pantalla completa -->
+  <div id="g94" class="g clip" data-start="22.64" data-duration="7.91" data-track-index="1"><div id="b-tab"></div></div>
+
+  <div id="etq" class="etiqueta clip" data-start="0" data-duration="30.55" data-track-index="9"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num" id="e-num">96</div><div class="etiqueta-nom" id="e-nom">world-map</div><div class="etiqueta-des" id="e-des"></div></div></div>
+
+  <audio id="s1" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="4.42" data-duration="0.45" data-track-index="10" data-volume="0.35"></audio>
+  <audio id="s2" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="8.42" data-duration="0.45" data-track-index="10" data-volume="0.35"></audio>
+  <audio id="s3" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="12.64" data-duration="0.45" data-track-index="11" data-volume="0.35"></audio>
+  <audio id="s4" class="clip" src="assets/sonidos/click_1.wav" data-start="14.96" data-duration="0.05" data-track-index="12" data-volume="0.6"></audio>
+  <audio id="s5" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="16.1" data-duration="0.45" data-track-index="11" data-volume="0.35"></audio>
+  <audio id="s6" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="18.42" data-duration="0.45" data-track-index="10" data-volume="0.35"></audio>
+  <audio id="s7" class="clip" src="assets/sonidos/golpe_1.wav" data-start="19.52" data-duration="0.3" data-track-index="12" data-volume="0.4"></audio>
+  <audio id="s8" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="22.58" data-duration="0.45" data-track-index="11" data-volume="0.35"></audio>
+  <audio id="s9" class="clip" src="assets/sonidos/click_2.wav" data-start="24.24" data-duration="0.05" data-track-index="12" data-volume="0.4"></audio>
+  <audio id="s10" class="clip" src="assets/sonidos/click_3.wav" data-start="27.52" data-duration="0.05" data-track-index="13" data-volume="0.4"></audio>
+  <audio id="s11" class="clip" src="assets/sonidos/click_1.wav" data-start="28.8" data-duration="0.05" data-track-index="12" data-volume="0.4"></audio>
+</div>
+
+<script src="estilo/estilo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = A.F, DUR = 30.55, tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  A.rasgar(".etiqueta-papel", 7, 12, 951);
+  function nombre(t, num, nom, des) { tl.set("#e-num", { textContent: num }, t); tl.set("#e-nom", { textContent: nom }, t); tl.set("#e-des", { textContent: des }, t); }
+  A.etiqueta(tl, "etq", 0, DUR, 1);
+  /* Modo tarjeta 50/50: el video ocupa la mitad de abajo (80 % del ancho, y 990–1830); el gráfico llena la mitad de arriba */
+  var TARJETA = { scale: 0.8, y: 398, clipPath: "inset(500px 0px 370px 0px round 35px)" };
+  var PLENA = { scale: 1, y: 0, clipPath: "inset(0px 0px 0px 0px round 0px)" };
+  function aTarjeta(t) { tl.to("#cam", Object.assign({ duration: 6 * F, ease: "power3.inOut" }, TARJETA), t); }
+  function aPlena(t) { tl.to("#cam", Object.assign({ duration: 6 * F, ease: "power3.inOut" }, PLENA), t); }
+  function respira(t0, t1, s0, s1) { tl.fromTo("#cam", { scale: s0 }, { scale: s1, duration: t1 - t0, ease: "none", immediateRender: false }, t0); }
+
+  /* 96 world-map: "todos" — los países se encienden de oeste a este mientras dice "Todos editan con IA" */
+  nombre(0, "96", "world-map", "Mapa que se enciende parejo");
+  tl.set("#cam", TARJETA, 0);
+  tl.fromTo("#m-tit", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 0.6);
+  (function () {
+    var svg = document.getElementById("m-svg"), paths = [];
+    function pinta(t) { paths.forEach(function (p) { var x = p.__x / 960;
+      /* ilustración de "todos": todo el mapa se enciende parejo, nunca por país */
+      p.style.fill = "#E9092B"; }); svg.style.opacity = t < 0.64 ? 0 : Math.min(1, (t - 0.64) / 0.27); svg.style.transform = "scale(" + (t < 0.64 ? 0.94 : Math.min(1, 0.94 + (t - 0.64) / 0.27 * 0.06)) + ")"; }
+    A.driver(tl, 0, 2.72, pinta);
+    if (window.d3 && window.topojson && window.MUNDO) {
+      (function (w) {
+        var fc = topojson.feature(w, w.objects.countries); fc.features = fc.features.filter(function (f) { return f.properties.name !== "Antarctica"; });
+        var pr = d3.geoNaturalEarth1().fitSize([960, 470], fc), gp = d3.geoPath(pr);
+        fc.features.forEach(function (f) { var d = gp(f); if (!d) return; var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); p.__x = gp.centroid(f)[0]; svg.appendChild(p); paths.push(p); });
+        pinta(tl.time());
+      })(window.MUNDO);
+    }
+  })();
+
+  /* 89 chart-story: cinco barras iguales que se construyen en orden de lectura; una raya marca que todas llegan al mismo punto */
+  nombre(2.72, "89", "chart-story", "Gráfica que se arma en orden de lectura");
+  
+  (function () {
+    var cont = document.getElementById("c-barras");
+    for (var i = 0; i < 5; i++) { var x = 115 + i * 180;
+      var b = document.createElement("div"); b.className = "barra"; b.style.left = x + "px"; b.style.top = "430px"; b.style.height = "310px"; b.style.bottom = "auto"; cont.appendChild(b);
+      var pl = document.createElement("div"); pl.className = "play"; pl.style.left = (x + 56) + "px"; cont.appendChild(pl);
+      tl.fromTo(b, { scaleY: 0 }, { scaleY: 1, duration: 5 * F, ease: "power3.out", immediateRender: false }, 3.12 + i * 3 * F);
+      tl.set(b, { scaleY: 0 }, 0);
+      tl.set(pl, { opacity: 1 }, 3.12 + i * 3 * F); }
+  })();
+  tl.set("#c-tit1", { opacity: 1 }, 2.74);
+  tl.fromTo("#c-base", { scaleX: 0 }, { scaleX: 1, duration: 6 * F, ease: "power2.out", immediateRender: false }, 2.9);
+  tl.fromTo("#c-tit2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 3.52);
+  tl.to(["#c-tit1"], { opacity: 1 }, 3.52);
+
+  /* 95 flowchart-vertical: IA → ¿con guía? → no → edición predecible (cada nodo cuando se dice) */
+  nombre(4.48, "95", "flowchart-vertical", "Diagrama de decisión vertical");
+  gsap.set(".nodo", { xPercent: -50 });
+  [["#f1", 5.04], ["#f2", 5.44], ["#f3", 7.28]].forEach(function (p) { tl.fromTo(p[0], { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 7 * F, ease: "back.out(2)", immediateRender: false }, p[1]); });
+  ["#fa1", "#fa2"].forEach(function (s, i) { var el = document.querySelector(s); tl.set(el, { strokeDasharray: 260, strokeDashoffset: 260 }, 0); tl.to(el, { strokeDashoffset: 0, duration: 6 * F, ease: "power2.out" }, [5.24, 6.9][i]); });
+  tl.fromTo("#f-no", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 6.95);
+  respira(0, 8.42, 0.8, 0.83);
+
+  /* 92 mk-line-graph: la línea sale plana; un punto por cada "mismo" (pantalla completa, sobre el techo) */
+  nombre(8.48, "92", "mk-line-graph", "Línea que se dibuja con puntos");
+  aPlena(8.42);
+  respira(8.62, 12.64, 1, 1.06);
+  tl.set("#l-tit", { opacity: 1 }, 8.5);
+  (function () { var e = document.getElementById("l-eje"), l = document.getElementById("l-lin");
+    tl.set(e, { strokeDasharray: 1000, strokeDashoffset: 1000 }, 0); tl.to(e, { strokeDashoffset: 0, duration: 8 * F, ease: "power2.out" }, 8.5);
+    tl.set(l, { strokeDasharray: 700, strokeDashoffset: 700 }, 0); tl.to(l, { strokeDashoffset: 0, duration: 3.0, ease: "none" }, 8.7);
+  })();
+  [["#lc1", "#ll1", 8.88], ["#lc2", "#ll2", 10.24], ["#lc3", "#ll3", 11.6]].forEach(function (p) {
+    tl.fromTo(p[0], { attr: { r: 0 } }, { attr: { r: 22 }, duration: 5 * F, ease: "back.out(2.5)", immediateRender: false }, p[2]);
+    tl.fromTo(p[1], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 4 * F, ease: "power2.out", immediateRender: false }, p[2]); });
+
+  /* 93 before-after-wipe: el divisor barre y deja ver "con mi estilo" en "mi estilo" */
+  nombre(12.7, "93", "before-after-wipe", "Antes y después con divisor que barre");
+  aTarjeta(12.64);
+  tl.set("#ba-a", { opacity: 1 }, 12.7);
+  tl.fromTo("#ba-a", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 12.7);
+  tl.set("#ba-b", { clipPath: "inset(0 0 0 100%)" }, 0);
+  tl.set("#ba-div", { x: 1010, opacity: 0 }, 0);
+  tl.set("#ba-div", { opacity: 1 }, 13.3);
+  tl.fromTo("#ba-div", { x: 1010 }, { x: 60, duration: 12 * F, ease: "power3.inOut", immediateRender: false }, 13.6);
+  tl.fromTo("#ba-b", { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 12 * F, ease: "power3.inOut", immediateRender: false }, 13.6);
+  tl.to("#ba-div", { opacity: 0, duration: 3 * F }, 14.1);
+  respira(12.84, 16.1, 0.8, 0.82);
+
+  /* 87 count-up: cuenta las referencias una por una y aterriza en el 5 cuando lo dice */
+  nombre(14.4, "87", "count-up", "Contador que aterriza en el valor");
+  tl.set("#k-pre", { opacity: 1 }, 14.42);
+  tl.set("#k-num", { opacity: 1 }, 14.5);
+  [14.5, 14.62, 14.74, 14.86, 14.96].forEach(function (t, i) {
+    tl.set("#k-num", { textContent: String(i + 1) }, t);
+    tl.fromTo("#k" + (i + 1), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 4 * F, ease: "power2.out", immediateRender: false }, t);
+    tl.set("#k" + (i + 1), { backgroundColor: "#241f23", color: "#eeebe7" }, 14.96); tl.set("#k" + (i + 1), { backgroundColor: "#eeebe7", color: "#4a4247" }, 0);
+  });
+  tl.fromTo("#k-num", { scale: 1.12 }, { scale: 1, duration: 4 * F, ease: "power2.out", immediateRender: false }, 14.96);
+  tl.fromTo("#k-ref", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 15.36);
+
+  /* 88 number-wheel: el rodillo pasa de referencia en referencia (1 de 5 → 5 de 5) junto a la cabeza */
+  nombre(16.16, "88", "number-wheel", "Dígito que rueda en su ventana");
+  aPlena(16.1);
+  respira(16.3, 18.42, 1.08, 1.0);
+  tl.fromTo("#w-box", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 16.2);
+  [16.6, 16.96, 17.32, 17.68].forEach(function (t, i) { tl.to("#w-tira", { y: -250 * (i + 1), duration: 6 * F, ease: "back.out(1.4)" }, t); });
+  tl.set("#w-pre", { opacity: 1 }, 17.68);
+
+  /* 91 mk-progress-stat: número grande + barra (dato medido) */
+  nombre(18.48, "91", "mk-progress-stat", "Número grande con barra de progreso");
+  aTarjeta(18.42);
+  tl.set("#p-pre", { opacity: 1 }, 18.5);
+  tl.fromTo("#p-num", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 4 * F, ease: "back.out(1.6)", immediateRender: false }, 19.52);
+  tl.set("#p-pista", { opacity: 1 }, 18.6);
+  tl.to("#p-barra", { width: 900 * 0.21, duration: 10 * F, ease: "power2.out" }, 19.56);
+  tl.set("#p-lab", { opacity: 1 }, 19.7);
+  tl.set("#p-med", { opacity: 1 }, 19.8);
+
+  /* 90 data-chart: barras en los colores medidos; primero la ropa, luego el fondo */
+  nombre(20.6, "90", "data-chart", "Barras con datos y fuente");
+  tl.set(["#d-tit", "#d-grid"], { opacity: 1 }, 20.62);
+  tl.set("#d-sub", { opacity: 1 }, 20.72);
+  [["#dr1", 0.21, 20.72], ["#dr2", 0.09, 20.82], ["#dr3", 0.24, 22.0], ["#dr4", 0.46, 22.1]].forEach(function (p) {
+    tl.to(p[0] + " i", { width: 1000 * p[1], duration: 7 * F, ease: "power3.out" }, p[2]);
+    tl.set(p[0] + " span", { left: 300 + 1000 * p[1] + 16 }, 0);
+    tl.set(p[0] + " span", { opacity: 1 }, p[2] + 6 * F); });
+  tl.set("#d-med", { opacity: 1 }, 20.9);
+  respira(18.62, 22.58, 0.8, 0.83);
+
+  /* 94 split-flap-board: el tablero gira letra por letra a cada frase (NADA MÁS → CÓMO LO HAGO → COMENTA ESTILO) */
+  nombre(22.64, "94", "split-flap-board", "Tablero que gira letra por letra");
+  aPlena(22.58);
+  [[22.8, 25.1, 1, 1.05], [25.1, 27.5, 1.12, 1.04], [27.5, 30.55, 1, 1.06]].forEach(function (r) { respira(r[0], r[1], r[2], r[3]); });
+  (function () {
+    var COLS = 7, ROWS = 2, tab = document.getElementById("b-tab"), cel = [];
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var d = document.createElement("div"); d.className = "fl"; d.style.left = (c * 92) + "px"; d.style.top = (r * 128) + "px"; var b = document.createElement("b"); d.appendChild(b); tab.appendChild(d); cel.push(b); }
+    var ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚ";
+    function pon(t, filas) { var txt = filas.map(function (f) { while (f.length < COLS) f += " "; return f; }).join("");
+      for (var i = 0; i < cel.length; i++) { var fin = txt[i], k = i % COLS, giros = 3 + k;
+        for (var g = 0; g < giros; g++) tl.set(cel[i], { textContent: fin === " " && g === giros - 1 ? "" : ABC[(i * 7 + g * 5) % ABC.length] }, t + (k + g) * F);
+        tl.set(cel[i], { textContent: fin === " " ? "" : fin }, t + (k + giros) * F);
+        tl.fromTo(cel[i], { scaleY: 0.2 }, { scaleY: 1, duration: 2 * F, ease: "none", immediateRender: false }, t + (k + giros) * F); } }
+    tl.fromTo("#b-tab", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 22.66);
+    pon(23.9, ["  NADA", "  MÁS"]);
+    pon(27.2, ["CÓMO LO", "HAGO"]);
+    pon(28.6, ["COMENTA", "ESTILO"]);
+  })();
+
+  tl.set({}, {}, DUR);
+  window.__timelines["vitrina-6"] = tl;
+})();
+</script>
+</body>
+</html>

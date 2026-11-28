@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina 9A — Transiciones gl (109–128)</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <script src="assets/gl_40.js"></script>
+  <style>
+    html, body { margin: 0; background: #241f23; }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+    #cam { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 45%; }
+    #cam video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    #gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; }
+    #fotos { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="vitrina-gl-a" data-width="1080" data-height="1920" data-duration="30.55" data-fps="30">
+  <div id="cam"><video id="v1" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.55" data-track-index="0" data-has-audio="true" playsinline></video></div>
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="fotos"><img id="de0" src="assets/clip_usuario/gl/de_0.jpg"><img id="a0" src="assets/clip_usuario/gl/a_0.jpg"><img id="de1" src="assets/clip_usuario/gl/de_1.jpg"><img id="a1" src="assets/clip_usuario/gl/a_1.jpg"><img id="de2" src="assets/clip_usuario/gl/de_2.jpg"><img id="a2" src="assets/clip_usuario/gl/a_2.jpg"><img id="de3" src="assets/clip_usuario/gl/de_3.jpg"><img id="a3" src="assets/clip_usuario/gl/a_3.jpg"><img id="de4" src="assets/clip_usuario/gl/de_4.jpg"><img id="a4" src="assets/clip_usuario/gl/a_4.jpg"><img id="de5" src="assets/clip_usuario/gl/de_5.jpg"><img id="a5" src="assets/clip_usuario/gl/a_5.jpg"><img id="de6" src="assets/clip_usuario/gl/de_6.jpg"><img id="a6" src="assets/clip_usuario/gl/a_6.jpg"><img id="de7" src="assets/clip_usuario/gl/de_7.jpg"><img id="a7" src="assets/clip_usuario/gl/a_7.jpg"><img id="de8" src="assets/clip_usuario/gl/de_8.jpg"><img id="a8" src="assets/clip_usuario/gl/a_8.jpg"><img id="de9" src="assets/clip_usuario/gl/de_9.jpg"><img id="a9" src="assets/clip_usuario/gl/a_9.jpg"><img id="de10" src="assets/clip_usuario/gl/de_10.jpg"><img id="a10" src="assets/clip_usuario/gl/a_10.jpg"><img id="de11" src="assets/clip_usuario/gl/de_11.jpg"><img id="a11" src="assets/clip_usuario/gl/a_11.jpg"><img id="de12" src="assets/clip_usuario/gl/de_12.jpg"><img id="a12" src="assets/clip_usuario/gl/a_12.jpg"><img id="de13" src="assets/clip_usuario/gl/de_13.jpg"><img id="a13" src="assets/clip_usuario/gl/a_13.jpg"><img id="de14" src="assets/clip_usuario/gl/de_14.jpg"><img id="a14" src="assets/clip_usuario/gl/a_14.jpg"><img id="de15" src="assets/clip_usuario/gl/de_15.jpg"><img id="a15" src="assets/clip_usuario/gl/a_15.jpg"><img id="de16" src="assets/clip_usuario/gl/de_16.jpg"><img id="a16" src="assets/clip_usuario/gl/a_16.jpg"><img id="de17" src="assets/clip_usuario/gl/de_17.jpg"><img id="a17" src="assets/clip_usuario/gl/a_17.jpg"><img id="de18" src="assets/clip_usuario/gl/de_18.jpg"><img id="a18" src="assets/clip_usuario/gl/a_18.jpg"><img id="de19" src="assets/clip_usuario/gl/de_19.jpg"><img id="a19" src="assets/clip_usuario/gl/a_19.jpg"></div>
+  <div id="etq" class="etiqueta clip" data-start="0" data-duration="30.55" data-track-index="9"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num" id="e-num">109</div><div class="etiqueta-nom" id="e-nom">PaperTear</div><div class="etiqueta-des" id="e-des"></div></div></div>
+  <audio id="w0" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="0.75" data-duration="0.45" data-track-index="10" data-volume="0.3"></audio>
+  <audio id="w1" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="2.25" data-duration="0.45" data-track-index="11" data-volume="0.3"></audio>
+  <audio id="w2" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="3.75" data-duration="0.45" data-track-index="12" data-volume="0.3"></audio>
+  <audio id="w3" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="5.25" data-duration="0.45" data-track-index="10" data-volume="0.3"></audio>
+  <audio id="w4" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="6.75" data-duration="0.45" data-track-index="11" data-volume="0.3"></audio>
+  <audio id="w5" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="8.25" data-duration="0.45" data-track-index="12" data-volume="0.3"></audio>
+  <audio id="w6" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="9.75" data-duration="0.45" data-track-index="10" data-volume="0.3"></audio>
+  <audio id="w7" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="11.25" data-duration="0.45" data-track-index="11" data-volume="0.3"></audio>
+  <audio id="w8" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="12.75" data-duration="0.45" data-track-index="12" data-volume="0.3"></audio>
+  <audio id="w9" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="14.25" data-duration="0.45" data-track-index="10" data-volume="0.3"></audio>
+  <audio id="w10" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="15.75" data-duration="0.45" data-track-index="11" data-volume="0.3"></audio>
+  <audio id="w11" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="17.25" data-duration="0.45" data-track-index="12" data-volume="0.3"></audio>
+  <audio id="w12" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="18.75" data-duration="0.45" data-track-index="10" data-volume="0.3"></audio>
+  <audio id="w13" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="20.25" data-duration="0.45" data-track-index="11" data-volume="0.3"></audio>
+  <audio id="w14" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="21.75" data-duration="0.45" data-track-index="12" data-volume="0.3"></audio>
+  <audio id="w15" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="23.25" data-duration="0.45" data-track-index="10" data-volume="0.3"></audio>
+  <audio id="w16" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="24.75" data-duration="0.45" data-track-index="11" data-volume="0.3"></audio>
+  <audio id="w17" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="26.25" data-duration="0.45" data-track-index="12" data-volume="0.3"></audio>
+  <audio id="w18" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="27.75" data-duration="0.45" data-track-index="10" data-volume="0.3"></audio>
+  <audio id="w19" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="29.25" data-duration="0.45" data-track-index="11" data-volume="0.3"></audio>
+</div>
+<script src="estilo/estilo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, DUR = 30.55, DT = 0.4, tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  A.rasgar(".etiqueta-papel", 7, 12, 1001);
+  A.etiqueta(tl, "etq", 0, DUR, 1);
+  var GRUPO = [{"num":"109","name":"PaperTear","des":"Rasgado de papel"},{"num":"110","name":"PaperLayers","des":"Capas de papel"},{"num":"111","name":"PaperFold","des":"Papel que se dobla"},{"num":"112","name":"Crumple","des":"Papel arrugado"},{"num":"113","name":"PosterPaste","des":"Póster que se pega"},{"num":"114","name":"InkBleed","des":"Tinta que se corre"},{"num":"115","name":"WatercolorDissolve","des":"Disolución en acuarela"},{"num":"116","name":"SketchDissolve","des":"Disolución en boceto"},{"num":"117","name":"Halftone","des":"Trama halftone"},{"num":"118","name":"ScreenPrintWipe","des":"Barrido serigrafía"},{"num":"119","name":"ColorPanelWipe","des":"Panel de color"},{"num":"120","name":"BrushWipe","des":"Pincelada"},{"num":"121","name":"FilmBurn","des":"Película quemada"},{"num":"122","name":"FilmDissolve","des":"Disolución de película"},{"num":"123","name":"FilmLeader","des":"Cola de película"},{"num":"124","name":"FilmStrip","des":"Tira de película"},{"num":"125","name":"PhotoDevelop","des":"Foto que se revela"},{"num":"126","name":"Snapshot","des":"Disparo de foto"},{"num":"127","name":"SlideProjector","des":"Proyector de diapositivas"},{"num":"128","name":"ProjectorThrow","des":"Proyector"}], COLORES = {"CircleIris":{"backColor":[0.141,0.122,0.137,1]},"ColorPanelWipe":{"color1":[0.863,0.835,0.804,1],"color2":[0.914,0.035,0.169,1],"color3":[0.204,0.286,0.49,1]},"ComicPanels":{"gutterColor":[0.933,0.922,0.906,1],"borderColor":[0.141,0.122,0.137,1]},"Crumple":{"paper":[0.863,0.835,0.804,1]},"FilmLeader":{"leaderColor":[0.863,0.835,0.804,1],"inkColor":[0.141,0.122,0.137,1],"count":1},"FilmStrip":{"filmColor":[0.141,0.122,0.137,1],"holeColor":[0.933,0.922,0.906,1]},"GeometricCollage":{"color1":[0.914,0.035,0.169,1],"color2":[0.863,0.835,0.804,1],"color3":[0.204,0.286,0.49,1]},"Halftone":{"paper":[0.933,0.922,0.906,1]},"LensFlare":{"color":[0.933,0.922,0.906]},"LightWipe":{"color":[0.933,0.922,0.906]},"PaperFold":{"paper":[0.863,0.835,0.804,1]},"PaperLayers":{"paper":[0.863,0.835,0.804,1]},"PaperTear":{"paper":[0.933,0.922,0.906,1]},"PhotoDevelop":{"card":[0.933,0.922,0.906,1]},"SketchDissolve":{"paper":[0.933,0.922,0.906,1],"ink":[0.141,0.122,0.137,1]},"SlideProjector":{"lampColor":[0.933,0.922,0.906,1]},"Snapshot":{"borderColor":[0.933,0.922,0.906,1]},"SpeedLines":{"lineColor":[0.933,0.922,0.906,1]},"StopMotion":{"backColor":[0.863,0.835,0.804,1],"rimColor":[0.933,0.922,0.906,1]},"TvTurnOff":{"color":[0.141,0.122,0.137,1]},"WatercolorDissolve":{"paper":[0.933,0.922,0.906,1]}}, HOLD = 0;
+  var T = GRUPO.map(function (f, i) { return +(0.8 + 1.5 * i).toFixed(3); });
+
+  // Etiqueta: cambia 0,5 s antes de cada transición
+  GRUPO.forEach(function (f, i) { var t = Math.max(0, T[i] - 0.5); tl.set("#e-num", { textContent: f.num }, t); tl.set("#e-nom", { textContent: f.name }, t); tl.set("#e-des", { textContent: f.des }, t); });
+  // Plano: medio (1,0) ↔ cerrado (1,35), cambia al terminar cada transición
+  tl.set("#cam", { scale: 1 }, 0);
+  T.forEach(function (t, i) { tl.set("#cam", { scale: i % 2 === 0 ? 1.35 : 1 }, t + DT); });
+
+  // ---- WebGL ----
+  var cv = document.getElementById("gl"), gl = cv.getContext("webgl", { preserveDrawingBuffer: true, premultipliedAlpha: false });
+  var VS = "attribute vec2 _p; varying vec2 _uv; void main(){ gl_Position = vec4(_p,0.0,1.0); _uv = _p*0.5+0.5; }";
+  function FS(src) { return "precision highp float; varying vec2 _uv; uniform sampler2D from, to; uniform float progress, ratio;\n" +
+    "vec4 getFromColor(vec2 uv){ return texture2D(from, uv); } vec4 getToColor(vec2 uv){ return texture2D(to, uv); }\n" + src +
+    "\nvoid main(){ gl_FragColor = transition(_uv); }"; }
+  function comp(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var progs = {}, texs = {};
+  function prog(name) {
+    if (progs[name]) return progs[name];
+    var t = window.GL40.find(function (x) { return x.name === name; });
+    var p = gl.createProgram(); gl.attachShader(p, comp(gl.VERTEX_SHADER, VS)); gl.attachShader(p, comp(gl.FRAGMENT_SHADER, FS(t.glsl)));
+    gl.bindAttribLocation(p, 0, "_p"); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return (progs[name] = { p: p, t: t });
+  }
+  function tex(id) {
+    if (texs[id]) return texs[id];
+    var img = document.getElementById(id); if (!img.complete || !img.naturalWidth) return null;
+    var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); });
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return (texs[id] = x);
+  }
+  function draw(i, pr) {
+    var P = prog(GRUPO[i].name), p = P.p, t = P.t, a = tex("de" + i), b = tex("a" + i); if (!a || !b) return false;
+    gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a); gl.uniform1i(gl.getUniformLocation(p, "from"), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, b); gl.uniform1i(gl.getUniformLocation(p, "to"), 1);
+    gl.uniform1f(gl.getUniformLocation(p, "progress"), pr); gl.uniform1f(gl.getUniformLocation(p, "ratio"), 1080 / 1920);
+    var over = COLORES[t.name] || {};
+    Object.keys(t.paramsTypes).forEach(function (k) {   // todos los parámetros, siempre (por defecto o de la paleta)
+      var ty = t.paramsTypes[k], v = [].concat(over[k] !== undefined ? over[k] : t.defaultParams[k]).map(Number), n = v.length, L = gl.getUniformLocation(p, k);
+      if (/^(int|bool|ivec|bvec)/.test(ty)) gl["uniform" + n + "iv"](L, v); else if (ty.indexOf("mat") === 0) gl["uniformMatrix" + Math.sqrt(n) + "fv"](L, false, v); else gl["uniform" + n + "fv"](L, v);
+    });
+    gl.viewport(0, 0, 1080, 1920); gl.drawArrays(gl.TRIANGLES, 0, 3); return true;
+  }
+  A.driver(tl, 0, DUR, function (t) {
+    var i = -1; for (var k = 0; k < T.length; k++) if (t >= T[k] && t < T[k] + DT + HOLD) i = k;
+    if (i < 0) { cv.style.opacity = 0; return; }
+    var pr = Math.min(1, Math.max(0, (t - T[i]) / DT));
+    cv.style.opacity = draw(i, pr) ? 1 : 0;
+  });
+
+  tl.set({}, {}, DUR);
+  window.__timelines["vitrina-gl-a"] = tl;
+})();
+</script>
+</body>
+</html>

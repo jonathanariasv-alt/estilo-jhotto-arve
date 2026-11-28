@@ -1,0 +1,10 @@
+{
+  "name": "estilo-jhotto-arve",
+  "version": "1.0.0",
+  "description": "Estilo Jhotto Arve: editor de video vertical (1080×1920) con Claude. Flujo de 7 fases con plan, hoja de edición, fotos de control y tu \"dale\" antes del render; 146 efectos aprobados con sus vitrinas, recetas, medición de calidad y sonidos propios. Todo local y gratis (HyperFrames 0.9.102, FFmpeg, Node, Python).",
+  "author": {
+    "name": "Jhotto Arve"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": ["video", "edicion", "reels", "vertical", "hyperframes", "estilo", "espanol"]
+}

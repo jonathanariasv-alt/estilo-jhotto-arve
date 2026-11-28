@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina 4 — Trazos a mano</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <script src="assets/baked/caveat-pen.js"></script>
+  <style>
+    html, body { margin: 0; background: #241f23; }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; --hw-ink: #eeebe7; --hw-accent: #e9092b; --hw-font-print: "Caveat", cursive; }
+    #cam { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 45%; }
+    #cam video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .capa { position: absolute; inset: 0; pointer-events: none; }
+    svg { overflow: visible; }
+    .tinta path, path.tinta { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .sombra { filter: drop-shadow(0 3px 10px rgba(36,31,35,.55)); }
+    .t-clara { font: 800 78px/1 var(--voz-1); color: var(--base-clara); letter-spacing: -0.02em; text-shadow: 0 4px 18px rgba(36,31,35,.6); white-space: nowrap; }
+    .t-clara em { font: italic 400 110px/0.8 var(--voz-2); letter-spacing: 0; }
+    .mano { font-family: "Caveat", cursive; font-weight: 700; white-space: nowrap; }
+    .oculto { opacity: 0; }
+    /* Resaltador = trazo de marcador semitransparente con bordes ásperos (nunca una caja sólida) */
+    .mk { position: absolute; z-index: -1; overflow: visible; pointer-events: none; }
+    .mk { transform: rotate(-1.5deg); }
+    .mk path { fill: none; stroke-linecap: butt; stroke-linejoin: bevel; filter: url(#aspero); }
+    .hw-callout path, .hw-arrow path, .hw-box path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .hw-callout .hw-co-outline { stroke: #eeebe7; stroke-width: 8; }
+    .hw-callout .hw-co-scribble { stroke: #eeebe7; stroke-width: 4; opacity: 0.45; }
+    .hw-callout .hw-co-connector { stroke: #eeebe7; stroke-width: 5; }
+    .hw-callout .hw-co-label { position: absolute; font-family: "Caveat", cursive; font-weight: 700; font-size: 84px; color: #eeebe7; white-space: nowrap; text-shadow: 0 3px 14px rgba(36,31,35,.6); }
+    .hw-callout { filter: drop-shadow(0 3px 10px rgba(36,31,35,.5)); }
+    .hw-arrow path { stroke: #eeebe7; stroke-width: 9; }
+
+    /* 52 hw-title */
+    #ti { position: absolute; left: 0; width: 1080px; top: 120px; text-align: center; }
+    #ti .linea { display: block; height: 178px; }
+    #ti span { position: relative; display: inline-block; isolation: isolate; margin: 0 14px; font-size: 172px; line-height: 1; color: var(--base-oscura); }
+    #ti span .mk { left: -14px; top: 70px; width: calc(100% + 28px); height: 80px; }
+    #ti span .mk path { stroke: rgba(233,9,43,.42); stroke-width: 70; }
+    /* 53 hw-write-title */
+    #wt { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    /* 44 vox */
+    #vx-frase { position: absolute; left: 0; width: 1080px; top: 1190px; text-align: center; }
+    #vx-label { position: absolute; left: 700px; top: 1470px; font: 400 44px/1 var(--maquina); color: var(--base-clara); letter-spacing: 0.08em; text-shadow: 0 3px 12px rgba(36,31,35,.7); }
+    /* 57 checklist (papel) */
+    #ck { position: absolute; left: 210px; top: 1130px; width: 660px; height: 470px; }
+    #ck-papel { position: absolute; inset: 0; }
+    #ck-tit { position: absolute; left: 56px; top: 30px; font-size: 96px; color: var(--base-oscura); }
+    .ck-fila { position: absolute; left: 70px; font: 400 58px/1 var(--maquina); color: var(--base-oscura); }
+    .ck-fila svg { position: absolute; left: 360px; top: -22px; width: 90px; height: 90px; }
+    /* 47 arrow */
+    #ar-nota { position: absolute; left: 470px; top: 1135px; font-size: 150px; line-height: 1; color: var(--base-clara); }
+    /* 48 box */
+    #bx-txt { position: absolute; left: 0; width: 1080px; top: 1300px; text-align: center; }
+    /* 49 boil */
+    .chk { position: absolute; top: 1260px; width: 150px; height: 150px; }
+    /* 50 frame */
+    #fr-txt { position: absolute; left: 0; width: 1080px; top: 1430px; text-align: center; font-size: 104px; line-height: 1; color: var(--base-clara); text-shadow: 0 3px 16px rgba(36,31,35,.8); }
+    /* 51 cloud */
+    #nb { position: absolute; left: 520px; top: 120px; width: 500px; height: 380px; }
+    #nb-txt { position: absolute; left: 0; width: 500px; top: 118px; text-align: center; font-size: 100px; color: var(--base-oscura); }
+    /* 56 marker-highlight */
+    #mh { position: absolute; left: 0; width: 1080px; top: 1220px; text-align: center; }
+    #mh .nada { position: relative; display: inline-block; isolation: isolate; }
+    #mh .nada { margin: 0 16px; }
+    #mh .nada .mk { left: -10px; top: -10px; width: calc(100% + 20px); height: 100px; }
+    #mh .nada .mk path { stroke: rgba(238,235,231,.95); stroke-width: 74; }
+    /* 54 path text */
+    #pt { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    /* 46 underline */
+    #un-ia { font-size: 150px; }
+    #un { position: absolute; left: 0; width: 1080px; top: 1220px; text-align: center; }
+    /* 58 cursor */
+    #cu { position: absolute; left: 0; width: 1080px; top: 1240px; text-align: center; }
+    #pluma { position: absolute; left: 0; top: 0; width: 70px; height: 220px; transform-origin: 0% 0%; opacity: 0; }
+    /* 59 whiteboard */
+    #wb { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #punta { position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--base-oscura); margin: -13px 0 0 -13px; opacity: 0; box-shadow: 0 0 0 5px rgba(238,235,231,.8); }
+    /* 60 inline-highlight */
+    #ih { position: absolute; left: 0; width: 1080px; top: 1230px; text-align: center; }
+    #ih .marca { position: relative; display: inline-block; isolation: isolate; padding: 6px 18px; font: 800 92px/1 var(--voz-1); color: var(--base-oscura); letter-spacing: -0.02em; }
+    #ih .marca .mk { left: -8px; top: -4px; width: calc(100% + 16px); height: calc(100% + 8px); }
+    #ih .marca .mk path { stroke: rgba(238,235,231,.95); stroke-width: 74; }
+    /* 55 scribble */
+    #rayon { position: absolute; inset: 0; }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="aspero" filterUnits="userSpaceOnUse" x="-60" y="-80" width="780" height="260"><feTurbulence type="fractalNoise" baseFrequency="0.05 0.9" numOctaves="3" seed="7" result="r"/><feDisplacementMap in="SourceGraphic" in2="r" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<div id="root" data-composition-id="vitrina-4" data-width="1080" data-height="1920" data-duration="40.8" data-fps="30">
+  <div id="cam">
+    <video id="v1" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.6" data-track-index="0" data-has-audio="true" playsinline></video>
+    <video id="v2" class="clip" src="assets/clip_usuario/base.mp4" data-start="30.6" data-duration="10.2" data-media-start="0" data-track-index="1" data-has-audio="true" playsinline></video>
+  </div>
+
+  <!-- 52 hw-title -->
+  <div id="ti" class="capa clip" data-start="0.4" data-duration="2.0" data-track-index="2"><div class="linea"><span id="ti1" class="mano oculto"><svg class="mk" viewBox="0 0 300 80" preserveAspectRatio="none"><path id="ti1m" d="M 10 50 L 2 40 Q 150 30 296 38 L 288 50"/></svg>Todos</span><span id="ti2" class="mano oculto"><svg class="mk" viewBox="0 0 300 80" preserveAspectRatio="none"><path id="ti2m" d="M 10 50 L 2 40 Q 150 30 296 38 L 288 50"/></svg>editan</span></div><div class="linea"><span id="ti3" class="mano oculto"><svg class="mk" viewBox="0 0 300 80" preserveAspectRatio="none"><path id="ti3m" d="M 10 50 L 2 40 Q 150 30 296 38 L 288 50"/></svg>con</span><span id="ti4" class="mano oculto"><svg class="mk" viewBox="0 0 300 80" preserveAspectRatio="none"><path id="ti4m" d="M 10 50 L 2 40 Q 150 30 296 38 L 288 50"/></svg>IA</span></div></div>
+  <!-- 53 hw-write-title -->
+  <svg id="wt" class="capa clip sombra" data-start="3.9" data-duration="0.9" data-track-index="2" viewBox="0 0 1080 1920"></svg>
+  <!-- 44 vox-annotate -->
+  <div id="vx" class="capa clip" data-start="4.8" data-duration="2.4" data-track-index="2">
+    <div id="vx-frase" class="t-clara oculto">la IA <span id="vx-clave">sin guía</span></div>
+    <svg id="vx-svg" class="capa sombra" viewBox="0 0 1080 1920"><path id="vx-marca" class="tinta" stroke="#241f23" stroke-width="18"/><path id="vx-con" class="tinta" stroke="#eeebe7" stroke-width="5"/></svg>
+    <div id="vx-label" class="oculto">SIN GUÍA</div>
+  </div>
+  <!-- 45 hw-callout-circle -->
+  <div class="hw-callout clip" id="co" data-start="7.2" data-duration="2.4" data-track-index="2" style="position:absolute;left:300px;top:1150px;width:480px;height:380px">
+    <div class="hw-co-boil" style="position:absolute;inset:0"><div class="hw-co-deform" style="position:absolute;inset:0"><svg viewBox="0 0 480 380" style="width:100%;height:100%"><path class="hw-co-scribble"></path><path class="hw-co-outline"></path></svg></div>
+    <svg class="hw-co-conn-layer" viewBox="0 0 480 380" style="position:absolute;inset:0;width:100%;height:100%"><path class="hw-co-connector"></path></svg>
+    <div class="hw-co-pop" style="position:absolute;inset:0;opacity:0"><div class="hw-co-label"></div></div></div>
+  </div>
+  <!-- 57 marker-checklist-card (papel) -->
+  <div id="ck" class="clip" data-start="9.6" data-duration="2.4" data-track-index="2">
+    <div id="ck-in" class="oculto" style="position:absolute;inset:0">
+      <div id="ck-papel" class="papel papel-sombra"></div>
+      <div id="ck-tit" class="mano">mismos…</div>
+      <svg style="position:absolute;left:50px;top:120px;width:330px;height:30px" viewBox="0 0 330 30"><path id="ck-sub" class="tinta" stroke="#b5071f" stroke-width="7"/></svg>
+      <div class="ck-fila" style="top:190px">colores<svg viewBox="0 0 90 90"><path id="ck-c1" class="tinta" stroke="#b5071f" stroke-width="11" d="M10 50 L36 76 L84 12"/></svg></div>
+      <div class="ck-fila" style="top:280px">letras<svg viewBox="0 0 90 90"><path id="ck-c2" class="tinta" stroke="#b5071f" stroke-width="11" d="M10 50 L36 76 L84 12"/></svg></div>
+      <div class="ck-fila" style="top:370px">ritmo<svg viewBox="0 0 90 90"><path id="ck-c3" class="tinta" stroke="#b5071f" stroke-width="11" d="M10 50 L36 76 L84 12"/></svg></div>
+    </div>
+  </div>
+  <!-- 47 hw-arrow -->
+  <div id="ar" class="capa clip" data-start="12.0" data-duration="2.4" data-track-index="2">
+    <div id="ar-nota" class="mano oculto sombra">mi estilo</div>
+    <svg id="ar-svg" class="capa sombra" viewBox="0 0 1080 1920"><path id="ar-cuerpo" class="tinta" stroke="#eeebe7" stroke-width="16"/><path id="ar-punta" class="tinta" stroke="#eeebe7" stroke-width="16"/></svg>
+  </div>
+  <!-- 48 hw-box-label -->
+  <div id="bx" class="capa clip" data-start="14.4" data-duration="2.4" data-track-index="2">
+    <div id="bx-txt" class="t-clara oculto">5 <em>referencias</em></div>
+    <div class="hw-box sombra" id="bx-caja" style="position:absolute;left:180px;top:1270px;width:720px;height:170px">
+      <div class="hw-bx-deform" style="position:absolute;inset:0"><div class="hw-bx-boil" style="position:absolute;inset:0">
+        <svg viewBox="0 0 720 170" style="width:100%;height:100%;overflow:visible"><path class="tinta" stroke="#eeebe7" stroke-width="7"/></svg>
+        <div class="hw-bx-label mano" style="position:absolute;left:10px;font-size:70px;color:#eeebe7;opacity:0"></div>
+      </div></div>
+    </div>
+  </div>
+  <!-- 49 hw-boil -->
+  <div id="bo" class="capa clip" data-start="16.8" data-duration="2.4" data-track-index="2">
+    <svg class="chk sombra" id="bo1" style="left:95px" viewBox="0 0 150 150"><path class="tinta" stroke="#eeebe7" stroke-width="14" d="M18 82 L58 122 L132 22"/></svg>
+    <svg class="chk sombra" id="bo2" style="left:275px" viewBox="0 0 150 150"><path class="tinta" stroke="#eeebe7" stroke-width="14" d="M18 82 L58 122 L132 22"/></svg>
+    <svg class="chk sombra" id="bo3" style="left:455px" viewBox="0 0 150 150"><path class="tinta" stroke="#eeebe7" stroke-width="14" d="M18 82 L58 122 L132 22"/></svg>
+    <svg class="chk sombra" id="bo4" style="left:635px" viewBox="0 0 150 150"><path class="tinta" stroke="#eeebe7" stroke-width="14" d="M18 82 L58 122 L132 22"/></svg>
+    <svg class="chk sombra" id="bo5" style="left:815px" viewBox="0 0 150 150"><path class="tinta" stroke="#eeebe7" stroke-width="14" d="M18 82 L58 122 L132 22"/></svg>
+  </div>
+  <!-- 50 hw-frame -->
+  <div id="fr" class="capa clip" data-start="19.2" data-duration="2.4" data-track-index="2">
+    <svg id="fr-svg" class="capa sombra" viewBox="0 0 1080 1920"><path id="fr-marco" class="tinta" stroke="#eeebe7" stroke-width="12"/><path id="fr-marco2" class="tinta" stroke="#eeebe7" stroke-width="7" opacity="0.8"/><path id="fr-g1" class="tinta" stroke="#eeebe7" stroke-width="9"/><path id="fr-g2" class="tinta" stroke="#eeebe7" stroke-width="9"/></svg>
+    <div id="fr-txt" class="mano oculto sombra">mi propia ropa</div>
+  </div>
+  <!-- 51 hw-text-cloud -->
+  <div id="nb" class="clip" data-start="21.6" data-duration="2.4" data-track-index="2">
+    <svg id="nb-svg" viewBox="0 0 500 380" style="position:absolute;inset:0;width:100%;height:100%" class="sombra"><path id="nb-fondo" fill="#eeebe7" opacity="0"/><path id="nb-borde" class="tinta" stroke="#241f23" stroke-width="7"/></svg>
+    <div id="nb-txt" class="mano oculto">lo mejor</div>
+  </div>
+  <!-- 56 marker-highlight -->
+  <div id="mh" class="capa clip" data-start="24.0" data-duration="2.4" data-track-index="2"><div id="mh-txt" class="t-clara oculto">no pagué <span class="nada">nada<svg class="mk" viewBox="0 0 300 100" preserveAspectRatio="none"><path id="mh-trazo"/></svg></span> más</div></div>
+  <!-- 54 hw-path-text -->
+  <svg id="pt" class="capa clip sombra" data-start="26.4" data-duration="2.4" data-track-index="2" viewBox="0 0 1080 1920"><defs><path id="pt-curva" d="M 120 1460 C 300 1250, 760 1250, 960 1420"/></defs><text id="pt-txt" font-family="Caveat" font-weight="700" font-size="120" fill="#eeebe7"><textPath href="#pt-curva" startOffset="4%">cómo lo hago</textPath></text></svg>
+  <!-- 46 hw-underline -->
+  <div id="un" class="capa clip" data-start="31.2" data-duration="2.4" data-track-index="2"><div id="un-txt" class="t-clara oculto">con <em id="un-ia">IA</em></div>
+    <div class="hw-mark sombra" id="un-m" style="position:absolute;left:470px;top:104px;width:190px;height:60px"><svg viewBox="0 0 190 60" style="width:100%;height:100%"><path class="tinta" stroke="#eeebe7" stroke-width="15"/></svg></div>
+    <div class="hw-mark sombra" id="un-m2" style="position:absolute;left:470px;top:146px;width:190px;height:60px"><svg viewBox="0 0 190 60" style="width:100%;height:100%"><path class="tinta" stroke="#eeebe7" stroke-width="11"/></svg></div>
+  </div>
+  <!-- 58 cursor-annotate -->
+  <div id="cu" class="capa clip" data-start="33.6" data-duration="2.4" data-track-index="2"><div id="cu-txt" class="t-clara oculto">se ven <em>iguales</em></div></div>
+  <svg id="cu-svg" class="capa clip sombra" data-start="33.6" data-duration="2.4" data-track-index="3" viewBox="0 0 1080 1920"><path id="cu-lazo" class="tinta" stroke="#eeebe7" stroke-width="9"/></svg>
+  <svg id="pluma" class="clip" data-start="33.6" data-duration="2.4" data-track-index="4" viewBox="0 0 70 220"><rect x="12" y="40" width="46" height="170" rx="12" fill="#241f23"/><rect x="12" y="40" width="46" height="30" fill="#e9092b"/><path d="M22 40 L35 4 L48 40 Z" fill="#eeebe7"/></svg>
+  <!-- 59 whiteboard-ink -->
+  <svg id="wb" class="capa clip" data-start="36.0" data-duration="2.4" data-track-index="2" viewBox="0 0 1080 1920"><g id="wb-trazos" fill="none" stroke="#241f23" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></g></svg>
+  <div id="punta" class="clip" data-start="36.0" data-duration="2.4" data-track-index="3"></div>
+  <!-- 60 inline-highlight -->
+  <div id="ih" class="capa clip" data-start="38.4" data-duration="2.4" data-track-index="2"><span id="ih1" class="marca oculto"><svg class="mk" viewBox="0 0 600 80" preserveAspectRatio="none"><path id="ih1m" d="M 10 50 L 2 40 Q 300 30 596 38 L 588 50"/></svg>mismos colores</span></div>
+  <!-- 55 hw-scribble-transition: rayones que tapan y destapan en 0,4 s (esconden la vuelta del clip) -->
+  <svg id="rayon" class="capa clip" data-start="30.2" data-duration="0.8" data-track-index="5" viewBox="0 0 1080 1920"><path id="ry1" class="tinta" stroke="#241f23" stroke-width="420"/><path id="ry2" class="tinta" stroke="#e9092b" stroke-width="380"/><path id="ry3" class="tinta" stroke="#eeebe7" stroke-width="300"/></svg>
+
+  <div id="etq" class="etiqueta clip" data-start="0" data-duration="40.8" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num" id="e-num">52</div><div class="etiqueta-nom" id="e-nom">hw-title</div><div class="etiqueta-des" id="e-des"></div></div></div>
+
+  <audio id="a1" class="clip" src="assets/sonidos/click_1.wav" data-start="8.48" data-duration="0.05" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="a2" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="30.25" data-duration="0.45" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="a3" class="clip" src="assets/sonidos/click_2.wav" data-start="17.68" data-duration="0.05" data-track-index="7" data-volume="0.5"></audio>
+</div>
+
+<script src="estilo/estilo.js"></script>
+<script src="estilo/lib/hw-boil.js"></script>
+<script src="estilo/lib/hw-callout.js"></script>
+<script src="estilo/lib/hw-underline.js"></script>
+<script src="estilo/lib/hw-arrow.js"></script>
+<script src="estilo/lib/hw-box.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = A.F, DUR = 40.8, tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  // Los helpers hw usan onUpdate; aquí los corre un driver seguro para seek (mismo patrón que camera-shake)
+  var renders = [];
+  window.hwOnUpdate = function (t, fn) { renders.push(fn); fn(); };
+  A.rasgar("#ck-papel, .etiqueta-papel", 7, 12, 701);
+  function dibuja(sel, t, dur, ease) { var p = typeof sel === "string" ? document.querySelector(sel) : sel, L = p.getTotalLength(); gsap.set(p, { strokeDasharray: L + 2, strokeDashoffset: L + 2 }); tl.to(p, { strokeDashoffset: 0, duration: dur, ease: ease || "power2.inOut" }, t); return L; }
+  function borra(sel, t, dur) { var p = document.querySelector(sel), L = p.getTotalLength(); tl.to(p, { strokeDashoffset: -(L + 2), duration: dur, ease: "power2.in" }, t); }
+  function mano(seed, n, amp) { return window.hwHash(n, seed) * amp; }
+  function nombre(t, num, nom, des) { tl.set("#e-num", { textContent: num }, t); tl.set("#e-nom", { textContent: nom }, t); tl.set("#e-des", { textContent: des }, t); }
+  A.etiqueta(tl, "etq", 0, DUR, 1);
+  // cámara viva: respiración en cada tramo
+  for (var w = 0; w < 17; w++) { var t0 = w * 2.4; tl.set("#cam", { scale: 1 }, t0); tl.to("#cam", { scale: 1.05, duration: 2.4, ease: "none" }, t0); }
+
+  /* 52 hw-title (0–2,4): "Todos editan con IA" a mano sobre la pared; un resaltador barre cada palabra cuando se dice */
+  nombre(0, "52", "hw-title", "Título a mano con resaltador palabra por palabra");
+  [["#ti1", 0.64], ["#ti2", 1.36], ["#ti3", 1.84], ["#ti4", 2.16]].forEach(function (p) { tl.set(p[0], { opacity: 1 }, p[1] - 0.1); dibuja(p[0] + "m", p[1], 6 * F, "power2.out"); });
+
+  /* 53 hw-write-title (2,4–4,8): "iguales" se escribe trazo a trazo con la pluma Caveat cuando lo dice */
+  nombre(2.4, "53", "hw-write-title", "Letras que se escriben trazo a trazo");
+  (function () { var P = window.__hwPenCaveat, txt = "iguales", s = 0.25, x = 0, svg = document.getElementById("wt"), NS = "http://www.w3.org/2000/svg";
+    var ancho = 0; for (var i = 0; i < txt.length; i++) ancho += P.glyphs[txt[i]].adv * s;
+    var x0 = 540 - ancho / 2, base = 1440, t = 4.0, total = 0.62, porLetra = total / txt.length;
+    for (var i = 0; i < txt.length; i++) { var gl = P.glyphs[txt[i]], g = document.createElementNS(NS, "g");
+      g.setAttribute("transform", "translate(" + (x0 + x).toFixed(1) + "," + base + ") scale(" + s + ")"); svg.appendChild(g);
+      var relleno = document.createElementNS(NS, "path"); relleno.setAttribute("d", gl.outline); relleno.setAttribute("fill", "#eeebe7"); relleno.setAttribute("opacity", "0"); g.appendChild(relleno);
+      gl.strokes.forEach(function (d, k) { var p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", "#eeebe7"); p.setAttribute("stroke-width", gl.stem); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); g.appendChild(p);
+        dibuja(p, t + i * porLetra + k * porLetra / gl.strokes.length, porLetra / gl.strokes.length, "none"); });
+      tl.to(relleno, { opacity: 1, duration: 3 * F }, t + (i + 1) * porLetra); x += gl.adv * s; }
+  })();
+
+  /* 44 vox-annotate (4,8–7,2): frase "la IA sin guía"; en "sin guía" un marcador la subraya y un conector baja a una etiqueta a máquina */
+  nombre(4.8, "44", "vox-annotate", "Marcador + conector + etiqueta en un solo gesto");
+  tl.set("#vx-frase", { opacity: 1 }, 4.85);
+  (function () { var k = document.getElementById("vx-clave").getBoundingClientRect(), r = document.getElementById("root").getBoundingClientRect(), sc = 1080 / r.width;
+    var x1 = (k.left - r.left) * sc - 6, x2 = (k.right - r.left) * sc + 6, y = (k.bottom - r.top) * sc + 4;
+    document.getElementById("vx-marca").setAttribute("d", "M" + x1 + " " + y + " Q " + ((x1 + x2) / 2) + " " + (y + 10) + " " + x2 + " " + (y - 4));
+    document.getElementById("vx-con").setAttribute("d", "M" + (x2 - 30) + " " + (y + 12) + " C " + (x2 + 10) + " " + (y + 80) + ", " + (x2 - 20) + " " + (y + 110) + ", 760 1455");
+  })();
+  dibuja("#vx-marca", 5.44, 0.3); dibuja("#vx-con", 5.66, 0.28); tl.set("#vx-label", { opacity: 1 }, 5.92);
+
+  /* 45 hw-callout-circle (7,2–9,6): círculo a mano alrededor de la camiseta, relleno rayado y etiqueta "mismos colores" */
+  nombre(7.2, "45", "hw-callout-circle", "Círculo a mano con rayado y etiqueta");
+  hwCalloutBuild("#co", { seed: 4, label: "mismos colores", labelAt: "below", strokeType: "plain", boil: "calm", scribble: true });
+  hwCalloutOn(tl, "#co", 7.4);
+
+  /* 57 marker-checklist-card (9,6–12): ficha de papel (único acento de papel aquí) con "mismos…" y chulitos cuando dice cada palabra */
+  nombre(9.6, "57", "marker-checklist-card", "Ficha de papel con chulitos a mano");
+  A.entraPapel(tl, "#ck-in", 9.66, -2); A.vaiven(tl, "#ck-in", 9.66 + 2 / 12, 11.85, -2, 711);
+  document.getElementById("ck-sub").setAttribute("d", "M6 18 Q 160 8 324 16");
+  dibuja("#ck-sub", 9.9, 0.25); dibuja("#ck-c1", 10.0, 0.22); dibuja("#ck-c2", 10.3, 0.22); dibuja("#ck-c3", 11.62, 0.22);
+
+  /* 47 hw-arrow (12–14,4): nota a mano "mi estilo" con flecha que apunta a ti (al pecho, nunca a la cara) */
+  nombre(12.0, "47", "hw-arrow", "Nota a mano con flecha curva");
+  tl.set("#ar-nota", { opacity: 1 }, 13.76);
+  // flecha curva a mano: sale de la nota y apunta al pecho (nunca a la cara)
+  document.getElementById("ar-cuerpo").setAttribute("d", "M 560 1300 C 470 1360, 430 1430, 330 1450");
+  document.getElementById("ar-punta").setAttribute("d", "M 392 1404 L 326 1452 L 404 1490");
+  dibuja("#ar-cuerpo", 13.86, 0.3); dibuja("#ar-punta", 14.14, 0.12);
+
+  /* 48 hw-box-label (14,4–16,8): recuadro a mano alrededor de "5 referencias" con etiqueta "le pasé" */
+  nombre(14.4, "48", "hw-box-label", "Recuadro a mano con etiqueta");
+  tl.set("#bx-txt", { opacity: 1 }, 14.96);
+  hwBoxBuild("#bx-caja", { seed: 3, label: "le pasé", entrance: "draw", labelPos: "above", strokeType: "plain", boil: "calm" });
+  hwBoxOn(tl, "#bx-caja", 15.2);
+
+  /* 49 hw-boil (16,8–19,2): cinco chulitos ("de cada una") que tiemblan como dibujo a mano (redibujo cada 3 cuadros) */
+  nombre(16.8, "49", "hw-boil", "Trazo que tiembla como dibujo animado");
+  [1, 2, 3, 4, 5].forEach(function (n, i) { dibuja("#bo" + n + " path", 17.68 + i * 3 * F, 5 * F); });
+  hwBoil(tl, ["#bo1", "#bo2", "#bo3", "#bo4", "#bo5"], { amp: 3, rot: 2, frameDrop: 3, seed: 7 });
+
+  /* 50 hw-frame (19,2–21,6): marco a mano alrededor de la camiseta, garabatos en las esquinas y "mi propia ropa" */
+  nombre(19.2, "50", "hw-frame", "Marco a mano con garabatos y texto");
+  (function () {
+    // trazo a mano: cada lado es una curva que se tuerce y las esquinas se pasan un poco
+    function marco(seed, j) { var c = [[96 + j, 1162 - j], [978 - j, 1134 + j], [962 + j, 1616 - j], [104 - j, 1598 + j]], d = "";
+      for (var i = 0; i < 4; i++) { var a = c[i], b = c[(i + 1) % 4], ex = i === 0 ? -30 : 0, seg = "";
+        for (var q = 1; q <= 3; q++) { var u = q / 4; seg += " " + (a[0] + (b[0] - a[0]) * u + mano(seed, i * 31 + q * 3, 16)).toFixed(1) + " " + (a[1] + (b[1] - a[1]) * u + mano(seed, i * 31 + q * 3 + 1, 16)).toFixed(1); }
+        var x0 = a[0] + mano(seed, i * 9, 10), y0 = a[1] + mano(seed, i * 9 + 1, 10), x1 = b[0] + mano(seed, i * 9 + 2, 10) + (b[0] - a[0]) * 0.04, y1 = b[1] + mano(seed, i * 9 + 3, 10) + (b[1] - a[1]) * 0.04;
+        var mx = (x0 + x1) / 2 + mano(seed, i * 9 + 4, 40), my = (y0 + y1) / 2 + mano(seed, i * 9 + 5, 40);
+        d += (i ? " M " : "M ") + (x0 + ex).toFixed(1) + " " + y0.toFixed(1) + " L" + seg + " L " + x1.toFixed(1) + " " + y1.toFixed(1); }
+      return d; }
+    var d = marco(5, 0);
+    document.getElementById("fr-marco").setAttribute("d", d);
+    document.getElementById("fr-marco2").setAttribute("d", marco(11, 8));
+    document.getElementById("fr-g1").setAttribute("d", "M 90 1180 q 30 -60 60 0 q 30 -60 60 0");
+    document.getElementById("fr-g2").setAttribute("d", "M 880 1630 l 30 -30 l 30 30 l 30 -30 l 30 30");
+  })();
+  dibuja("#fr-marco", 19.4, 0.5); dibuja("#fr-marco2", 19.55, 0.45); dibuja("#fr-g1", 19.85, 0.2); dibuja("#fr-g2", 19.95, 0.2); tl.set("#fr-txt", { opacity: 1 }, 20.24);
+
+  /* 51 hw-text-cloud (21,6–24): globo a mano en la pared con "lo mejor" (la cola apunta hacia ti, sin tocar la cara) */
+  nombre(21.6, "51", "hw-text-cloud", "Globo de diálogo a mano");
+  (function () { var d = "", cx = 250, cy = 180, n = 11;
+    for (var i = 0; i <= n; i++) { var a = i / n * Math.PI * 2, rx = 225 + mano(9, i, 10), ry = 145 + mano(9, i + 20, 8), x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+      if (!i) d = "M " + x.toFixed(1) + " " + y.toFixed(1); else { var am = (i - 0.5) / n * Math.PI * 2; d += " Q " + (cx + Math.cos(am) * (rx + 40)).toFixed(1) + " " + (cy + Math.sin(am) * (ry + 34)).toFixed(1) + " " + x.toFixed(1) + " " + y.toFixed(1); } }
+    d += " M 120 300 L 60 372 L 180 318";
+    document.getElementById("nb-borde").setAttribute("d", d); document.getElementById("nb-fondo").setAttribute("d", d.split(" M 120")[0] + " Z");
+  })();
+  dibuja("#nb-borde", 22.5, 0.4); tl.set("#nb-fondo", { opacity: 1 }, 22.62); tl.set("#nb-txt", { opacity: 1 }, 22.88);
+
+  /* 56 marker-highlight (24–26,4): "no pagué nada más"; un trazo de marcador claro y áspero pasa detrás de "nada" (la palabra queda en oscuro) */
+  nombre(24.0, "56", "marker-highlight", "Trazo de marcador sobre la palabra");
+  tl.set("#mh-txt", { opacity: 1 }, 24.0);
+  document.getElementById("mh-trazo").setAttribute("d", "M 10 60 L 4 52 Q 150 42 296 48 L 290 58");
+  dibuja("#mh-trazo", 24.24, 0.3);
+  tl.set("#mh .nada", { color: "#241f23", textShadow: "none" }, 24.24 + 0.3);
+
+  /* 54 hw-path-text (26,4–28,8): "cómo lo hago" a mano siguiendo una curva */
+  nombre(26.4, "54", "hw-path-text", "Texto a mano sobre una curva");
+  tl.fromTo("#pt-txt textPath", { attr: { startOffset: "-60%" } }, { attr: { startOffset: "4%" }, duration: 0.6, ease: "power3.out", immediateRender: false }, 26.5);
+  tl.set("#pt-txt", { opacity: 0 }, 0); tl.set("#pt-txt", { opacity: 1 }, 26.5);
+
+  /* 55 hw-scribble-transition (28,8–31,2): rayones a mano tapan y destapan en 0,4 s y esconden la vuelta del clip */
+  nombre(28.8, "55", "hw-scribble-transition", "Rayones que tapan y destapan (0,34 s)");
+  (function () { function zig(seed, x0, ancho) { var d = "M " + (x0) + " -200"; for (var y = -200, k = 0; y < 2120; y += 260, k++) d += " L " + (x0 + (k % 2 ? ancho : 0) + mano(seed, k, 40)).toFixed(0) + " " + (y + 130); return d; }
+    document.getElementById("ry1").setAttribute("d", zig(1, -100, 1280)); document.getElementById("ry2").setAttribute("d", zig(2, 1180, -1300)); document.getElementById("ry3").setAttribute("d", zig(3, -60, 1200));
+  })();
+  dibuja("#ry1", 30.4, 0.14, "power2.in"); dibuja("#ry2", 30.41, 0.13, "power2.in"); dibuja("#ry3", 30.42, 0.12, "power2.in");
+  borra("#ry1", 30.6, 0.14); borra("#ry2", 30.61, 0.13); borra("#ry3", 30.62, 0.12);
+
+  /* 46 hw-underline (31,2–33,6): "con IA"; subrayado doble a mano bajo "IA" */
+  nombre(31.2, "46", "hw-underline", "Subrayado doble a mano");
+  tl.set("#un-txt", { opacity: 1 }, 32.44);
+  (function () { var ia = document.getElementById("un-ia").getBoundingClientRect(), r = document.getElementById("root").getBoundingClientRect(), sc = 1080 / r.width, x = (ia.left - r.left) * sc - 40, wdt = ia.width * sc + 80;
+    ["#un-m", "#un-m2"].forEach(function (s, i) { var el = document.querySelector(s); el.style.left = x + "px"; el.style.width = wdt + "px"; el.querySelector("svg").setAttribute("viewBox", "0 0 " + wdt.toFixed(0) + " 60"); el.querySelector("path").setAttribute("d", hwMarkPath(wdt, 60, "underline", 3 + i)); });
+  })();
+  hwMarkOn(tl, "#un-m", 32.8, 0.3); hwMarkOn(tl, "#un-m2", 33.05, 0.25);
+
+  /* 58 cursor-annotate (33,6–36): un marcador entra, dibuja un lazo alrededor de "iguales" y se va */
+  nombre(33.6, "58", "cursor-annotate", "Un marcador entra y dibuja un lazo");
+  tl.set("#cu-txt", { opacity: 1 }, 34.12);
+  (function () { var r = document.getElementById("root").getBoundingClientRect(), sc = 1080 / r.width, em = document.querySelector("#cu-txt em").getBoundingClientRect();
+    var cx = (em.left - r.left + em.width / 2) * sc, cy = (em.top - r.top + em.height / 2) * sc, rx = em.width * sc / 2 + 40, ry = em.height * sc / 2 + 26;
+    var lazo = document.getElementById("cu-lazo"); lazo.setAttribute("d", window.hwWobbleEllipse(cx, cy, rx, ry, 6, 5));
+    var L = lazo.getTotalLength(), t0 = 34.7, dur = 0.6;
+    gsap.set(lazo, { strokeDasharray: L + 2, strokeDashoffset: L + 2 });
+    var inicio = lazo.getPointAtLength(0);
+    tl.fromTo("#pluma", { opacity: 1, x: 1150, y: 1700, rotation: 18 }, { x: inicio.x, y: inicio.y, rotation: 18, duration: 0.4, ease: "power2.out", immediateRender: false }, t0 - 0.4);
+    A.driver(tl, t0, dur, function (x) { var u = Math.min(1, Math.max(0, x / dur)), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, pt = lazo.getPointAtLength(L * e);
+      gsap.set(lazo, { strokeDashoffset: (L + 2) * (1 - e) }); if (x > 0) gsap.set("#pluma", { x: pt.x, y: pt.y }); });
+    tl.to("#pluma", { x: 1180, y: 1750, duration: 0.35, ease: "power2.in" }, t0 + dur + 0.05);
+  })();
+
+  /* 59 whiteboard-ink (36–38,4): en la pared se dibujan tres videos iguales trazo a trazo, con la punta del marcador visible */
+  nombre(36.0, "59", "whiteboard-ink", "Dibujo trazo a trazo con la punta visible");
+  (function () { var g = document.getElementById("wb-trazos"), NS = "http://www.w3.org/2000/svg", trazos = [];
+    [150, 420, 690].forEach(function (x, i) { var y = 300;
+      trazos.push("M " + x + " " + (y + 4) + " L " + (x + 236) + " " + (y - 2) + " L " + (x + 240) + " " + (y + 160) + " L " + (x + 2) + " " + (y + 164) + " Z");
+      trazos.push("M " + (x + 98) + " " + (y + 52) + " L " + (x + 150) + " " + (y + 82) + " L " + (x + 98) + " " + (y + 112) + " Z"); });
+    var t = 36.1, punta = document.getElementById("punta");
+    trazos.forEach(function (d, i) { var p = document.createElementNS(NS, "path"); p.setAttribute("d", d); if (i % 2) p.setAttribute("stroke", "#e9092b"); g.appendChild(p);
+      var L = p.getTotalLength(), dur = i % 2 ? 0.14 : 0.24; gsap.set(p, { strokeDasharray: L + 2, strokeDashoffset: L + 2 });
+      A.driver(tl, t, dur, function (x) { var u = Math.min(1, Math.max(0, x / dur)), pt = p.getPointAtLength(L * u); gsap.set(p, { strokeDashoffset: (L + 2) * (1 - u) }); if (x > 0 && x < dur) gsap.set(punta, { opacity: 1, x: pt.x, y: pt.y }); });
+      t += dur + 0.05; });
+    tl.set(punta, { opacity: 0 }, t);
+  })();
+
+  /* 60 inline-highlight (38,4–40,8): un resaltador claro pasa detrás de "mismos colores" cuando lo dice */
+  nombre(38.4, "60", "inline-highlight", "Resaltador de marcador semitransparente");
+  gsap.set("#ih1", { color: "rgba(36,31,35,0)" });
+  tl.set("#ih1", { opacity: 1 }, 39.06); dibuja("#ih1m", 39.08, 12 * F, "power2.inOut"); tl.set("#ih1", { color: "#241f23" }, 39.08 + 11 * F);
+
+  A.driver(tl, 0, DUR, function () { for (var i = 0; i < renders.length; i++) renders[i](); });
+  tl.set({}, {}, DUR);
+  window.__timelines["vitrina-4"] = tl;
+})();
+</script>
+</body>
+</html>

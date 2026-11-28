@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina 5A — Títulos y tipografía animada</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    html, body { margin: 0; background: #241f23; }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+    #cam { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 45%; }
+    #cam video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .capa { position: absolute; inset: 0; pointer-events: none; }
+    .claro { color: var(--base-clara); text-shadow: 0 4px 18px rgba(36,31,35,.6); }
+    .sans { font-family: var(--voz-1); font-weight: 800; letter-spacing: -0.02em; }
+    .serif { font-family: var(--voz-2); font-style: italic; font-weight: 400; letter-spacing: 0; }
+    .negra { font-family: "Archivo Black", sans-serif; font-weight: 400; }
+    .anton { font-family: "Anton", sans-serif; font-weight: 400; letter-spacing: 0.01em; }
+    .oc { opacity: 0; }
+    .oscuro { color: var(--base-oscura); }
+    .acento-papel { color: var(--acento-1-papel); }
+    .w { display: inline-block; white-space: nowrap; }
+    .fila { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; }
+
+    /* 63 kinetic-slam */
+    .ks { position: absolute; left: 0; width: 1080px; top: 1220px; text-align: center; font-size: 230px; line-height: 1; opacity: 0; }
+    /* 61 editorial emphasis */
+    #ee1 { top: 1170px; font-size: 76px; }
+    #ee2 { top: 1260px; font-size: 240px; line-height: 1; }
+    /* 64 clip-wipe */
+    #cw1 { top: 220px; font-size: 92px; } #cw2 { top: 340px; font-size: 92px; }
+    /* 68 headline-slam */
+    #hs { top: 1210px; font-size: 200px; line-height: 1; } /* 865 px de ancho; a escala máx 1,12 = 969 px, dentro del margen del 5 % */
+    /* 72 kinetic-type-swap */
+    #ts { top: 1230px; font-size: 120px; line-height: 1; }
+    #ts-fijo { display: inline-block; vertical-align: top; }
+    #ts-vent { display: inline-block; vertical-align: top; height: 132px; overflow: hidden; text-align: left; }
+    #ts-tira { display: block; }
+    #ts-tira span { display: block; height: 132px; }
+    /* 71 kinetic-center-build */
+    #cb { top: 1240px; font-size: 96px; }
+    #cb-in { display: inline-block; }
+    /* 74 per-word-rise */
+    #pr1 { top: 1170px; font-size: 92px; } #pr2 { top: 1290px; font-size: 150px; line-height: 1; }
+    /* 66 camera-follow: frase en un mundo grande, la cámara viaja de palabra en palabra (franja del pecho) */
+    #cf { position: absolute; left: 0; top: 1130px; width: 1080px; height: 470px; overflow: hidden; }
+    #cf-mundo { position: absolute; left: 0; top: 0; width: 3000px; height: 470px; }
+    #cf-mundo span { position: absolute; font-size: 190px; line-height: 1; white-space: nowrap; }
+    /* 67 blend-difference: el texto cambia de color según el fondo (pared clara / cortina oscura) */
+    .bd { position: absolute; left: 0; top: 0; width: 1026px; height: 1920px; padding-top: 384px; box-sizing: border-box; text-align: right; font-size: 128px; line-height: 1; white-space: nowrap; }
+    #bd-pre { position: absolute; right: 54px; top: 300px; text-align: right; font-size: 70px; line-height: 1; }
+    #bd-oscuro { color: var(--base-oscura); }
+    #bd-claro { color: var(--base-clara); }
+    /* 70 shutter-slam */
+    #ss { top: 1220px; font-size: 280px; line-height: 1; }
+    /* 69 char-slam-explode */
+    #ce { top: 1240px; font-size: 150px; line-height: 1; }
+    #ce span { display: inline-block; }
+    /* 73 line-swap */
+    #ls { position: absolute; left: 0; top: 1126px; width: 1080px; height: 104px; overflow: hidden; }
+    #ls .fila { top: 0; height: 104px; display: flex; align-items: center; justify-content: center; }
+    #ls1 { font-size: 66px; } #ls2 { font-size: 96px; }
+    /* 65 caption-texture: papel que fluye dentro de las letras */
+    #tx { position: absolute; left: 0; width: 1080px; top: 1200px; text-align: center; filter: drop-shadow(0 8px 18px rgba(36,31,35,.55)); }
+    #tx-txt { display: inline-block; font-family: "Anton", sans-serif; font-size: 330px; line-height: 1; letter-spacing: 0.02em;
+      background-image: url("assets/papel/papel_arrugado_codigo.png"); background-size: 900px 1600px; background-color: #dcd5cd; background-blend-mode: multiply;
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="obt" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur id="obt-b" stdDeviation="0 0"/></filter></svg>
+<div id="root" data-composition-id="vitrina-5a" data-width="1080" data-height="1920" data-duration="30.55" data-fps="30">
+  <div id="cam"><video id="v1" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.55" data-track-index="0" data-has-audio="true" playsinline></video></div>
+
+  <!-- 63 caption-kinetic-slam (0–2,35) -->
+  <div id="g63" class="capa clip" data-start="0" data-duration="2.35" data-track-index="2">
+    <div id="ks1" class="ks negra claro">TODOS</div><div id="ks2" class="ks negra claro">EDITAN</div><div id="ks3" class="ks negra claro">CON</div><div id="ks4" class="ks serif claro" style="font-size:300px">IA</div>
+  </div>
+  <!-- 61 caption-editorial-emphasis (2,35–4,7) -->
+  <div id="g61" class="capa clip" data-start="2.35" data-duration="2.35" data-track-index="2">
+    <div id="ee1" class="fila sans claro"><span class="w oc" id="ee-a">todos los videos</span> <span class="w oc" id="ee-b">se ven</span></div>
+    <div id="ee2" class="fila serif claro"><span class="w oc" id="ee-c">iguales</span></div>
+  </div>
+  <!-- 64 caption-clip-wipe (4,7–7,05) -->
+  <div id="g64" class="capa clip" data-start="4.7" data-duration="2.35" data-track-index="2">
+    <div id="cw1" class="fila sans oscuro"><span class="w cw" id="cw-a">porque</span> <span class="w cw" id="cw-b">la IA</span> <span class="w cw serif acento-papel" id="cw-c" style="font-size:124px">sin guía</span></div>
+    <div id="cw2" class="fila sans oscuro"><span class="w cw" id="cw-d">te da</span> <span class="w cw" id="cw-e">la</span> <span class="w cw" id="cw-f">edición</span></div>
+  </div>
+  <!-- 68 headline-slam (7,05–9,4) -->
+  <div id="g68" class="capa clip" data-start="7.05" data-duration="2.35" data-track-index="2"><div id="hs" class="fila anton claro oc">PREDECIBLE</div></div>
+  <!-- 72 kinetic-type-swap (9,4–11,75) -->
+  <div id="g72" class="capa clip" data-start="9.4" data-duration="2.35" data-track-index="2">
+    <div id="ts" class="fila sans claro oc"><span id="ts-fijo">mism<span id="ts-fin">as</span>&nbsp;</span><span id="ts-vent"><span id="ts-tira" class="serif" style="font-size:150px;line-height:132px"><span>letras</span><span>ritmo</span></span></span></div>
+  </div>
+  <!-- 71 kinetic-center-build (11,75–14,1) -->
+  <div id="g71" class="capa clip" data-start="11.75" data-duration="2.35" data-track-index="2"><div id="cb" class="fila sans claro"><span id="cb-in"><span class="w oc" id="cb1">Yo</span> <span class="w oc" id="cb2">le enseñé</span> <span class="w oc serif" id="cb3" style="font-size:128px">mi estilo</span></span></div></div>
+  <!-- 74 per-word-rise (14,1–16,45) -->
+  <div id="g74" class="capa clip" data-start="14.1" data-duration="2.35" data-track-index="2">
+    <div id="pr1" class="fila sans claro"><span class="w oc" id="pr-a">le pasé</span> <span class="w oc negra" id="pr-b" style="font-size:120px">5</span></div>
+    <div id="pr2" class="fila serif claro"><span class="w oc" id="pr-c">referencias</span></div>
+  </div>
+  <!-- 66 caption-camera-follow (16,45–18,8) -->
+  <div id="g66" class="clip" data-start="16.45" data-duration="2.35" data-track-index="2" style="position:absolute;inset:0">
+    <div id="cf"><div id="cf-mundo">
+      <span id="cf1" class="sans claro" style="left:120px;top:40px">qué</span>
+      <span id="cf2" class="sans claro" style="left:780px;top:240px">me</span>
+      <span id="cf3" class="serif claro" style="left:1240px;top:30px;font-size:240px">gustaba</span>
+      <span id="cf4" class="sans claro" style="left:2160px;top:230px;font-size:150px">de cada una</span>
+    </div></div>
+  </div>
+  <!-- 67 caption-blend-difference (18,8–21,15) -->
+  <div id="g67" class="capa clip" data-start="18.8" data-duration="2.35" data-track-index="2">
+    <div id="bd-pre" class="sans oscuro oc">saca los</div>
+    <div id="bd-oscuro" class="bd negra oc">colores</div>
+    <div id="bd-claro" class="bd negra oc">colores</div>
+  </div>
+  <!-- 70 shutter-slam (21,15–23,5) -->
+  <div id="g70" class="capa clip" data-start="21.15" data-duration="2.35" data-track-index="2"><div id="ss" class="fila serif claro oc" style="filter:url(#obt)">fondo</div></div>
+  <!-- 69 char-slam-explode (23,5–25,85) -->
+  <div id="g69" class="capa clip" data-start="23.5" data-duration="2.35" data-track-index="2"><div id="ce" class="fila negra claro"><span>N</span><span>A</span><span>D</span><span>A</span><span>&nbsp;</span><span>M</span><span>Á</span><span>S</span></div></div>
+  <!-- 73 line-swap (25,85–28,2) -->
+  <div id="g73" class="clip" data-start="25.85" data-duration="2.35" data-track-index="2" style="position:absolute;inset:0">
+    <div id="ls"><div id="ls1" class="fila sans claro oc">si quieres que te muestre</div><div id="ls2" class="fila serif claro oc">cómo lo hago</div></div>
+  </div>
+  <!-- 65 caption-texture (28,2–30,55) — papel (acento) -->
+  <div id="g65" class="capa clip" data-start="28.2" data-duration="2.35" data-track-index="2"><div id="tx" class="oc"><span id="tx-txt">ESTILO</span></div></div>
+
+  <div id="etq" class="etiqueta clip" data-start="0" data-duration="30.55" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num" id="e-num">63</div><div class="etiqueta-nom" id="e-nom">caption-kinetic-slam</div><div class="etiqueta-des" id="e-des"></div></div></div>
+
+  <audio id="a1" class="clip" src="assets/sonidos/golpe_1.wav" data-start="7.52" data-duration="0.18" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="a2" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="21.85" data-duration="0.45" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="a3" class="clip" src="assets/sonidos/golpe_2.wav" data-start="24.24" data-duration="0.18" data-track-index="7" data-volume="0.5"></audio>
+</div>
+
+<script src="estilo/estilo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = A.F, DUR = 30.55, tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  A.rasgar(".etiqueta-papel", 7, 12, 801);
+  function nombre(t, num, nom, des) { tl.set("#e-num", { textContent: num }, t); tl.set("#e-nom", { textContent: nom }, t); tl.set("#e-des", { textContent: des }, t); }
+  A.etiqueta(tl, "etq", 0, DUR, 1);
+  for (var w = 0; w < 13; w++) { var t0 = w * 2.35; tl.set("#cam", { scale: 1 }, t0); tl.to("#cam", { scale: 1.05, duration: 2.35, ease: "none" }, t0); }
+  function sacude(sel, t, amp) { [[amp, -amp * 0.6], [-amp * 0.7, amp * 0.5], [amp * 0.3, -amp * 0.2], [0, 0]].forEach(function (p, k) { tl.set(sel, { x: p[0], y: p[1] }, t + k * F); }); }
+
+  /* 63 caption-kinetic-slam: cada palabra entra golpeando desde lados alternos y reemplaza a la anterior */
+  nombre(0, "63", "caption-kinetic-slam", "Palabra que entra golpeando");
+  [["#ks1", 0.6, -1], ["#ks2", 1.32, 1], ["#ks3", 1.8, -1], ["#ks4", 2.12, 1]].forEach(function (p, i, arr) {
+    tl.set(p[0], { opacity: 1 }, p[1]);
+    tl.fromTo(p[0], { x: p[2] * 1200 }, { x: 0, duration: 4 * F, ease: "power4.out", immediateRender: false }, p[1]);
+    sacude(p[0], p[1] + 4 * F, 10);
+    if (i < arr.length - 1) tl.set(p[0], { opacity: 0 }, arr[i + 1][1]);
+  });
+
+  /* 61 caption-editorial-emphasis: frase en sans y la palabra clave en serif enorme (gran contraste de tamaño) */
+  nombre(2.35, "61", "caption-editorial-emphasis", "Dos fuentes, gran contraste");
+  tl.set("#ee-a", { opacity: 1 }, 2.72); tl.set("#ee-b", { opacity: 1 }, 3.52);
+  tl.fromTo("#ee-c", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 4 * F, ease: "power2.out", immediateRender: false }, 4.0);
+
+  /* 64 caption-clip-wipe: cada palabra se revela con un barrido de izquierda a derecha cuando se dice */
+  nombre(4.7, "64", "caption-clip-wipe", "Cada palabra con un barrido");
+  gsap.set(".cw", { clipPath: "inset(0 100% 0 0)" });
+  [["#cw-a", 4.72], ["#cw-b", 4.8], ["#cw-c", 5.44], ["#cw-d", 6.16], ["#cw-e", 6.56], ["#cw-f", 6.72]].forEach(function (p) { tl.to(p[0], { clipPath: "inset(0 0% 0 0)", duration: 4 * F, ease: "power2.out" }, p[1]); });
+
+  /* 68 headline-slam: titular pesado que cae y golpea con sacudida de 3 cuadros en "predecible" */
+  nombre(7.05, "68", "headline-slam", "Cae con sacudida de 3 cuadros");
+  tl.set("#hs", { opacity: 1 }, 7.4);
+  tl.fromTo("#hs", { y: -60, scale: 1.12 }, { y: 0, scale: 1, duration: 4 * F, ease: "power3.in", immediateRender: false }, 7.4);
+  [[14, -10], [-10, 8], [5, -3], [0, 0]].forEach(function (p, k) { tl.set("#hs", { x: p[0], y: p[1] }, 7.4 + 4 * F + k * F); });
+
+  /* 72 kinetic-type-swap: "mismas letras" → la palabra rueda y cambia a "mismo ritmo" */
+  nombre(9.4, "72", "kinetic-type-swap", "Una palabra rueda y cambia");
+  tl.set("#ts", { opacity: 1 }, 9.76);
+  tl.to("#ts-tira", { y: -132, duration: 6 * F, ease: "power3.inOut" }, 11.12);
+  tl.set("#ts-fin", { textContent: "o" }, 11.12 + 3 * F);
+
+  /* 71 kinetic-center-build: las palabras entran y empujan la frase hasta quedar centrada */
+  nombre(11.75, "71", "kinetic-center-build", "Las palabras empujan al centro");
+  (function () { var ws = ["#cb1", "#cb2", "#cb3"], ts = [12.8, 13.04, 13.76], ancho = function (n) { var t = 0; for (var i = 0; i < n; i++) t += document.querySelector(ws[i]).offsetWidth + 24; return t - 24; }, total = ancho(3);
+    ws.forEach(function (s, i) { var a = ancho(i + 1); tl.set(s, { opacity: 1 }, ts[i]); tl.fromTo(s, { y: 40 }, { y: 0, duration: 5 * F, ease: "power3.out", immediateRender: false }, ts[i]);
+      tl.to("#cb-in", { x: (total - a) / 2, duration: 6 * F, ease: "power3.out" }, ts[i]); });
+    gsap.set("#cb-in", { x: total / 2 });
+  })();
+
+  /* 74 per-word-rise: cada palabra sube de desenfocada a nítida */
+  nombre(14.1, "74", "per-word-rise", "Suben de borrosas a nítidas");
+  [["#pr-a", 14.4], ["#pr-b", 14.96], ["#pr-c", 15.36]].forEach(function (p) { tl.fromTo(p[0], { opacity: 0, y: 50, filter: "blur(14px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 8 * F, ease: "power3.out", immediateRender: false }, p[1] - 0.06); });
+
+  /* 66 caption-camera-follow: la frase está escrita en un mundo grande y la cámara viaja de palabra en palabra */
+  nombre(16.45, "66", "caption-camera-follow", "Cámara de palabra en palabra");
+    [["#cf1", 16.72], ["#cf2", 16.96], ["#cf3", 17.12], ["#cf4", 17.68]].forEach(function (p, i) { var el = document.querySelector(p[0]), cx = el.offsetLeft + el.offsetWidth / 2, x = 540 - cx;
+    if (i === 0) gsap.set("#cf-mundo", { x: x }); else tl.to("#cf-mundo", { x: x, duration: 7 * F, ease: "power3.inOut" }, p[1] - 0.1); });
+
+  /* 67 caption-blend-difference: sin caja. "colores" cruza el borde real techo/cortina: oscuro sobre el techo, claro sobre la cortina */
+  nombre(18.8, "67", "caption-blend-difference", "El color cambia según el fondo");
+  tl.set("#bd-pre", { opacity: 1 }, 19.36); tl.set(["#bd-oscuro", "#bd-claro"], { opacity: 1 }, 19.52);
+  (function () { // borde medido en el video (x, y): la cortina empieza más arriba hacia la derecha
+    var borde = [[300, 700], [350, 652], [500, 493], [700, 475], [900, 453], [1000, 439], [1080, 432]], o = [540, 864];
+    A.driver(tl, 18.8, 2.35, function (x) { var s = 1 + 0.05 * Math.min(1, Math.max(0, x / 2.35)), pts = borde.map(function (p) { return [o[0] + (p[0] - o[0]) * s, o[1] + (p[1] - o[1]) * s]; });
+      var abajo = pts.map(function (p) { return p[0].toFixed(0) + "px " + p[1].toFixed(0) + "px"; }).join(","), arriba = pts.slice().reverse().map(function (p) { return p[0].toFixed(0) + "px " + p[1].toFixed(0) + "px"; }).join(",");
+      // las capas de texto ocupan todo el cuadro, así que el recorte va en coordenadas del cuadro
+      gsap.set("#g67 #bd-claro", { clipPath: "polygon(" + abajo + ",1080px 1920px,0px 1920px)" });
+      gsap.set("#g67 #bd-oscuro", { clipPath: "polygon(0px 0px,1080px 0px," + arriba + ",0px 700px)" }); });
+  })();
+
+  /* 70 shutter-slam: "fondo" lanzado con desenfoque de obturador que se limpia al llegar */
+  nombre(21.15, "70", "shutter-slam", "Lanzada con desenfoque");
+  tl.set("#ss", { opacity: 1 }, 21.86);
+  tl.fromTo("#ss", { x: 1100 }, { x: 0, duration: 5 * F, ease: "power4.out", immediateRender: false }, 21.86);
+  (function () { var b = document.getElementById("obt-b"); A.driver(tl, 21.86, 0.3, function (x) { var u = Math.min(1, x / 0.3), v = x > 0 && x < 0.3 ? 60 * Math.pow(1 - u, 2) : 0; b.setAttribute("stdDeviation", v.toFixed(1) + " 0"); }); })();
+  sacude("#ss", 21.86 + 5 * F, 8);
+
+  /* 69 char-slam-explode: las letras de "NADA MÁS" están dispersas y se rearman de golpe en "nada" */
+  nombre(23.5, "69", "char-slam-explode", "Letras que se rearman de golpe");
+  (function () { var g = A.azar(931); document.querySelectorAll("#ce span").forEach(function (el, i) {
+      tl.set(el, { opacity: 0 }, 0);
+      tl.fromTo(el, { opacity: 0, x: (g() - 0.5) * 900, y: (g() - 0.5) * 500 - 200, rotation: (g() - 0.5) * 120, scale: 1.6 }, { opacity: 1, x: 0, y: 0, rotation: 0, scale: 1, duration: 6 * F, ease: "power4.in", immediateRender: false }, 24.24 - 6 * F + i * 0.01); });
+    sacude("#ce", 24.26, 12); })();
+
+  /* 73 line-swap: la línea "si quieres que te muestre" sale por arriba y entra "cómo lo hago" en una máscara */
+  nombre(25.85, "73", "line-swap", "Cambio de línea con máscara");
+  tl.set("#ls1", { opacity: 1 }, 25.9); tl.fromTo("#ls1", { y: 104 }, { y: 0, duration: 7 * F, ease: "power3.out", immediateRender: false }, 25.9);
+  tl.to("#ls1", { y: -104, duration: 7 * F, ease: "power3.inOut" }, 26.42);
+  tl.set("#ls2", { opacity: 1 }, 26.42); tl.fromTo("#ls2", { y: 104 }, { y: 0, duration: 7 * F, ease: "power3.inOut", immediateRender: false }, 26.42);
+
+  /* 65 caption-texture: "ESTILO" grande con textura de papel que fluye dentro de las letras (acento de papel) */
+  nombre(28.2, "65", "caption-texture", "Papel que fluye en las letras");
+  tl.fromTo("#tx", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 5 * F, ease: "power2.out", immediateRender: false }, 28.84);
+  tl.fromTo("#tx-txt", { backgroundPosition: "0px 0px" }, { backgroundPosition: "-500px -300px", duration: 1.7, ease: "none", immediateRender: false }, 28.84);
+
+  tl.set({}, {}, DUR);
+  window.__timelines["vitrina-5a"] = tl;
+})();
+</script>
+</body>
+</html>

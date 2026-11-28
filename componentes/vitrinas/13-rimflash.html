@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina — 149 flash de contorno (rim flash)</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    html, body { margin: 0; background: #241f23; }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+    #cam { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 45%; }
+    #cam video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    /* el fondo baja de brillo en el golpe (la persona recortada va encima y no se toca) */
+    /* capas del rim: franja oscura (≈50 px) y línea blanca nítida + halo corto; la persona va encima y no se toca */
+    .banda { filter: brightness(0) drop-shadow(0 0 16px #000) drop-shadow(0 0 16px #000); opacity: 0; }
+    .filo { filter: url(#rim); opacity: 0; }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="rim" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+  <feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="3" intercept="-1"/></feComponentTransfer>
+  <feMorphology in="a" operator="dilate" radius="5" result="d"/>
+  <feFlood flood-color="#fff7ec"/><feComposite in2="d" operator="in" result="linea"/>
+  <feGaussianBlur in="linea" stdDeviation="7" result="h"/><feComponentTransfer in="h" result="halo"><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
+  <feMerge><feMergeNode in="halo"/><feMergeNode in="linea"/></feMerge></filter></svg>
+<div id="root" data-composition-id="vitrina-149" data-width="1080" data-height="1920" data-duration="30.55" data-fps="30">
+  <div id="cam">
+    <video id="v1" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.55" data-track-index="0" data-has-audio="true" playsinline></video>
+    <video id="b1" class="clip banda" src="assets/clip_usuario/recorte_10.webm" data-start="10" data-duration="2.35" data-track-index="2" muted playsinline></video>
+    <video id="f1" class="clip filo" src="assets/clip_usuario/recorte_10.webm" data-start="10" data-duration="2.35" data-track-index="3" muted playsinline></video>
+    <video id="r1" class="clip rec" src="assets/clip_usuario/recorte_10.webm" data-start="10" data-duration="2.35" data-track-index="4" muted playsinline></video>
+    <video id="b3" class="clip banda" src="assets/clip_usuario/recorte_28.2.webm" data-start="28.2" data-duration="2.35" data-track-index="5" muted playsinline></video>
+    <video id="f3" class="clip filo" src="assets/clip_usuario/recorte_28.2.webm" data-start="28.2" data-duration="2.35" data-track-index="6" muted playsinline></video>
+    <video id="r3" class="clip rec" src="assets/clip_usuario/recorte_28.2.webm" data-start="28.2" data-duration="2.35" data-track-index="7" muted playsinline></video>
+  </div>
+
+  <div id="etq" class="etiqueta clip" data-start="0" data-duration="30.55" data-track-index="9"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">149</div><div class="etiqueta-nom">rim flash</div><div class="etiqueta-des" id="e-des">Contorno blanco nítido, siempre blanco</div></div></div>
+
+  <audio id="s1" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="11.06" data-duration="0.45" data-track-index="10" data-volume="0.4"></audio>
+  <audio id="s3" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="28.74" data-duration="0.45" data-track-index="10" data-volume="0.4"></audio>
+</div>
+
+<script src="estilo/estilo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = A.F, DUR = 30.55, tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  A.rasgar(".etiqueta-papel", 7, 12, 993);
+  A.etiqueta(tl, "etq", 0, DUR, 1);
+  function respira(t0, t1, s0, s1) { tl.fromTo("#cam", { scale: s0 }, { scale: s1, duration: t1 - t0, ease: "none", immediateRender: false }, t0); }
+
+  /* 149 rim flash: luz pegada al BORDE de la silueta, por fuera (≈ 3 px de filo + halo hasta ≈ 25 px),
+     con el fondo 18 % más oscuro. Pico en 2 cuadros, se apaga en 7. El interior de la silueta no se toca. */
+  var GOLPES = [
+    { t: 11.12, n: 1 },   // "mismo ritmo" — plano medio: la cabeza contra el espaldar BLANCO de la silla (fondo claro)
+    { t: 28.80, n: 3 },   // "comenta" — plano cerrado: hombros y cabeza contra el sofá y la cortina oscuros (fondo oscuro)
+  ];
+  function curva(d) {                // d = segundos desde el golpe
+    if (d < 0) return 0;
+    if (d < 2 * F) return 1;         // pico 2 cuadros
+    var k = (d - 2 * F) / (7 * F);   // caída en 7 cuadros
+    return k >= 1 ? 0 : Math.pow(1 - k, 2);
+  }
+  A.driver(tl, 0, DUR, function (t) {
+    GOLPES.forEach(function (g) { var a = curva(t - g.t);
+      document.getElementById("f" + g.n).style.opacity = a.toFixed(3);              // línea blanca 5 px + halo corto
+      document.getElementById("b" + g.n).style.opacity = (0.28 * a).toFixed(3); });  // franja oscura −28 % alrededor
+  });
+
+  respira(0, 11.12, 1.0, 1.06);
+  respira(11.12, 28.2, 1.03, 1.1);
+  tl.set("#cam", { scale: 1.45, transformOrigin: "50% 62%" }, 28.2);   // plano cerrado: hombros contra el sofá oscuro
+  respira(28.2, 30.55, 1.45, 1.5);
+
+  tl.set({}, {}, DUR);
+  window.__timelines["vitrina-149"] = tl;
+})();
+</script>
+</body>
+</html>

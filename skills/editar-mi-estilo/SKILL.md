@@ -1,0 +1,71 @@
+---
+name: editar-mi-estilo
+description: Edita un video vertical con el Estilo Jhotto Arve siguiendo las 7 fases obligatorias (análisis, look, ideas, hoja de edición, fotos de control, render con medición y aprendizajes). Úsala cuando el usuario pida editar, montar o rehacer un video que está en "Material grabado/". Nunca renderiza el final sin el "dale" del usuario.
+---
+
+# Editar con el Estilo Jhotto Arve
+
+Este flujo es **cerrado**: no se inventan estilos, efectos ni gráficos fuera de la biblioteca aprobada. El usuario dirige y da el "dale"; tú haces todo el trabajo técnico y nunca le pides que corra comandos.
+
+## Antes de empezar (siempre)
+1. Lee completos, en este orden de prioridad: `aprendizajes.md` → `CLAUDE.md` → `estilo.md`. Si chocan, manda ese orden.
+2. Ten a mano `catalogo.md` (lo permitido) y `Componentes/biblioteca.md` (lo aprobado, por defecto de cada familia y uso limitado).
+3. Si falta alguna herramienta o la carpeta `Componentes/`, corre primero la skill `configurar`.
+4. HyperFrames SIEMPRE fijo: `npx --yes hyperframes@0.9.102 <comando>`, desde `Componentes/`.
+5. Temporales y fotos sueltas solo en `Componentes/_tmp/`. Nunca en carpetas temporales del sistema.
+
+Nombres: `<video>` = nombre del archivo sin extensión. Todo lo intermedio va en `Trabajo/<video>/`; la composición en `Componentes/videos/<video>.html`; sus medios en `Componentes/assets/<video>/` (HyperFrames solo lee archivos dentro de `Componentes/`).
+
+## Fase 1 — Análisis → `Trabajo/<video>/analisis.md`
+1. **Material:** si el clip es HDR (iPhone: `color_transfer` = `arib-std-b67` o `smpte2084`), pásalo a SDR Rec.709 antes de medir (`zscale … tonemap=mobius`, igual que `tools/preparar_clip.mjs`). Escala 1080×1920, 30 p → `Componentes/assets/<video>/base.mp4`.
+2. **Transcripción** por palabra: `npx --yes hyperframes@0.9.102 transcribe assets/<video>/base.mp4` (local). Corrige nombres, marcas y tildes.
+3. **Cortes:** arranques en falso, repeticiones y silencios > 0,4 s (deja 0,1 s de aire).
+4. **Paleta de 5** (base oscura, base clara, neutro claro, acento 1, acento 2) medida del outfit, producto y fondo, con contraste comprobado (≥ 4,5:1 en textos). Anota qué pares NO pasan.
+5. **Cara y zona prohibida por segundo:** extrae un cuadro por segundo a 270×480 en `rgb24` como `c_<t>.rgb` (`ffmpeg -ss <t> -i base.mp4 -frames:v 1 -vf scale=270:480 -f rawvideo -pix_fmt rgb24 c_<t>.rgb`) y corre `python tools/cara.py <carpeta> <n_segundos> Trabajo/<video>/cara.json`. Zona prohibida = cabeza (con pelo) + 8 % a los lados y abajo + 150 px sobre el pelo.
+6. **Zonas a evitar** (estampados, logos, lámparas) y **zonas libres**.
+7. **Palabras clave** (mínimo 1 cada 3 s) y **partes**: gancho (0–3 s), desarrollo, solución, cierre/CTA.
+
+## Fase 2 — Look
+Aplica la receta de `estilo.md` §9 y §14 a todo el material antes de cualquier gráfico → `Componentes/assets/<video>/base_look.mp4`. Punto de partida probado:
+`gblur=sigma=0.45,curves=all='0/0 0.25/0.215 0.75/0.745 1/0.92',eq=contrast=1.08:saturation=1.05,vignette=angle=PI/5,noise=alls=5:allf=t+u`
+Muestra 2 fotogramas antes/después en una sola imagen.
+
+## Fase 3 — Ideas
+- Propón el registro (Limpio / Mixto / Editorial) con su % de papel (`estilo.md` §1). Una receta de la skill `recetas` como punto de partida.
+- Para cada parte, 3 ideas distintas: combinación concreta de componentes **aprobados** (número + nombre) + movimiento de cámara, en una línea, con su por qué. Usa el componente **por defecto** de cada familia salvo que haya motivo.
+- El usuario escoge.
+
+## Fase 4 — Hoja de edición → `Trabajo/<video>/hoja.md`
+Una fila por tramo de **máximo 2 s**, sin huecos de principio a fin:
+
+| Desde–hasta | Lo que dice | Cámara (escala, posición, movimiento) | Recurso (componente + texto) | Capa (detrás / delante) | Entrada → salida | Sonido |
+
+Al final, la tabla de **mínimos de calidad** (CLAUDE.md §6) estimada sobre la hoja. Muéstrala completa.
+Sonido: voz −14 LUFS; efectos 8–12 dB abajo; nunca dos a la vez; nunca la misma variante dos veces seguidas (`Componentes/assets/sonidos/`, 3 variantes por tipo).
+
+## Fase 5 — Fotos de control
+1. Arma `Componentes/videos/<video>.html`. Para probar: cópialo a `Componentes/index.html` (solo puede haber una composición raíz) y `npx --yes hyperframes@0.9.102 lint .`
+2. Recortes de la persona (para lo que va DETRÁS): `npx --yes hyperframes@0.9.102 remove-background <tramo>.mp4 -o <recorte>.webm --quality best`, hechos sobre `base_look.mp4` para que el color empate.
+3. Un fotograma por recurso en su punto más lleno: `npx --yes hyperframes@0.9.102 snapshot . --at t1,t2,… --no-end --keep`.
+4. Imagen comparativa: tu fotograma al lado del fotograma de la **vitrina aprobada** de ese componente (`Componentes/vitrinas/`).
+5. Califica con la rúbrica (CLAUDE.md §7). Lo que saque < 4 se rehace ANTES de mostrarlo. Muestra fotos + rúbrica.
+6. **Espera el "dale".** Sin "dale" no hay render final.
+
+## Fase 6 — Render y control final
+1. `npx --yes hyperframes@0.9.102 render . -o ../Resultados/<video>_vN.mp4 --quality delivery`
+2. Marca con `data-papel` los elementos de papel y usa los ids `sombra`, `fondo`, `gl`, `rasgo`, `fotos` para las capas que no son de delante. Luego:
+   `python medir.py --video ../Resultados/<video>_vN.mp4 --html videos/<video>.html --proyecto . --salida ../Trabajo/<video>/medicion_vN.json`
+3. Reporta una tabla corta: tramo más largo sin cambio, % de cámara quieta, choques con la cara, % de papel, LUFS. **Revisa a ojo cada choque marcado**: la detección de piel da falsos positivos (subtítulos en el pecho, papel beige). Si algo falla de verdad, corrige y vuelve a renderizar antes de entregar.
+4. Una línea: "Revísalo antes de publicar."
+
+## Fase 7 — Aprendizajes
+Si algo no le gusta: pregunta el porqué si no lo dijo, corrige y anota la regla en `aprendizajes.md` (fecha + regla en positivo y concreta), en la sección del usuario.
+
+## Reglas que no se rompen (resumen; el detalle está en CLAUDE.md)
+- Nada entra a la zona prohibida (cara + 8 %), salvo DETRÁS de la persona recortada y nunca a la altura de la cara.
+- Colores solo de la paleta medida del propio video.
+- No inventar cifras, nombres, marcas ni datos.
+- Nunca duplicar a la persona (salvo que esa sea la idea).
+- 1080×1920; zona segura 6 % arriba, 18 % abajo, 5 % a los lados; textos a ≥ 64 px del borde.
+- Sin carteles de nombre; el cierre es con CTA (por defecto 98) y sello (105).
+- Cero pagos: nada de servicios con créditos, bancos de pago ni herramientas de pago.

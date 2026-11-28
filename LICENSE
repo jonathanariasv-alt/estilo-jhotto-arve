@@ -1,0 +1,23 @@
+Licencia de uso personal — Estilo Jhotto Arve
+Copyright (c) 2026 Jhotto Arve. Todos los derechos reservados salvo lo que se permite abajo.
+
+Esta licencia cubre el "Estilo Jhotto Arve": las reglas y textos de recursos/ (CLAUDE.md, estilo.md,
+aprendizajes.md, biblioteca.md, catalogo.md), las skills de skills/, las vitrinas de componentes/vitrinas/,
+las utilidades de componentes/estilo/, los scripts propios de componentes/tools/ y componentes/medir.py,
+las texturas hechas con código de recursos/texturas/ y los sonidos de recursos/sonidos/.
+
+SE PERMITE:
+1. Instalar y usar este plugin para editar tus propios videos y los de tus clientes.
+2. Modificarlo para tu uso personal (por ejemplo, agregar tus propias reglas en aprendizajes.md).
+3. Publicar y vender los VIDEOS que hagas con él. Los videos son tuyos.
+
+NO SE PERMITE:
+1. Revender, sublicenciar, alquilar o distribuir este plugin, sus reglas, skills o vitrinas, completos o en
+   parte, gratis o con cobro, con este nombre o con otro.
+2. Incluirlo en otro producto, curso, plantilla, pack o servicio que se venda o se regale.
+3. Quitar este aviso o presentar el estilo como propio.
+
+Los componentes de terceros incluidos (HyperFrames, gl-transitions, fuentes) conservan su propia licencia;
+ver LICENCIAS.md. Esta licencia no limita los derechos que esas licencias te dan sobre esos componentes.
+
+EL PLUGIN SE ENTREGA "TAL CUAL", SIN GARANTÍAS DE NINGÚN TIPO. EL AUTOR NO RESPONDE POR DAÑOS DERIVADOS DE SU USO.

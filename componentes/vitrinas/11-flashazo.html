@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina — 106 flash de pantalla (exposición + bloom)</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    html, body { margin: 0; background: #241f23; }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+    #cam { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 45%; filter: brightness(1); }
+    #cam video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    /* Zonas de piel protegidas (cara + cuello y manos, en coordenadas del video): ni bloom ni tinte entran ahí */
+    .sinpiel { -webkit-mask-image: radial-gradient(ellipse 300px 380px at 545px 840px, transparent 0%, transparent 62%, #000 100%), radial-gradient(ellipse 420px 260px at 545px 1720px, transparent 0%, transparent 60%, #000 100%), radial-gradient(ellipse 230px 330px at 545px 1490px, rgba(0,0,0,.3) 0%, rgba(0,0,0,.3) 70%, #000 100%);
+               -webkit-mask-composite: source-in, source-in;
+               mask-image: radial-gradient(ellipse 300px 380px at 545px 840px, transparent 0%, transparent 62%, #000 100%), radial-gradient(ellipse 420px 260px at 545px 1720px, transparent 0%, transparent 60%, #000 100%), radial-gradient(ellipse 230px 330px at 545px 1490px, rgba(0,0,0,.3) 0%, rgba(0,0,0,.3) 70%, #000 100%);
+               mask-composite: intersect, intersect; } /* + estampado blanco de la camiseta: bloom al 30 % */
+    /* Bloom: copia del cuadro donde solo sobreviven las luces, desenfocada y sumada en "screen" */
+    #bloom { filter: brightness(0.82) contrast(4) saturate(0.5) blur(16px); mix-blend-mode: screen; opacity: 0; }
+    /* Tinte cálido leve */
+    #tinte { position: absolute; inset: 0; background: #ffcf9a; mix-blend-mode: soft-light; opacity: 0; }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="vitrina-106" data-width="1080" data-height="1920" data-duration="30.55" data-fps="30">
+  <div id="cam">
+    <video id="v1" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.55" data-track-index="0" data-has-audio="true" playsinline></video>
+    <video id="bloom" class="clip sinpiel" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.55" data-track-index="1" muted playsinline></video>
+    <div id="tinte" class="sinpiel"></div>
+  </div>
+
+  <div id="etq" class="etiqueta clip" data-start="0" data-duration="30.55" data-track-index="9"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">106</div><div class="etiqueta-nom">flash de pantalla</div><div class="etiqueta-des" id="e-des">Exposición + bloom, piel protegida</div></div></div>
+
+  <audio id="s1" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="4.42" data-duration="0.45" data-track-index="10" data-volume="0.4"></audio>
+  <audio id="s2" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="22.58" data-duration="0.45" data-track-index="10" data-volume="0.4"></audio>
+</div>
+
+<script src="estilo/estilo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = A.F, DUR = 30.55, tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  A.rasgar(".etiqueta-papel", 7, 12, 991);
+  A.etiqueta(tl, "etq", 0, DUR, 1);
+  function respira(t0, t1, s0, s1) { tl.fromTo("#cam", { scale: s0 }, { scale: s1, duration: t1 - t0, ease: "none", immediateRender: false }, t0); }
+
+  /* 106 flash de pantalla: pico en 1 cuadro, caída suave en 6 cuadros (total 0,23 s).
+     Exposición global moderada (1,22) + bloom en las luces (fuera de la piel) + tinte cálido; punch-in 1,00 → 1,05. */
+  function flash(t, s0) {
+    tl.set("#bloom", { opacity: 0.85 }, t);
+    tl.to("#bloom", { opacity: 0, duration: 6 * F, ease: "power2.out" }, t + F);
+    tl.set("#tinte", { opacity: 0.45 }, t);
+    tl.to("#tinte", { opacity: 0, duration: 6 * F, ease: "power2.out" }, t + F);
+    tl.set("#cam", { filter: "brightness(1.22)" }, t);
+    tl.to("#cam", { filter: "brightness(1)", duration: 6 * F, ease: "power2.out" }, t + F);
+    tl.fromTo("#cam", { scale: s0 }, { scale: s0 * 1.05, duration: 2 * F, ease: "power2.out", immediateRender: false }, t);
+    tl.to("#cam", { scale: s0 * 1.03, duration: 8 * F, ease: "power2.out" }, t + 2 * F);
+    tl.set("#cam", { x: 3, y: -2 }, t + F); tl.set("#cam", { x: 0, y: 0 }, t + 2 * F);
+  }
+
+  respira(0, 4.48, 1.0, 1.04);
+  flash(4.48, 1.04);                         // plano medio: fondo claro (techo, pared, silla blanca)
+  respira(4.82, 22.4, 1.071, 1.12);
+  tl.set("#cam", { scale: 1.45, transformOrigin: "50% 62%" }, 22.4);   // plano cerrado: hombros contra el sofá y la cortina oscuros
+  flash(22.64, 1.45);
+  respira(22.98, 30.55, 1.494, 1.53);
+
+  tl.set({}, {}, DUR);
+  window.__timelines["vitrina-106"] = tl;
+})();
+</script>
+</body>
+</html>

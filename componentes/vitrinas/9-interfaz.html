@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina 7 — Interfaz y redes</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    html, body { margin: 0; background: #241f23; }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--voz-1); }
+    #fondo { position: absolute; inset: 0; background: var(--papel); }
+    #cam { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 50%; }
+    #cam video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .g { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
+    .oc { opacity: 0; }
+    .tarj { background: var(--base-clara); border-radius: 30px; box-shadow: 0 10px 28px rgba(36,31,35,.22); }
+
+    /* 102 notification-cascade (tercio superior) */
+    .noti { position: absolute; left: 64px; top: 150px; width: 720px; height: 130px; transform-origin: 50% 0; opacity: 0; }
+    .noti .ic { position: absolute; left: 22px; top: 25px; width: 80px; height: 80px; border-radius: 20px; background: var(--base-oscura); font: 800 36px/80px var(--voz-1); color: var(--base-clara); text-align: center; font-style: normal; }
+    
+    .noti .ap { position: absolute; left: 126px; top: 24px; font: 700 30px/1 var(--voz-1); color: rgba(36,31,35,.6); letter-spacing: 0.04em; }
+    .noti .tx { position: absolute; left: 126px; top: 66px; font: 700 44px/1 var(--voz-1); color: var(--base-oscura); letter-spacing: -0.01em; }
+    .noti .ya { position: absolute; right: 150px; top: 24px; font: 500 30px/1 var(--voz-1); color: rgba(36,31,35,.6); }
+    .noti .mi { position: absolute; right: 22px; top: 17px; width: 96px; height: 96px; border-radius: 16px; background-size: cover; background-position: center; }
+    #n-igual { position: absolute; left: 64px; top: 560px; font: italic 400 100px/1 var(--voz-2); color: var(--acento-1-papel); opacity: 0; }
+
+    /* 100 typed-prompt (franja alta del pecho, encima del estampado) */
+    #pr { position: absolute; left: 90px; top: 1118px; width: 900px; height: 112px; border-radius: 56px; opacity: 0; }
+    #pr-tx { position: absolute; left: 50px; top: 0; height: 112px; font: 700 64px/112px var(--voz-1); color: var(--base-oscura); white-space: nowrap; letter-spacing: -0.01em; }
+    #pr-cur { display: inline-block; width: 5px; height: 56px; margin-left: 4px; vertical-align: -10px; background: var(--acento-1); }
+    #pr-res { position: absolute; left: 50px; top: 0; height: 112px; font: italic 400 76px/112px var(--voz-2); color: var(--acento-1-papel); opacity: 0; white-space: nowrap; }
+    #pr-dots { position: absolute; left: 50px; top: 44px; opacity: 0; }
+    #pr-dots i { display: inline-block; width: 22px; height: 22px; margin-right: 12px; border-radius: 50%; background: rgba(36,31,35,.45); }
+    #pr-env { position: absolute; right: 14px; top: 14px; width: 84px; height: 84px; border-radius: 50%; background: var(--acento-1); opacity: 0; }
+    #pr-env::after { content: ""; position: absolute; left: 27px; top: 22px; width: 24px; height: 24px; border-left: 9px solid var(--base-clara); border-top: 9px solid var(--base-clara); transform: rotate(45deg); transform-origin: 50% 50%; margin-top: 8px; }
+
+    /* 101 device-frame-stage (modo tarjeta: teléfono grande en la mitad de arriba, 39 % del ancho) */
+    #tel { position: absolute; left: 330px; top: 120px; width: 420px; height: 830px; border-radius: 60px; background: var(--base-oscura); box-shadow: 0 22px 40px rgba(36,31,35,.4); opacity: 0; transform: perspective(1200px) rotateY(14deg) rotateZ(-3deg); }
+    #tel-pan { position: absolute; left: 14px; top: 14px; width: 392px; height: 802px; border-radius: 48px; overflow: hidden; background: #000; }
+    #tel-feed { position: absolute; left: 0; top: 0; width: 392px; }
+    #tel-feed i { position: relative; display: block; width: 392px; height: 520px; background-size: cover; background-position: center 30%; border-bottom: 8px solid var(--base-oscura); font-style: normal; }
+    #tel-feed b { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 26px 26px; font: 800 46px/1 var(--voz-1); color: var(--base-clara); letter-spacing: -0.01em; background: linear-gradient(rgba(36,31,35,0), rgba(36,31,35,.85)); white-space: nowrap; }
+    #tel-isla { position: absolute; left: 146px; top: 22px; width: 100px; height: 30px; border-radius: 12px; background: var(--base-oscura); }
+
+    /* 99 notes-reveal (modo tarjeta, mitad de arriba) */
+    #nota { position: absolute; left: 90px; top: 170px; width: 900px; height: 740px; border-radius: 40px; opacity: 0; overflow: hidden; }
+    #nota-bar { position: absolute; left: 50px; top: 44px; font: 600 40px/1 var(--voz-1); color: var(--acento-1-papel); }
+    #nota-tit { position: absolute; left: 50px; top: 140px; font: 800 120px/1 var(--voz-1); color: var(--base-oscura); letter-spacing: -0.02em; white-space: nowrap; }
+    .nl { position: absolute; left: 50px; font: 500 70px/1.15 var(--voz-1); color: var(--base-oscura); white-space: nowrap; }
+    .nl::before { content: ""; display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: var(--acento-1); margin-right: 26px; vertical-align: 10px; }
+    #nl1 { top: 340px; } #nl2 { top: 470px; } #nl3 { top: 560px; }
+    #nl3::before { visibility: hidden; }
+    .cur { display: inline-block; width: 5px; height: 60px; margin-left: 4px; vertical-align: -10px; background: var(--acento-1); opacity: 0; }
+
+    /* 97 claude-exchange → chat genérico con la IA (tercio superior) */
+    .bur { position: absolute; border-radius: 36px; padding: 24px 36px; font: 600 46px/1.15 var(--voz-1); letter-spacing: -0.01em; opacity: 0; }
+    #ch-yo { left: 64px; top: 112px; max-width: 560px; background: var(--acento-1); color: var(--base-clara); border-bottom-left-radius: 12px; } /* lejos de la lámpara (x > 790, y < 330) */
+    #ch-ia { padding: 0; left: 64px; top: 290px; border-top-left-radius: 12px; width: 720px; height: 146px; background: var(--base-clara); color: var(--base-oscura); border-bottom-left-radius: 12px; box-shadow: 0 10px 28px rgba(36,31,35,.2); }
+    #ch-ia-tx { position: absolute; left: 36px; top: 16px; white-space: nowrap; }
+    .chip { position: absolute; top: 76px; width: 150px; height: 52px; border-radius: 20px; opacity: 0; }
+    .chip span { position: absolute; left: 0; right: 0; bottom: -2px; }
+    #ch-ia-lab { position: absolute; left: 0; top: -54px; font: 700 34px/1 var(--voz-1); color: var(--base-oscura); letter-spacing: 0.06em; text-shadow: 0 2px 10px rgba(238,235,231,.9); }
+
+    /* 98 message-thread-reveal (modo tarjeta, teléfono en la mitad de arriba) */
+    #hilo { position: absolute; left: 190px; top: 130px; width: 700px; height: 820px; border-radius: 60px 60px 0 0; background: var(--base-oscura); opacity: 0; overflow: hidden; }
+    #hilo-pan { position: absolute; left: 16px; top: 16px; right: 16px; bottom: 0; border-radius: 46px 46px 0 0; background: var(--base-clara); overflow: hidden; }
+    #hilo-cab { position: absolute; left: 0; right: 0; top: 0; height: 120px; border-bottom: 2px solid rgba(36,31,35,.12); font: 700 44px/120px var(--voz-1); color: var(--base-oscura); text-align: center; }
+    .msg { position: absolute; border-radius: 34px; padding: 24px 32px; font: 600 44px/1.18 var(--voz-1); opacity: 0; }
+    #m1 { left: 30px; top: 160px; width: 470px; background: rgba(36,31,35,.1); color: var(--base-oscura); border-bottom-left-radius: 10px; }
+    #m-esc { left: 30px; top: 160px; background: rgba(36,31,35,.1); border-bottom-left-radius: 10px; }
+    #m-esc i { display: inline-block; width: 18px; height: 18px; margin: 0 6px; border-radius: 50%; background: rgba(36,31,35,.5); }
+    #m2 { right: 30px; top: 470px; background: var(--acento-1); color: var(--base-clara); border-bottom-right-radius: 10px; font: 400 96px/1 "Archivo Black", sans-serif; padding: 28px 44px; }
+    #hilo-in { position: absolute; left: 24px; right: 24px; bottom: 26px; height: 96px; border-radius: 48px; border: 3px solid rgba(36,31,35,.2); font: 600 44px/90px var(--voz-1); color: var(--base-oscura); padding-left: 34px; box-sizing: border-box; white-space: nowrap; }
+    #hilo-ph { color: rgba(36,31,35,.45); }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="vitrina-7" data-width="1080" data-height="1920" data-duration="30.55" data-fps="30">
+  <div id="fondo"></div>
+  <div id="sombra" style="position:absolute;inset:0;filter:drop-shadow(0 18px 34px rgba(36,31,35,.22))"><div id="cam"><video id="v1" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.55" data-track-index="0" data-has-audio="true" playsinline></video></div></div>
+
+  <!-- 102 notification-cascade (0–4,48) -->
+  <div id="g102" class="g clip" data-start="0" data-duration="4.48" data-track-index="1">
+    <div id="n1" class="noti tarj"><i class="ic">IA</i><div class="ap">EDITOR IA</div><div class="ya">ahora</div><div class="tx">Tu video quedó listo</div><i class="mi" style="background-image:url(assets/clip_usuario/cuadro_1.jpg)"></i></div>
+    <div id="n2" class="noti tarj"><i class="ic">IA</i><div class="ap">EDITOR IA</div><div class="ya">ahora</div><div class="tx">Tu video quedó listo</div><i class="mi" style="background-image:url(assets/clip_usuario/cuadro_2.jpg)"></i></div>
+    <div id="n3" class="noti tarj"><i class="ic">IA</i><div class="ap">EDITOR IA</div><div class="ya">ahora</div><div class="tx">Tu video quedó listo</div><i class="mi" style="background-image:url(assets/clip_usuario/cuadro_3.jpg)"></i></div>
+  </div>
+
+  <!-- 100 typed-prompt (4,48–8,48) -->
+  <div id="g100" class="g clip" data-start="4.48" data-duration="4.0" data-track-index="1">
+    <div id="pr" class="tarj"><div id="pr-tx"><span id="pr-t"></span><i id="pr-cur"></i></div><div id="pr-dots"><i></i><i></i><i></i></div><div id="pr-res">edición predecible</div><i id="pr-env"></i></div>
+  </div>
+
+  <!-- 101 device-frame-stage (8,48–12,7) -->
+  <div id="g101" class="g clip" data-start="8.48" data-duration="4.22" data-track-index="1">
+    <div id="tel"><div id="tel-pan"><div id="tel-feed">
+      <i style="background-image:url(assets/clip_usuario/cuadro_1.jpg)"><b>mismos colores</b></i><i style="background-image:url(assets/clip_usuario/cuadro_2.jpg)"><b>mismas letras</b></i><i style="background-image:url(assets/clip_usuario/cuadro_3.jpg)"><b>mismo ritmo</b></i><i style="background-image:url(assets/clip_usuario/cuadro_1.jpg)"><b>mismos colores</b></i>
+    </div><i id="tel-isla"></i></div></div>
+  </div>
+
+  <!-- 99 notes-reveal (12,7–18,48) -->
+  <div id="g99" class="g clip" data-start="12.7" data-duration="5.78" data-track-index="1">
+    <div id="nota" class="tarj"><div id="nota-bar">‹ Notas</div><div id="nota-tit"><span id="nt"></span><i class="cur" id="c0"></i></div>
+      <div id="nl1" class="nl oc"><span id="t1"></span><i class="cur" id="c1"></i></div>
+      <div id="nl2" class="nl oc"><span id="t2"></span><i class="cur" id="c2"></i></div>
+      <div id="nl3" class="nl oc"><span id="t3"></span><i class="cur" id="c3"></i></div></div>
+  </div>
+
+  <!-- 97 claude-exchange → chat con la IA (18,48–24,96) -->
+  <div id="g97" class="g clip" data-start="18.48" data-duration="6.48" data-track-index="1">
+    <div id="ch-yo" class="bur">saca los colores de mi ropa y de mi fondo</div>
+    <div id="ch-ia" class="bur"><div id="ch-ia-tx"></div>
+      <i class="chip" id="cp1" style="left:36px;background:#E9092B"></i><i class="chip" id="cp2" style="left:196px;background:#34497D"></i>
+      <i class="chip" id="cp3" style="left:376px;background:#DCD5CD;box-shadow:inset 0 0 0 3px rgba(36,31,35,.25)"></i><i class="chip" id="cp4" style="left:536px;background:#241F23"></i></div>
+  </div>
+
+  <!-- 98 message-thread-reveal (24,96–30,55) -->
+  <div id="g98" class="g clip" data-start="24.96" data-duration="5.59" data-track-index="1">
+    <div id="hilo"><div id="hilo-pan"><div id="hilo-cab">Comentarios</div>
+      <div id="m-esc" class="msg"><i></i><i></i><i></i></div>
+      <div id="m1" class="msg">¿Quieres que te muestre cómo lo hago?</div>
+      <div id="m2" class="msg">ESTILO</div>
+      <div id="hilo-in"><span id="hilo-ph">Escribe un comentario…</span><span id="hilo-tx"></span></div></div></div>
+  </div>
+
+  <div id="etq" class="etiqueta clip" data-start="0" data-duration="30.55" data-track-index="9"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num" id="e-num">102</div><div class="etiqueta-nom" id="e-nom">notification-cascade</div><div class="etiqueta-des" id="e-des"></div></div></div>
+
+  <audio id="s1" class="clip" src="assets/sonidos/click_1.wav" data-start="0.64" data-duration="0.05" data-track-index="10" data-volume="0.5"></audio>
+  <audio id="s2" class="clip" src="assets/sonidos/click_2.wav" data-start="1.36" data-duration="0.05" data-track-index="11" data-volume="0.5"></audio>
+  <audio id="s3" class="clip" src="assets/sonidos/click_3.wav" data-start="2.16" data-duration="0.05" data-track-index="10" data-volume="0.5"></audio>
+  <audio id="s4" class="clip" src="assets/sonidos/click_1.wav" data-start="6.16" data-duration="0.05" data-track-index="11" data-volume="0.5"></audio>
+  <audio id="s5" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="8.42" data-duration="0.45" data-track-index="12" data-volume="0.35"></audio>
+  <audio id="s6" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="12.64" data-duration="0.45" data-track-index="12" data-volume="0.35"></audio>
+  <audio id="s7" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="18.42" data-duration="0.45" data-track-index="12" data-volume="0.35"></audio>
+  <audio id="s8" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="24.9" data-duration="0.45" data-track-index="12" data-volume="0.35"></audio>
+  <audio id="s9" class="clip" src="assets/sonidos/click_2.wav" data-start="29.84" data-duration="0.05" data-track-index="11" data-volume="0.5"></audio>
+</div>
+
+<script src="estilo/estilo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = A.F, DUR = 30.55, tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  A.rasgar(".etiqueta-papel", 7, 12, 971);
+  function nombre(t, num, nom, des) { tl.set("#e-num", { textContent: num }, t); tl.set("#e-nom", { textContent: nom }, t); tl.set("#e-des", { textContent: des }, t); }
+  A.etiqueta(tl, "etq", 0, DUR, 1);
+  /* Modo tarjeta 50/50: video abajo al 80 % del ancho (y 990–1830), gráfico arriba */
+  var TARJETA = { scale: 0.8, y: 398, clipPath: "inset(500px 0px 370px 0px round 35px)" };
+  var PLENA = { scale: 1, y: 0, clipPath: "inset(0px 0px 0px 0px round 0px)" };
+  tl.set("#cam", PLENA, 0);
+  function aTarjeta(t) { tl.to("#cam", Object.assign({ duration: 6 * F, ease: "power3.inOut" }, TARJETA), t); }
+  function aPlena(t) { tl.to("#cam", Object.assign({ duration: 6 * F, ease: "power3.inOut" }, PLENA), t); }
+  function respira(t0, t1, s0, s1) { tl.fromTo("#cam", { scale: s0 }, { scale: s1, duration: t1 - t0, ease: "none", immediateRender: false }, t0); }
+  // escribe un texto letra por letra entre t0 y t1, con cursor opcional que parpadea al final
+  function escribe(sel, txt, t0, t1, cur, tFin) {
+    var el = document.querySelector(sel), n = txt.length, paso = (t1 - t0) / n;
+    tl.set(el, { textContent: "" }, 0);
+    for (var i = 1; i <= n; i++) tl.set(el, { textContent: txt.slice(0, i) }, t0 + (i - 1) * paso);
+    if (cur) { tl.set(cur, { opacity: 1 }, t0); for (var t = t1 + 0.1; t < (tFin || t1 + 0.5); t += 0.5) { tl.set(cur, { opacity: 0 }, t); tl.set(cur, { opacity: 1 }, t + 0.25); } if (tFin) tl.set(cur, { opacity: 0 }, tFin); }
+  }
+
+  /* 102 notification-cascade: una notificación por palabra; se apilan; en "iguales" se abren y se ven iguales */
+  nombre(0, "102", "notification-cascade", "Notificaciones que caen y se apilan");
+  respira(0, 4.48, 1, 1.06);
+  var NS = ["#n1", "#n2", "#n3"], TS = [0.64, 1.36, 2.16];
+  NS.forEach(function (s, i) {
+    tl.fromTo(s, { opacity: 0, y: -120 }, { opacity: 1, y: 0, duration: 6 * F, ease: "back.out(1.5)", immediateRender: false }, TS[i]);
+    // las anteriores bajan detrás como pila
+    for (var j = 0; j < i; j++) { var k = i - j; tl.to(NS[j], { y: 18 * k, scale: 1 - 0.05 * k, duration: 6 * F, ease: "power2.out" }, TS[i]); }
+    tl.set(s, { zIndex: 10 + i }, 0);
+  });
+  // en "se ven iguales" la pila se abre: tres iguales una debajo de otra
+  [["#n3", 0], ["#n2", 142], ["#n1", 284]].forEach(function (p) { tl.to(p[0], { y: p[1], scale: 1, duration: 8 * F, ease: "power3.out" }, 3.52); });
+
+  /* 100 typed-prompt: "edítame este video" con ritmo humano → enviar → pensando → "edición predecible" */
+  nombre(4.48, "100", "typed-prompt", "Prompt que se escribe con ritmo humano");
+  respira(4.48, 8.42, 1.1, 1.04);
+  tl.fromTo("#pr", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 4.52);
+  (function () { var txt = "edítame este video", el = document.getElementById("pr-t"), t = 4.8;
+    // ritmo humano: pausas irregulares fijas (deterministas)
+    var r = A.azar(41); tl.set(el, { textContent: "" }, 0);
+    for (var i = 1; i <= txt.length; i++) { t += 0.045 + r() * 0.06 + (txt[i - 1] === " " ? 0.08 : 0); tl.set(el, { textContent: txt.slice(0, i) }, t); }
+  })();
+  tl.fromTo("#pr-env", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 5 * F, ease: "back.out(2)", immediateRender: false }, 5.9);
+  tl.to("#pr-env", { scale: 0.85, duration: 2 * F, yoyo: true, repeat: 1 }, 6.16);
+  tl.set(["#pr-tx", "#pr-env"], { opacity: 0 }, 6.3);
+  tl.set("#pr-dots", { opacity: 1 }, 6.3);
+  document.querySelectorAll("#pr-dots i").forEach(function (d, i) { for (var t = 6.3; t < 7.45; t += 0.45) { tl.to(d, { y: -12, duration: 0.12, ease: "power1.out" }, t + i * 0.1); tl.to(d, { y: 0, duration: 0.12, ease: "power1.in" }, t + i * 0.1 + 0.12); } });
+  tl.set("#pr-dots", { opacity: 0 }, 7.5);
+  tl.fromTo("#pr-res", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 7.52);
+
+  /* 101 device-frame-stage: un teléfono como objeto; el feed salta de video en video en cada "mismo" */
+  nombre(8.48, "101", "device-frame-stage", "Teléfono como objeto en escena");
+  aTarjeta(8.42);
+  respira(8.62, 12.64, 0.8, 0.83);
+  gsap.set("#tel", { transformPerspective: 1400, rotationZ: -2 });
+  tl.fromTo("#tel", { opacity: 0, y: 120, rotationY: 24 }, { opacity: 1, y: 0, rotationY: 8, duration: 9 * F, ease: "power3.out", immediateRender: false }, 8.5);
+  tl.to("#tel", { y: -10, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 2 }, 8.8);
+  [9.76, 11.12].forEach(function (t, i) { tl.to("#tel-feed", { y: -528 * (i + 1), duration: 7 * F, ease: "power3.inOut" }, t - 0.1); });
+  tl.set("#tel-feed", { y: 0 }, 0);
+
+  /* 99 notes-reveal: la nota "Mi estilo" se escribe mientras lo dice (modo tarjeta) */
+  nombre(12.7, "99", "notes-reveal", "Nota que se escribe en una app");
+  aTarjeta(12.64);
+  respira(12.84, 18.42, 0.8, 0.83);
+  tl.fromTo("#nota", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 6 * F, ease: "power2.out", immediateRender: false }, 12.72);
+  escribe("#nt", "Mi estilo", 13.28, 14.3, "#c0", 14.4);
+  tl.set("#nl1", { opacity: 1 }, 14.4); escribe("#t1", "5 referencias", 14.56, 15.9, "#c1", 16.16);
+  tl.set("#nl2", { opacity: 1 }, 16.16); escribe("#t2", "qué me gusta", 16.3, 17.12, "#c2", 17.62);
+  tl.set("#nl3", { opacity: 1 }, 17.62); escribe("#t3", "de cada una", 17.68, 18.3, "#c3", 18.48);
+
+  /* 97 claude-exchange → chat genérico: el pedido sale, la IA responde escribiendo y muestra los colores */
+  nombre(18.48, "97", "claude-exchange", "Pedido a la IA y respuesta que se escribe");
+  aPlena(18.42);
+  respira(18.62, 24.96, 1, 1.03);
+  tl.fromTo("#ch-yo", { opacity: 0, y: 30, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 6 * F, ease: "back.out(1.6)", immediateRender: false }, 18.64);
+  tl.fromTo("#ch-ia", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 6 * F, ease: "power2.out", immediateRender: false }, 19.36);
+  escribe("#ch-ia-tx", "Tus colores:", 19.52, 19.95);
+  [["#cp1", 20.72], ["#cp2", 20.82], ["#cp3", 22.0], ["#cp4", 22.1]].forEach(function (p) { tl.fromTo(p[0], { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 5 * F, ease: "back.out(2)", immediateRender: false }, p[1]); });
+
+  /* 98 message-thread-reveal: hilo en el teléfono; alguien escribe "ESTILO" y lo envía (modo tarjeta) */
+  nombre(24.96, "98", "message-thread-reveal", "Conversación que se revela en el teléfono");
+  aTarjeta(24.9);
+  respira(25.1, 30.55, 0.8, 0.83);
+  tl.fromTo("#hilo", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 7 * F, ease: "power3.out", immediateRender: false }, 24.98);
+  tl.set("#m-esc", { opacity: 1 }, 25.4);
+  document.querySelectorAll("#m-esc i").forEach(function (d, i) { for (var t = 25.4; t < 26.0; t += 0.45) { tl.to(d, { y: -10, duration: 0.12 }, t + i * 0.1); tl.to(d, { y: 0, duration: 0.12 }, t + i * 0.1 + 0.12); } });
+  tl.set("#m-esc", { opacity: 0 }, 26.08);
+  tl.fromTo("#m1", { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 5 * F, ease: "back.out(1.6)", immediateRender: false }, 26.08);
+  tl.set("#hilo-ph", { opacity: 0 }, 28.9);
+  escribe("#hilo-tx", "ESTILO", 28.9, 29.6);
+  tl.set("#hilo-tx", { textContent: "" }, 29.84); tl.set("#hilo-ph", { opacity: 1 }, 29.84);
+  tl.fromTo("#m2", { opacity: 0, y: 160, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 7 * F, ease: "back.out(1.7)", immediateRender: false }, 29.84);
+
+  tl.set({}, {}, DUR);
+  window.__timelines["vitrina-7"] = tl;
+})();
+</script>
+</body>
+</html>

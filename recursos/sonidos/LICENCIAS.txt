@@ -1,0 +1,19 @@
+SONIDOS — origen y licencia
+===========================
+
+Todos los archivos de esta carpeta se generaron el 27 nov 2026 con FFmpeg (fuentes sintéticas lavfi:
+anoisesrc / aevalsrc), sin muestras de terceros. Son obra propia del autor del Estilo Jhotto Arve: uso libre dentro de tus videos, sin atribución (equivale a CC0).
+48 kHz, estéreo, WAV 16 bits. 3 variantes por tipo para no repetir el mismo dos veces seguidas.
+
+Mezcla (regla del estilo): voz a −14 LUFS siempre por encima; efectos 8–12 dB abajo; nunca dos efectos a la vez;
+no repetir la misma variante dos veces seguidas. Sin música por ahora.
+
+| Archivo | Uso | Cómo se hizo |
+|---|---|---|
+| whoosh_1..3.wav | Transiciones (suave) | Ruido rosa (semillas 7/14/21) → highpass 180 Hz → lowpass 2600/1900/3200 Hz → fundido de entrada 55 % y de salida 45 % en curva seno → eco corto (18 ms) → loudnorm −24 LUFS. Duración 0,42 / 0,50 / 0,36 s |
+| golpe_1..3.wav | Flashazos y títulos (golpe seco con cuerpo) | Seno con caída de tono (72/64/80 Hz − 38·t) y envolvente exp(−9t) + chasquido de ruido blanco de 30 ms filtrado a > 1800 Hz al 35 % → lowpass 6 kHz → fundido final → loudnorm −20 LUFS. 0,38 s |
+| pop_1..3.wav | Cosas que aparecen (pop corto) | Seno con subida rápida de tono (520/600/460 Hz + 2600·t) y envolvente exp(−38t) → highpass 200 Hz → loudnorm −24 LUFS. 0,12 s |
+| click_1..3.wav | Interfaz (click sutil) | Seno de 2200/2700/1900 Hz con envolvente exp(−220t) + 12 ms de ruido blanco > 3 kHz → loudnorm −28 LUFS. 0,04 s |
+| rasgado_1..3.wav | Papel (rasgado) | Ruido blanco → pasabanda 2,4 kHz (1,6 octavas) → trémolo 38/46/31 Hz al 85 % (fibras que se rompen) → fundidos → loudnorm −24 LUFS. 0,34 / 0,42 / 0,30 s |
+
+Para regenerarlos basta repetir las cadenas de filtros de esta tabla.

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina — Receta: explicador con datos</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    html, body { margin: 0; background: #241f23; }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+    /* Registro Limpio: fondo PLANO del neutro claro, sin textura */
+    #fondo { position: absolute; inset: 0; background: var(--papel); }
+    #cam { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 50%; }
+    #cam video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+
+    /* Capítulo: fondo plano, ícono limpio, serif cursiva pequeña arriba + sans negra grande abajo */
+    #cap { position: absolute; inset: 0; background: var(--papel); }
+    #cap-pre { position: absolute; left: 0; width: 1080px; top: 560px; text-align: center; font: italic 400 78px/1 var(--voz-2); color: var(--acento-1-papel); opacity: 0; }
+    #cap-icono { position: absolute; left: 390px; top: 680px; width: 300px; height: 300px; opacity: 0; }
+    .mancha { position: absolute; width: 140px; height: 140px; border-radius: 50%; }
+    #cap-tit { position: absolute; left: 0; width: 1080px; top: 1030px; text-align: center; font: 400 150px/1 "Archivo Black", sans-serif; color: var(--base-oscura); letter-spacing: -0.01em; opacity: 0; }
+
+    /* Modo tarjeta: el dato llena la mitad superior */
+    #dato { position: absolute; left: 0; top: 0; width: 1080px; height: 860px; opacity: 0; }
+    #d-yo { position: absolute; left: 0; width: 1080px; top: 320px; text-align: center; font: 400 132px/1 "Archivo Black", sans-serif; color: var(--base-oscura); opacity: 0; }
+    #d-estilo { position: absolute; left: 0; width: 1080px; top: 470px; text-align: center; font: italic 400 300px/1 var(--voz-2); color: var(--acento-1-papel); opacity: 0; }
+    #d-pre { position: absolute; left: 0; width: 1080px; top: 30px; text-align: center; font: italic 400 84px/1 var(--voz-2); color: var(--acento-1-papel); opacity: 0; }
+    #d-num { position: absolute; left: 0; width: 1080px; top: 170px; text-align: center; font: 400 380px/1 "Archivo Black", sans-serif; color: var(--base-oscura); opacity: 0; }
+    #d-ref { position: absolute; left: 0; width: 1080px; top: 332px; text-align: center; font: 400 98px/1 "Archivo Black", sans-serif; color: var(--base-oscura); letter-spacing: -0.01em; opacity: 0; }
+    .ref { position: absolute; width: 310px; height: 196px; border-radius: 30px; background: var(--base-clara); box-shadow: 0 8px 20px rgba(36,31,35,.12); opacity: 0; }
+    .ref b { position: absolute; left: 0; right: 40px; top: 66px; text-align: center; font: 700 64px/1 var(--voz-1); color: #4a4247; letter-spacing: 0.06em; }
+    .ref svg { position: absolute; left: 216px; top: 14px; width: 80px; height: 80px; overflow: visible; }
+    .ref path { fill: none; stroke: var(--acento-1); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 160; stroke-dashoffset: 160; }
+
+    /* Subtítulo dos voces (pantalla completa), corte seco palabra por palabra */
+    .sub { position: absolute; left: 0; width: 1080px; top: 1180px; text-align: center; font: 800 76px/1 var(--voz-1); color: var(--base-clara); letter-spacing: -0.02em; text-shadow: 0 4px 18px rgba(36,31,35,.6); }
+    .sub em { font: italic 400 108px/0.8 var(--voz-2); letter-spacing: 0; }
+    .sub span { opacity: 0; }
+
+    /* Único acento de papel: el recibo */
+    #recibo { position: absolute; left: 70px; top: 36px; width: 460px; height: 462px; opacity: 0; }
+    #recibo-papel { position: absolute; inset: 0; }
+    #recibo-tit { position: absolute; left: 36px; top: 34px; font: 400 46px/1 var(--maquina); color: var(--base-oscura); letter-spacing: 0.06em; }
+    #recibo-raya { position: absolute; left: 36px; right: 36px; top: 98px; border-top: 3px dashed rgba(36,31,35,.55); }
+    .linea { position: absolute; left: 36px; right: 36px; height: 160px; opacity: 0; }
+    .linea span { position: absolute; left: 0; top: 8px; font: 400 44px/1 var(--maquina); color: var(--base-oscura); }
+    .linea em { position: absolute; left: -8px; top: 0px; height: 58px; background: rgba(233,9,43,.28); width: 0; }
+    .muestra { position: absolute; top: 70px; width: 88px; height: 88px; box-shadow: inset 0 0 0 2px rgba(36,31,35,.25); }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="vitrina-explicador" data-width="1080" data-height="1920" data-duration="15" data-fps="30">
+  <div id="fondo"></div>
+  <div id="cam"><video id="v" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="15" data-media-start="7.4" data-track-index="0" data-has-audio="true" playsinline></video></div>
+
+  <!-- subtítulos (solo en pantalla completa) -->
+  <div id="s1" class="sub clip" data-start="0" data-duration="1.0" data-track-index="5"><span>la edición más</span> <em><span>predecible</span></em></div>
+  <div id="s2" class="sub clip" data-start="2.3" data-duration="1.4" data-track-index="5"><span>mismas</span> <em><span>letras</span></em></div>
+  <div id="s3" class="sub clip" data-start="3.7" data-duration="1.6" data-track-index="5"><span>mismo</span> <em><span>ritmo</span></em></div>
+  <div id="s4" class="sub clip" data-start="11.05" data-duration="1.6" data-track-index="5"><span>y ahora saca los</span> <em><span>colores</span></em></div>
+  <div id="s5" class="sub clip" data-start="12.65" data-duration="1.7" data-track-index="5"><span>de mi propia</span> <em><span>ropa</span></em></div>
+  <div id="s6" class="sub clip" data-start="14.35" data-duration="0.65" data-track-index="5"><span>y de mi</span> <em><span>fondo</span></em></div>
+
+  <!-- modo tarjeta -->
+  <div id="dato">
+    <div id="d-yo">Yo le enseñé</div>
+    <div id="d-estilo">mi estilo</div>
+    <div id="d-pre">le pasé</div>
+    <div id="d-num">5</div>
+    <div id="d-ref">referencias</div>
+    <div id="r1" class="ref" style="left:55px;top:448px"><b>REF</b><svg viewBox="0 0 90 90"><path d="M8 48 L34 74 L84 10" /></svg></div>
+    <div id="r2" class="ref" style="left:385px;top:448px"><b>REF</b><svg viewBox="0 0 90 90"><path d="M8 48 L34 74 L84 10" /></svg></div>
+    <div id="r3" class="ref" style="left:715px;top:448px"><b>REF</b><svg viewBox="0 0 90 90"><path d="M8 48 L34 74 L84 10" /></svg></div>
+    <div id="r4" class="ref" style="left:220px;top:662px"><b>REF</b><svg viewBox="0 0 90 90"><path d="M8 48 L34 74 L84 10" /></svg></div>
+    <div id="r5" class="ref" style="left:550px;top:662px"><b>REF</b><svg viewBox="0 0 90 90"><path d="M8 48 L34 74 L84 10" /></svg></div>
+  </div>
+
+  <!-- capítulo -->
+  <div id="cap" class="clip" data-start="1.0" data-duration="1.3" data-track-index="1">
+    <div id="cap-pre">mismos</div>
+    <div id="cap-icono"><i class="mancha" style="left:0;top:0;background:#E9092B"></i><i class="mancha" style="left:160px;top:0;background:#34497D"></i><i class="mancha" style="left:0;top:160px;background:#EEEBE7"></i><i class="mancha" style="left:160px;top:160px;background:#241F23"></i></div>
+    <div id="cap-tit">COLORES</div>
+  </div>
+
+  <!-- recibo (papel, único acento) -->
+  <div id="recibo" class="papel-sombra">
+    <div id="recibo-papel" class="papel"></div>
+    <div id="recibo-tit">MIS COLORES</div>
+    <div id="recibo-raya"></div>
+    <div id="l1" class="linea" style="top:118px"><em></em><span>mi propia ropa</span><i class="muestra" style="left:0;background:#E9092B"></i><i class="muestra" style="left:104px;background:#34497D"></i></div>
+    <div id="l2" class="linea" style="top:288px"><em></em><span>mi fondo</span><i class="muestra" style="left:0;background:#DCD5CD"></i><i class="muestra" style="left:104px;background:#241F23"></i></div>
+  </div>
+
+  <div id="e1" class="etiqueta clip" data-start="0" data-duration="15" data-track-index="2"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">R6</div><div class="etiqueta-nom" id="e-nom">layout A</div><div class="etiqueta-des" id="e-des">Explicador con datos · registro Limpio</div></div></div>
+
+  <audio id="a1" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="1.0" data-duration="0.45" data-track-index="3" data-volume="0.4"></audio>
+  <audio id="a2" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="5.25" data-duration="0.45" data-track-index="3" data-volume="0.4"></audio>
+  <audio id="a3" class="clip" src="assets/sonidos/click_1.wav" data-start="7.56" data-duration="0.05" data-track-index="4" data-volume="0.6"></audio>
+  <audio id="a4" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="10.95" data-duration="0.45" data-track-index="3" data-volume="0.4"></audio>
+  <audio id="a5" class="clip" src="assets/sonidos/rasgado_1.wav" data-start="11.45" data-duration="0.3" data-track-index="4" data-volume="0.45"></audio>
+</div>
+
+<script src="estilo/estilo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = A.F, tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  A.rasgar(".etiqueta-papel", 6, 10, 601);
+  (function () { var p = ["0px 0px", "460px 0px"], w = 460, h = 462; for (var x = w; x >= 0; x -= 20) p.push(x + "px " + (h - ((x / 20) % 2 ? 0 : 16)) + "px"); document.getElementById("recibo-papel").style.clipPath = "polygon(" + p.join(",") + ")"; })();
+  function nombre(t, nom, des) { tl.set("#e-nom", { textContent: nom }, t); tl.set("#e-des", { textContent: des }, t); }
+  A.etiqueta(tl, "e1", 0, 15, 1);
+  // Subtítulos: cada palabra (o grupo) aparece en seco cuando se dice. Tiempos locales = fuente − 7,4 s
+  function sub(id, tiempos) { document.querySelectorAll("#" + id + " span").forEach(function (sp, i) { tl.set(sp, { opacity: 1 }, tiempos[i]); }); }
+  sub("s1", [0, 0.12]); sub("s2", [2.36, 2.84]); sub("s3", [3.72, 4.2]); sub("s4", [11.08, 12.12]); sub("s5", [12.68, 13.32]); sub("s6", [14.36, 14.6]);
+
+  /* Layout A (0–1): pantalla completa con respiración */
+  nombre(0, "layout A", "Pantalla completa + subtítulo dos voces");
+  tl.fromTo("#cam", { scale: 1 }, { scale: 1.05, duration: 1.0, ease: "none" }, 0);
+  /* Capítulo (1,0–2,3): fondo plano */
+  nombre(1.0, "capítulo", "Fondo plano · serif cursiva + sans negra + ícono");
+  tl.set("#cap-pre", { opacity: 1 }, 1.08);
+  tl.fromTo("#cap-icono", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 7 * F, ease: "back.out(2)", immediateRender: false }, 1.08);
+  tl.set("#cap-tit", { opacity: 1 }, 1.48);
+  /* Layout A (2,3–5,3) */
+  nombre(2.3, "layout A", "Pantalla completa + subtítulo dos voces");
+  tl.set("#cam", { scale: 1.12, transformOrigin: "50% 40%" }, 2.3); tl.to("#cam", { scale: 1.0, duration: 3.0, ease: "none" }, 2.3);
+  /* Layout C (5,3–11): modo tarjeta; el dato llena la mitad superior; la cifra aparece directa en "5" */
+  nombre(5.3, "layout C · modo tarjeta", "El dato llena la mitad de arriba");
+  tl.to("#cam", { scale: 0.4, y: 300, borderRadius: 70, boxShadow: "0 24px 50px rgba(36,31,35,.18)", transformOrigin: "50% 50%", duration: 6 * F, ease: "power3.inOut" }, 5.3);
+  tl.set("#dato", { opacity: 1 }, 5.45);
+  tl.fromTo("#d-yo", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 5.45);
+  tl.fromTo("#d-estilo", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 4 * F, ease: "power2.out", immediateRender: false }, 6.36);
+  tl.set(["#d-yo", "#d-estilo"], { opacity: 0 }, 6.95);
+  tl.set("#d-pre", { opacity: 1 }, 7.0);
+  tl.fromTo("#d-num", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 4 * F, ease: "back.out(1.6)", immediateRender: false }, 7.56);
+  tl.to("#d-num", { scale: 0.68, y: -136, duration: 6 * F, ease: "power3.inOut" }, 7.9);
+  tl.fromTo("#d-ref", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 7.96);
+  [1, 2, 3, 4, 5].forEach(function (n, i) {
+    tl.fromTo("#r" + n, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 5 * F, ease: "power2.out", immediateRender: false }, 8.1 + i * 3 * F);
+    tl.to("#r" + n + " path", { strokeDashoffset: 0, duration: 6 * F, ease: "power2.out" }, 8.9 + i * 0.3);
+  });
+  tl.set("#dato", { opacity: 0 }, 11.0);
+  /* Layout A + recibo (11–15): único acento de papel */
+  nombre(11.0, "layout A + recibo", "Único acento de papel");
+  tl.to("#cam", { scale: 1, y: 0, borderRadius: 0, boxShadow: "0 24px 50px rgba(36,31,35,0)", duration: 6 * F, ease: "power3.inOut" }, 10.95);
+  [[-460, -4], [-120, 3], [0, -1.5]].forEach(function (p, k) { tl.set("#recibo", { opacity: 1, y: p[0], rotation: p[1] }, 11.45 + k / 12); });
+  A.vaiven(tl, "#recibo", 11.45 + 3 / 12, 14.85, -1.5, 631);
+  tl.set("#l1", { opacity: 1 }, 12.68); tl.to("#l1 em", { width: 386, duration: 6 * F, ease: "power2.out" }, 12.75);
+  tl.set("#l2", { opacity: 1 }, 14.36); tl.to("#l2 em", { width: 228, duration: 5 * F, ease: "power2.out" }, 14.4);
+  tl.set({}, {}, 15);
+  window.__timelines["vitrina-explicador"] = tl;
+})();
+</script>
+</body>
+</html>

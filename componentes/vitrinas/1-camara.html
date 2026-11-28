@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina 1 — Cámara y movimiento</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    html, body { margin: 0; background: #241f23; }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--base-oscura); }
+
+    /* ---------- cámara: marco > cam (movimientos) > rig (temblor) > video ---------- */
+    #marco { position: absolute; inset: 0; overflow: hidden; }
+    #cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #rig { position: absolute; inset: 0; }
+    #rig video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    #foco-w, #borde-w { position: absolute; inset: 0; opacity: 0; }
+    #foco-w video, #borde-w video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    /* yt-camera-move: desenfoque solo en los bordes (centro nítido) */
+    #borde-w { -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, transparent 58%, rgba(0,0,0,.9) 92%);
+               mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, transparent 58%, rgba(0,0,0,.9) 92%); }
+
+    /* ---------- 2 pull-back-reveal ---------- */
+    #pb-rot { position: absolute; left: 250px; top: 1210px; width: 580px; height: 190px; }
+    #pb-rot-in { position: absolute; inset: 0; opacity: 0; }
+    #pb-papel { position: absolute; inset: 0; }
+    #pb-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+              font: 400 92px/1 var(--rotulo); color: var(--base-oscura); letter-spacing: 0.01em; }
+    #pb-txt em { font: italic 400 112px/1 var(--voz-2); color: var(--acento-1-papel); margin-left: 18px; letter-spacing: 0; }
+    #pb-cinta { left: 215px; top: -20px; transform: rotate(-3deg); }
+
+    /* ---------- 5 camera-dolly-zoom: collage de papel detrás del recorte ---------- */
+    #dz { position: absolute; inset: 0; overflow: hidden; }
+    #dz-stage { position: absolute; inset: 0; perspective-origin: 50% 50%; }
+    #dz-rig { position: absolute; inset: 0; transform-style: preserve-3d; }
+    #dz-muro { position: absolute; left: -1700px; top: -3000px; width: 4480px; height: 7920px;
+               transform: translateZ(-1600px); background-size: 1080px 1920px; }
+    #dz-reja { position: absolute; inset: 0; opacity: 0.22;
+               background-image: linear-gradient(var(--base-oscura) 2px, transparent 2px), linear-gradient(90deg, var(--base-oscura) 2px, transparent 2px);
+               background-size: 160px 160px; }
+    #dz-circulo { position: absolute; left: -210px; top: 1150px; width: 1500px; height: 1500px; border-radius: 50%;
+                  background: var(--acento-2); transform: translateZ(-700px); }
+    #dz-franja { position: absolute; left: -600px; top: 1900px; width: 2300px; height: 300px;
+                 transform: translateZ(-300px) rotate(-6deg); }
+    #dz-palabra { position: absolute; left: -300px; top: -140px; width: 1680px; text-align: center;
+                  font: 400 300px/1 var(--rotulo); color: var(--base-oscura); letter-spacing: 0.02em;
+                  transform: translateZ(-700px); }
+    #dz-torso { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; clip-path: ellipse(210px 300px at 540px 1360px); z-index: 2; }
+    #dz-persona { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px;
+                  filter: drop-shadow(7px 0 0 #eeebe7) drop-shadow(-7px 0 0 #eeebe7) drop-shadow(0 7px 0 #eeebe7) drop-shadow(0 -7px 0 #eeebe7) drop-shadow(0 14px 12px rgba(36,31,35,.4)); }
+
+    /* ---------- 6 rack-focus: ficha cerca del lente ---------- */
+    #rf-ficha { position: absolute; left: 120px; top: 1170px; width: 840px; height: 420px; }
+    #rf-in { position: absolute; inset: 0; opacity: 0; }
+    #rf-papel { position: absolute; inset: 0; }
+    #rf-lineas { position: absolute; inset: 0; background-image: repeating-linear-gradient(180deg, transparent 0 58px, rgba(52,73,125,.28) 58px 60px); }
+    #rf-num { position: absolute; left: 50px; top: 40px; font: 400 300px/1 var(--rotulo); color: var(--acento-1-papel); }
+    #rf-txt { position: absolute; left: 300px; top: 120px; font: 400 92px/1.05 var(--maquina); color: var(--base-oscura); }
+
+    /* ---------- 7 focus-blur-resolve ---------- */
+    #fb { position: absolute; left: 0; width: 1080px; top: 1190px; text-align: center; }
+    #fb-tira { position: absolute; left: 230px; top: 0; width: 620px; height: 170px; }
+    #fb-tira-in { position: absolute; inset: 0; opacity: 0; }
+    #fb-tira-papel { position: absolute; inset: 0; }
+    #fb-ref { position: absolute; left: 0; right: 0; top: 16px; font: italic 400 140px/1 var(--voz-2); color: var(--acento-1-papel); }
+    #fb-linea { position: absolute; left: 0; width: 1080px; top: 205px; display: flex; justify-content: center; gap: 20px;
+                font: 800 76px/1 var(--voz-1); color: var(--base-clara); letter-spacing: -0.02em;
+                text-shadow: 0 4px 18px rgba(36,31,35,.55); }
+    #fb-linea span { display: inline-block; opacity: 0; }
+    #fb-linea .v2 { font: italic 400 100px/0.8 var(--voz-2); letter-spacing: 0; }
+
+    /* ---------- 8 motion-blur: tarjeta de interfaz ---------- */
+    #mb { position: absolute; left: 270px; top: 1200px; width: 540px; height: 300px; }
+    #mb-card { position: absolute; inset: 0; border-radius: 26px;
+          background: var(--base-clara); box-shadow: 0 22px 48px rgba(0,0,0,.45); opacity: 0; }
+    #mb-tit { position: absolute; left: 34px; top: 30px; font: 700 40px/1 var(--voz-1); color: var(--base-oscura); }
+    #mb-sub { position: absolute; right: 34px; top: 38px; font: 400 26px/1 "IBM Plex Mono", monospace; color: #6b6268; }
+    .mb-m { position: absolute; top: 106px; width: 84px; height: 120px; border-radius: 14px; }
+    .mb-hex { position: absolute; top: 240px; width: 110px; font: 400 19px/1 "IBM Plex Mono", monospace; color: #4a4247; }
+
+    /* ---------- 9 echo-smear ---------- */
+    .es { position: absolute; }
+    .es b.eco { position: absolute; left: 0; top: 0; }
+    .es b { display: block; font-weight: 400; font: italic 400 190px/1 var(--voz-2); color: var(--base-clara); white-space: nowrap;
+          text-shadow: 0 6px 22px rgba(36,31,35,.55); opacity: 0; }
+    #es-ropa { left: 140px; top: 1170px; }
+    #es-fondo { left: 450px; top: 1350px; }
+
+    /* ---------- 10 stop-motion-cadence: papel lanzado ---------- */
+    .sm { position: absolute; left: 0; top: 0; opacity: 0; }
+    .sm-papel { position: absolute; inset: 0; }
+    #sm-1 { width: 230px; height: 230px; }
+    #sm-1 .sm-papel { border-radius: 50%; }
+    #sm-1 b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+              font: 400 120px/1 var(--rotulo); color: var(--base-clara); }
+    #sm-2 { width: 250px; height: 150px; }
+    #sm-2 b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+              font: 400 64px/1 var(--maquina); color: var(--base-oscura); }
+    #sm-3 { width: 200px; height: 150px; }
+    #sm-3 b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+              font: 400 74px/1 var(--rotulo); color: var(--base-clara); }
+    .sm-sombra { position: absolute; left: 0; top: 0; width: 180px; height: 26px; border-radius: 50%;
+                 background: rgba(36,31,35,.45); opacity: 0; }
+
+    /* ---------- 11 extended-keyframe ---------- */
+    #ek-como { position: absolute; left: 0; width: 1080px; top: 1170px; height: 300px; }
+    #ek-como b { display: block; text-align: center; font-weight: 400;
+               font: italic 400 270px/1 var(--voz-2); color: var(--base-clara); text-shadow: 0 8px 26px rgba(36,31,35,.55); opacity: 0; }
+
+    /* ---------- 12 camera-rig-depth-stack: letras recortadas en profundidad ---------- */
+    #ds { position: absolute; left: 0; top: 1150px; width: 1080px; height: 460px; perspective: 1100px; }
+    #ds-rig { position: absolute; inset: 0; transform-style: preserve-3d; }
+    #ds-com { position: absolute; left: 340px; top: 0; width: 400px; height: 100px; }
+    #ds-com-in { position: absolute; inset: 0; opacity: 0; }
+    #ds-com-papel { position: absolute; inset: 0; }
+    #ds-com span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 76px/1 var(--mano); color: var(--acento-1-papel); }
+    .ds-letra { position: absolute; top: 150px; width: 120px; height: 175px; opacity: 0; }
+    .ds-letra i { position: absolute; inset: 0; }
+    .ds-letra b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 400; line-height: 1; }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="vitrina-1" data-width="1080" data-height="1920" data-duration="30.6" data-fps="30">
+
+  <!-- Clip del usuario con su voz, continuo -->
+  <div id="marco">
+    <div id="cam">
+      <div id="rig">
+        <video id="v-main" class="clip" src="assets/clip_usuario/base.mp4" data-start="0" data-duration="30.6" data-track-index="0" data-has-audio="true" playsinline></video>
+        <div id="foco-w"><video id="v-foco" class="clip" src="assets/clip_usuario/base_desenfocado.mp4" data-start="0" data-duration="30.6" data-track-index="1" muted playsinline></video></div>
+        <div id="borde-w"><video id="v-borde" class="clip" src="assets/clip_usuario/base_desenfocado.mp4" data-start="0" data-duration="30.6" data-track-index="2" muted playsinline></video></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 pull-back-reveal: rótulo "se ven iguales" -->
+  <div id="pb-rot" class="clip" data-start="3.98" data-duration="1.02" data-track-index="3" data-layout-allow-overlap>
+    <div id="pb-rot-in"><div id="pb-papel" class="papel papel-sombra"></div><div id="pb-txt">SE VEN <em>iguales</em></div><div id="pb-cinta" class="cinta"></div></div>
+  </div>
+
+  <!-- 5 camera-dolly-zoom -->
+  <div id="dz" class="clip" data-start="10" data-duration="2.5" data-track-index="3">
+    <div id="dz-stage"><div id="dz-rig">
+      <div id="dz-muro" class="papel"><div id="dz-reja"></div></div>
+      <div id="dz-circulo"></div>
+      <div id="dz-franja" class="papel papel-rojo"></div>
+      <div id="dz-palabra" data-layout-allow-occlusion>RITMO</div>
+      <video id="dz-torso" class="clip" src="assets/clip_usuario/tramo_10.mp4" data-start="10" data-duration="2.5" data-track-index="11" muted playsinline></video>
+      <video id="dz-persona" class="clip" src="assets/clip_usuario/recorte_10.webm" data-start="10" data-duration="2.5" data-track-index="10" muted playsinline></video>
+    </div></div>
+  </div>
+
+  <!-- 6 rack-focus -->
+  <div id="rf-ficha" class="clip" data-start="12.6" data-duration="2.4" data-track-index="4" data-layout-allow-overlap>
+    <div id="rf-in"><div id="rf-papel" class="papel papel-sombra"><div id="rf-lineas"></div></div><div id="rf-num">5</div><div id="rf-txt">refe-<br>rencias</div></div>
+  </div>
+
+  <!-- 7 focus-blur-resolve -->
+  <div id="fb" class="clip" data-start="15.1" data-duration="2.4" data-track-index="4" data-layout-allow-overlap>
+    <div id="fb-tira"><div id="fb-tira-in"><div id="fb-tira-papel" class="papel papel-sombra"></div><div id="fb-ref">referencias</div></div></div>
+    <div id="fb-linea"><span id="fb-w1">le</span><span id="fb-w2">dije</span><span id="fb-w3">qué</span><span id="fb-w4">me</span><span id="fb-w5" class="v2">gustaba</span></div>
+  </div>
+
+  <!-- 8 motion-blur -->
+  <div id="mb" class="clip" data-start="17.5" data-duration="2.5" data-track-index="4"><div id="mb-card" data-hf-motion-blur>
+    <div id="mb-tit">Mis colores</div><div id="mb-sub">ropa · fondo</div>
+    <div class="mb-m" style="left:34px;background:#241F23"></div><div class="mb-hex" style="left:34px">#241F23</div>
+    <div class="mb-m" style="left:130px;background:#E9092B"></div><div class="mb-hex" style="left:130px">#E9092B</div>
+    <div class="mb-m" style="left:226px;background:#34497D"></div><div class="mb-hex" style="left:226px">#34497D</div>
+    <div class="mb-m" style="left:322px;background:#DCD5CD;box-shadow:inset 0 0 0 2px rgba(36,31,35,.25)"></div><div class="mb-hex" style="left:322px">#DCD5CD</div>
+    <div class="mb-m" style="left:418px;background:#EEEBE7;box-shadow:inset 0 0 0 2px rgba(36,31,35,.25)"></div><div class="mb-hex" style="left:418px">#EEEBE7</div>
+  </div></div>
+
+  <!-- 9 echo-smear -->
+  <div id="es-ropa" class="es clip" data-start="20" data-duration="2.5" data-track-index="4"><b id="es-ropa-e5" class="eco">ropa</b><b id="es-ropa-e4" class="eco">ropa</b><b id="es-ropa-e3" class="eco">ropa</b><b id="es-ropa-e2" class="eco">ropa</b><b id="es-ropa-e1" class="eco">ropa</b><b id="es-ropa-p">ropa</b></div>
+  <div id="es-fondo" class="es clip" data-start="20" data-duration="2.5" data-track-index="5"><b id="es-fondo-e5" class="eco">fondo</b><b id="es-fondo-e4" class="eco">fondo</b><b id="es-fondo-e3" class="eco">fondo</b><b id="es-fondo-e2" class="eco">fondo</b><b id="es-fondo-e1" class="eco">fondo</b><b id="es-fondo-p">fondo</b></div>
+
+  <!-- 10 stop-motion-cadence -->
+  <div id="sm" class="clip" data-start="22.5" data-duration="2.5" data-track-index="4" data-layout-allow-overflow data-layout-allow-overlap style="position:absolute;inset:0">
+    <div class="sm-sombra" id="sm-s2"></div><div class="sm-sombra" id="sm-s3"></div>
+        <div class="sm" id="sm-2"><div class="sm-papel papel papel-sombra"></div><b>NADA</b></div>
+    <div class="sm" id="sm-3"><div class="sm-papel papel papel-azul papel-sombra"></div><b>MÁS</b></div>
+  </div>
+
+  <!-- 11 extended-keyframe -->
+  <div id="ek-como" class="clip" data-start="25" data-duration="2.5" data-track-index="4"><b id="ek-como-p">cómo</b></div>
+
+  <!-- 12 camera-rig-depth-stack -->
+  <div id="ds" class="clip" data-start="27.5" data-duration="3.1" data-track-index="4" data-layout-allow-overlap>
+    <div id="ds-rig">
+      <div id="ds-com"><div id="ds-com-in"><div id="ds-com-papel" class="papel papel-sombra"></div><span>comenta</span></div></div>
+      <div id="ds-l1" class="ds-letra papel-sombra" style="left:156px"><i class="papel papel-rojo"></i><b style="color:#241F23;font-family:'Archivo Black';font-size:120px">E</b></div>
+      <div id="ds-l2" class="ds-letra papel-sombra" style="left:284px"><i class="papel"></i><b style="color:#B5071F;font-family:'Abril Fatface';font-size:140px">s</b></div>
+      <div id="ds-l3" class="ds-letra papel-sombra" style="left:412px"><i class="papel papel-oscuro"></i><b style="color:#EEEBE7;font-family:'Anton';font-size:140px">T</b></div>
+      <div id="ds-l4" class="ds-letra papel-sombra" style="left:540px"><i class="papel papel-azul"></i><b style="color:#EEEBE7;font-family:'DM Serif Display';font-size:150px">I</b></div>
+      <div id="ds-l5" class="ds-letra papel-sombra" style="left:668px"><i class="papel"></i><b style="color:#241F23;font-family:'Special Elite';font-size:150px">L</b></div>
+      <div id="ds-l6" class="ds-letra papel-sombra" style="left:796px"><i class="papel" style="background-color:#B5071F"></i><b style="color:#EEEBE7;font-family:'Bebas Neue';font-size:160px">O</b></div>
+    </div>
+  </div>
+
+  <!-- Etiquetas (abajo, nunca sobre la cara) -->
+  <div id="e1" class="etiqueta clip" data-start="0" data-duration="2.5" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">01</div><div class="etiqueta-nom">push-in</div><div class="etiqueta-des">Empuje lento continuo (respiración)</div></div></div>
+  <div id="e2" class="etiqueta clip" data-start="2.5" data-duration="2.5" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">02</div><div class="etiqueta-nom">pull-back-reveal</div><div class="etiqueta-des">Arranca cerrado y abre para revelar</div></div></div>
+  <div id="e3" class="etiqueta clip" data-start="5" data-duration="2.5" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">03</div><div class="etiqueta-nom">yt-camera-move</div><div class="etiqueta-des">Zoom con inclinación 3D y bordes suaves</div></div></div>
+  <div id="e4" class="etiqueta clip" data-start="7.5" data-duration="2.5" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">04</div><div class="etiqueta-nom">camera-shake</div><div class="etiqueta-des">Temblor de cámara en el golpe</div></div></div>
+  <div id="e5" class="etiqueta clip" data-start="10" data-duration="2.5" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">05</div><div class="etiqueta-nom">camera-dolly-zoom</div><div class="etiqueta-des">Vértigo: tú igual, el collage se acerca</div></div></div>
+  <div id="e6" class="etiqueta clip" data-start="12.5" data-duration="2.5" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">06</div><div class="etiqueta-nom">rack-focus</div><div class="etiqueta-des">Cambio de foco: de ti a la ficha</div></div></div>
+  <div id="e7" class="etiqueta clip" data-start="15" data-duration="2.5" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">07</div><div class="etiqueta-nom">focus-blur-resolve</div><div class="etiqueta-des">Palabras de borroso a nítido</div></div></div>
+  <div id="e8" class="etiqueta clip" data-start="17.5" data-duration="2.5" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">08</div><div class="etiqueta-nom">motion-blur</div><div class="etiqueta-des">Desenfoque de movimiento real</div></div></div>
+  <div id="e9" class="etiqueta clip" data-start="20" data-duration="2.5" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">09</div><div class="etiqueta-nom">echo-smear</div><div class="etiqueta-des">Estela que sigue la trayectoria</div></div></div>
+  <div id="e10" class="etiqueta clip" data-start="22.5" data-duration="2.5" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">10</div><div class="etiqueta-nom">stop-motion-cadence</div><div class="etiqueta-des">Papel que aterriza a 10 posiciones por segundo</div></div></div>
+  <div id="e11" class="etiqueta clip" data-start="25" data-duration="2.5" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">11</div><div class="etiqueta-nom">extended-keyframe</div><div class="etiqueta-des">Llega rápido y se asienta lento</div></div></div>
+  <div id="e12" class="etiqueta clip" data-start="27.5" data-duration="3.1" data-track-index="6"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num">12</div><div class="etiqueta-nom">camera-rig-depth-stack</div><div class="etiqueta-des">Letras de papel en 3D con profundidad</div></div></div>
+
+  <!-- Efectos de sonido (generados con FFmpeg) -->
+  <audio id="s1" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="3.0" data-duration="0.45" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="s2" class="clip" src="assets/sonidos/click_1.wav" data-start="3.98" data-duration="0.05" data-track-index="8" data-volume="0.6"></audio>
+  <audio id="s3" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="5.4" data-duration="0.45" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="s4" class="clip" src="assets/sonidos/golpe_1.wav" data-start="7.52" data-duration="0.18" data-track-index="8" data-volume="0.6"></audio>
+  <audio id="s5" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="10.0" data-duration="0.45" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="s6" class="clip" src="assets/sonidos/click_2.wav" data-start="13.9" data-duration="0.05" data-track-index="8" data-volume="0.6"></audio>
+  <audio id="s7" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="18.84" data-duration="0.45" data-track-index="7" data-volume="0.45"></audio>
+  <audio id="s8" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="20.66" data-duration="0.45" data-track-index="7" data-volume="0.45"></audio>
+  <audio id="s9" class="clip" src="assets/sonidos/whoosh_3.wav" data-start="21.94" data-duration="0.45" data-track-index="9" data-volume="0.45"></audio>
+    <audio id="s11" class="clip" src="assets/sonidos/click_3.wav" data-start="24.2" data-duration="0.05" data-track-index="8" data-volume="0.7"></audio>
+  <audio id="s12" class="clip" src="assets/sonidos/golpe_2.wav" data-start="24.5" data-duration="0.18" data-track-index="9" data-volume="0.6"></audio>
+  <audio id="s13" class="clip" src="assets/sonidos/whoosh_1.wav" data-start="26.3" data-duration="0.45" data-track-index="7" data-volume="0.45"></audio>
+  <audio id="s14" class="clip" src="assets/sonidos/whoosh_2.wav" data-start="27.75" data-duration="0.45" data-track-index="9" data-volume="0.35"></audio>
+</div>
+
+<script src="estilo/estilo.js"></script>
+<script src="estilo/lib/camera-shake.js"></script>
+<script src="estilo/lib/extended-keyframe.js"></script>
+<script src="estilo/lib/motion-blur.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = A.F;
+  var tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+
+  A.rasgar("#pb-papel, #rf-papel, #fb-tira-papel, .sm-papel, .etiqueta-papel", 7, 12, 31);
+  A.rasgar("#dz-franja", 14, 26, 5);
+  A.rasgar("#ds-com-papel", 6, 12, 61);
+  A.rasgar(".ds-letra i", 6, 9, 91);
+
+  /* 01 push-in (0–2,5): respiración 100→108 % lineal */
+  tl.fromTo("#cam", { scale: 1, transformOrigin: "50% 45%" }, { scale: 1.08, duration: 2.5, ease: "none" }, 0);
+
+  /* 02 pull-back-reveal (2,5–5): cerrado en el pecho, a "videos" abre de golpe y se asienta */
+  tl.set("#cam", { scale: 1.9, transformOrigin: "50% 70%" }, 2.5);
+  tl.to("#cam", { scale: 1.04, duration: 0.42, ease: "expo.out" }, 3.08);
+  tl.to("#cam", { scale: 1.0, duration: 1.4, ease: "sine.out" }, 3.5);
+  A.entraPapel(tl, "#pb-rot-in", 4.0, -3);
+  A.vaiven(tl, "#pb-rot-in", 4.0 + 2 / 12, 4.75, -3, 21);
+  A.salePapel(tl, "#pb-rot-in", 4.75, -3);
+
+  /* 03 yt-camera-move (5–7,5): en "sin guía" la cámara se acerca 30 %, gira en 3D y se desplaza; bordes desenfocados */
+  gsap.set("#cam", { transformPerspective: 1000 });
+  tl.set("#cam", { transformOrigin: "50% 42%" }, 5.0);
+  tl.to("#cam", { scale: 1.32, x: -70, y: -60, rotationX: 7, rotationY: -11, rotation: 1.5, duration: 0.8, ease: "power2.inOut" }, 5.3);
+  tl.to("#cam", { scale: 1.36, x: -90, rotationY: -12.5, duration: 0.55, ease: "none" }, 6.1);
+  tl.to("#borde-w", { opacity: 1, duration: 0.35, ease: "power2.out" }, 5.3);
+  tl.to("#borde-w", { opacity: 0.35, duration: 0.45, ease: "power2.in" }, 5.65);
+  tl.to("#cam", { scale: 1, x: 0, y: 0, rotationX: 0, rotationY: 0, rotation: 0, duration: 0.75, ease: "power2.inOut" }, 6.65);
+  tl.to("#borde-w", { opacity: 1, duration: 0.3, ease: "power2.out" }, 6.65);
+  tl.to("#borde-w", { opacity: 0, duration: 0.45, ease: "power2.in" }, 6.95);
+
+  /* 04 camera-shake (7,5–10): golpe de 6 cuadros en "predecible" (perfil extremo) */
+  cameraShake(tl, "#rig", { profile: "handheld-normal-extreme", intensity: 1.6, frequency: 2.4, duration: 6 / 30, at: 7.52 });
+
+  /* 05 camera-dolly-zoom (10–12,5): fórmula del bloque (foco = distancia), sujeto fijo en z=0 */
+  (function () {
+    var d0 = 1400, d1 = 1400 * 2.4, st = document.getElementById("dz-stage"), rig = document.getElementById("dz-rig");
+    function cam(u) { var d = d0 + (d1 - d0) * u; st.style.perspective = d + "px"; rig.style.transform = "translateZ(0px)"; }
+    cam(0);
+    var o = { _u: 0, get u() { return this._u; }, set u(v) { this._u = v; cam(v); } };
+    tl.fromTo(o, { u: 0 }, { u: 1, duration: 2.35, ease: "power2.inOut", immediateRender: false }, 10.05);
+  })();
+
+  /* 06 rack-focus (12,5–15): la ficha entra borrosa y en 0,4 s el foco pasa de ti a ella; luego se queda nítida */
+  A.entraPapel(tl, "#rf-in", 13.9, 2);
+  tl.set("#rf-in", { filter: "blur(16px)" }, 13.9);
+  tl.to("#rf-in", { filter: "blur(0px)", duration: 0.4, ease: "power2.inOut" }, 13.9);
+  tl.to("#foco-w", { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 13.9);
+  A.vaiven(tl, "#rf-in", 13.9 + 2 / 12, 14.8, 2, 41);
+  A.salePapel(tl, "#rf-in", 14.8, 2);
+  tl.set("#foco-w", { opacity: 0 }, 15.0);
+
+  /* 07 focus-blur-resolve (15–17,5): "referencias" en papel + frase que se enfoca palabra por palabra */
+  A.entraPapel(tl, "#fb-tira-in", 15.36, -2);
+  A.vaiven(tl, "#fb-tira-in", 15.36 + 2 / 12, 17.4, -2, 51);
+  [["#fb-w1", 16.16], ["#fb-w2", 16.32], ["#fb-w3", 16.72], ["#fb-w4", 16.96], ["#fb-w5", 17.12]].forEach(function (w) {
+    tl.fromTo(w[0], { opacity: 0, scale: 1.08, filter: "blur(16px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, w[1] - 0.06);
+  });
+
+  /* 08 motion-blur (17,5–20): tarjeta de interfaz entra rápida en "saca los colores" */
+  tl.set("#mb-card", { opacity: 1 }, 18.84);
+  tl.fromTo("#mb-card", { x: 760 }, { x: 0, duration: 5 * F, ease: "power3.out", immediateRender: false }, 18.84);
+  tl.to("#mb-card", { x: -900, duration: 5 * F, ease: "power3.in" }, 19.8);
+
+  /* 09 echo-smear (20–22,5): "ropa" y "fondo" entran con estela larga y visible */
+  tl.set("#es-ropa-p", { opacity: 1 }, 20.62);
+  tl.fromTo("#es-ropa-p", { x: 540 }, { x: 0, duration: 12 * F, ease: "power2.out", immediateRender: false }, 20.62);
+  tl.set("#es-fondo-p", { opacity: 1 }, 21.9);
+  tl.fromTo("#es-fondo-p", { x: -420 }, { x: 0, duration: 12 * F, ease: "power2.out", immediateRender: false }, 21.9);
+  // Eco (Echo de After Effects): 5 copias, cada una 2 cuadros atrás, opacidad 0,55 → 0,11; se apagan al llegar
+  [["ropa", 20.62, 540], ["fondo", 21.9, -420]].forEach(function (w) {
+    for (var k = 1; k <= 5; k++) {
+      var sel = "#es-" + w[0] + "-e" + k, t = w[1] + k * 2 * F;
+      tl.set(sel, { opacity: 0.6 * (1 - (k - 1) / 5) }, w[1]);
+      tl.set(sel, { x: w[2] }, w[1]);
+      tl.fromTo(sel, { x: w[2] }, { x: 0, duration: 12 * F, ease: "power2.out", immediateRender: false }, t);
+      tl.set(sel, { opacity: 0 }, w[1] + 12 * F);
+    }
+  });
+  tl.to(["#es-ropa-p", "#es-fondo-p"], { opacity: 0, duration: 3 * F }, 22.38);
+
+  /* 10 stop-motion-cadence (22,5–25): "NADA" y "MÁS" en papel suben desde abajo y aterrizan a 10 pos/s; salen antes del corte */
+  (function () {
+    var T0 = 22.5, fps = 10, piso = 1500;
+    var els = [2, 3].map(function (i) { return document.getElementById("sm-" + i); });
+    var som = [2, 3].map(function (i) { return document.getElementById("sm-s" + i); });
+    var tiros = [
+      { t0: 1.2, t1: 1.74, fx: 300, fy: 2150, to: 420, arc: 260, r0: -40, r1: -5 },
+      { t0: 1.55, t1: 2.06, fx: 820, fy: 2150, to: 690, arc: 240, r0: 35, r1: 4 },
+    ];
+    var SQ = [1, 0.55, -0.3, 0.1, 0], SALE = 2.3;
+    function h(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+    function aplicar(t) {
+      var paso = Math.floor(t * fps + 1e-6), ts = paso / fps, b = Math.floor(paso / 2);
+      var sp = paso - Math.round(SALE * fps); // pasos desde la salida
+      tiros.forEach(function (th, i) {
+        var el = els[i], w = el.offsetWidth, hh = el.offsetHeight, land = Math.round(th.t1 * fps);
+        var u = Math.min(1, Math.max(0, (ts - th.t0) / (th.t1 - th.t0))); if (paso >= land) u = 1;
+        var vis = ts >= th.t0 && t > 0 && sp < 2;
+        var xc = th.fx + (th.to - th.fx) * u, yb = th.fy + (piso - th.fy) * u - th.arc * 4 * u * (1 - u);
+        var rot = th.r0 + (th.r1 - th.r0) * (1 - (1 - u) * (1 - u));
+        var d = paso - land, a = d >= 0 && d < SQ.length ? SQ[d] * 0.28 : 0;
+        var esc = sp === 0 ? 1.06 : sp === 1 ? 0.6 : 1;
+        var bx = vis ? (h(b * 13 + i * 101) - 0.5) * 6 : 0, by = vis ? (h(b * 29 + i * 211) - 0.5) * 6 : 0, br = vis ? (h(b * 47 + i * 331) - 0.5) * 4 : 0;
+        gsap.set(el, { x: xc - w / 2 + bx, y: yb - hh + by, rotation: rot + br, scaleX: (1 + a) * esc, scaleY: (1 - a * 0.85) * esc, transformOrigin: "50% 100%", opacity: vis ? 1 : 0 });
+        var alto = Math.min(1, Math.max(0, (piso - yb) / 600));
+        gsap.set(som[i], { x: xc - 90, y: piso - 12, scale: 1.05 - 0.5 * alto, opacity: vis && yb <= piso + 5 ? 0.85 - 0.6 * alto : 0 });
+      });
+    }
+    A.driver(tl, T0, 2.5, aplicar);
+  })();
+
+  /* 11 extended-keyframe (25–27,5): "cómo" llega casi de golpe (87 % en 0,3 s) y se asienta despacio, también en escala */
+  attachExtendedArrival("#ek-como-p", tl, { at: 25.75, from: { x: -1500, scale: 1.7 }, duration: 1.5, exit: false });
+  tl.to("#ek-como-p", { x: 1300, duration: 0.22, ease: "power3.in" }, 27.25);
+
+  /* 12 camera-rig-depth-stack (27,5–30,6): letras recortadas "ESTILO" en papel a distintas profundidades;
+     el rig de cámara gira en saltos de 12 por segundo (todo lo de papel en stop motion) */
+  (function () {
+    var giros = [-6, 4, -3, 5, -4, 3], zs = [-70, 50, -20, 80, -50, 30];
+    [1, 2, 3, 4, 5, 6].forEach(function (n, i) {
+      var sel = "#ds-l" + n, t = 28.84 + i * (2 / 30);
+      tl.set(sel, { opacity: 0, z: zs[i] }, 0);
+      tl.set(sel, { opacity: 1, scale: 1.25, rotation: giros[i] + 3, z: zs[i] }, t);
+      tl.set(sel, { scale: 1, rotation: giros[i] }, t + 1 / 12);
+      A.vaiven(tl, sel, t + 2 / 12, 30.6, giros[i], 70 + n);
+    });
+    A.entraPapel(tl, "#ds-com-in", 27.8, -3);
+    A.vaiven(tl, "#ds-com-in", 27.8 + 2 / 12, 30.6, -3, 81);
+    // rig: de -12° a +10° en Y y de 7° a -3° en X (letras siempre dentro del margen del 5 %), en saltos de 12 por segundo
+    for (var k = 0, t0 = 27.5, n = Math.round((30.6 - t0) * 12); k <= n; k++) {
+      var u = k / n, e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      tl.set("#ds-rig", { rotationY: -12 + 22 * e, rotationX: 7 - 10 * e }, t0 + k / 12);
+    }
+  })();
+
+  /* Etiquetas */
+  [0, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 27.5].forEach(function (t, i) {
+    A.etiqueta(tl, "e" + (i + 1), t, i === 11 ? 30.6 : t + 2.5, i + 1);
+  });
+
+  tl.set({}, {}, 30.6);
+  window.__timelines["vitrina-1"] = tl;
+})();
+</script>
+</body>
+</html>
