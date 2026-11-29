@@ -26,8 +26,10 @@ Claude: cada vez que el usuario diga que algo no le gusta, pregunta el porqué s
 - Los rótulos y palabras tienen presencia: palabra gigante 12–15 % del alto, rótulos 25–35 % del ancho, cerca de la persona; nunca diminutos en las esquinas.
 - Todo elemento termina completo dentro del cuadro y sale antes de que empiece el efecto o tramo siguiente; nada queda cortado en el borde.
 - Todo texto queda a mínimo 64 px de los bordes del cuadro.
-- Nunca poner texto encima de estampados, logos o zonas de alto contraste del outfit; mide esas zonas en la Fase 1 y evítalas.
-- Variar posición y tamaño de los títulos: pecho, junto a la cabeza, tercio superior, detrás de la persona. Nunca más de 2 títulos seguidos en el mismo lugar.
+- Lo único prohibido es tocar el rostro (cara, ojos, boca); el resto de la pantalla es libre para textos: arriba, a los lados de la cabeza, sobre la pared, la camiseta, el estampado o abajo. Cada texto debe leerse bien sobre lo que tenga detrás (sombra suave o velo local, nunca cajas).
+- Variar posición y tamaño de los textos: pecho, junto a la cabeza, tercio superior, abajo, detrás de la persona. Nunca más de 2 textos seguidos en el mismo lugar.
+- Fondo de color plano detrás de la persona: máximo un tramo corto (≤ 1,5 s) por video; lo demás sobre el fondo real del video (su luz y su pared), que es lo más cinematográfico. El modo tarjeta no cuenta.
+- Más cinematográfico y dinámico sin abusar: efectos de cámara y transición (push-in y punch-in marcados, motion blur en los cambios, light leak, rim flash en un golpe, whip pan entre bloques) siempre con una razón en lo que se dice; un recurso nuevo cada 1,5–3 s, máximo 2 gráficos a la vez, transiciones a pantalla completa ≤ 0,4 s y solo en cambios de idea.
 - Modo tarjeta 50/50: el gráfico llena la mitad de arriba y el video ocupa la mitad de abajo al menos al 70 % del ancho (hoy 80 %, y 990–1830), sin huecos grandes entre los dos.
 - Un objeto que muestra contenido (teléfono, pantalla) mide mínimo 35 % del ancho, con lo que muestra legible, y va lejos de la cara o en modo tarjeta.
 - Nunca mostrar a la persona duplicada (por ejemplo arriba y abajo en un collage dividido), salvo que esa sea la idea.
@@ -46,6 +48,7 @@ Claude: cada vez que el usuario diga que algo no le gusta, pregunta el porqué s
 ### Papel y trazos
 - Los elementos de papel, recortes y letras recortadas se mueven en stop motion; el movimiento suave es solo para tarjetas de interfaz, datos y subtítulos.
 - Si un elemento es de papel lleva textura y sombra, pero no todo es de papel: la base es limpia y el papel es acento.
+- Texturas de papel: rotarlas, priorizar las fotografiadas por el usuario y nunca usar la misma dos veces seguidas en un video (lista en `Componentes/biblioteca.md` → Texturas).
 - Los trazos a mano tienen grosor mínimo de 6 px y los textos manuscritos mínimo 44 px.
 - El marcador cubre solo la palabra marcada, nunca las vecinas, y el texto encima de un marcador debe tener contraste mínimo 4,5:1.
 
@@ -58,6 +61,8 @@ Claude: cada vez que el usuario diga que algo no le gusta, pregunta el porqué s
 - Aplicar siempre el look cinematográfico (estilo.md §9) antes de los gráficos.
 - El cierre es grande: CTA a ≥ 40 % del ancho con transición propia. Sin carteles de nombre: el cierre es con CTA (98 por defecto, 103, 104) y el sello "mi estilo" (105).
 - La marca de cierre (104, 105) usa siempre los 4 colores de la paleta medida de CADA video, nunca colores fijos.
+- En el cierre de comentarios (98), el texto escrito va en minúscula, alineado a la izquierda y dentro del margen del campo; el comentario enviado queda a la izquierda dentro del cuadro de la conversación, y el teléfono se ve completo (nunca cortado por la tarjeta).
+- En el cierre 104 la cápsula nunca aparece vacía: el texto entra junto con la cápsula.
 - Nunca improvisar gráficos dentro de un video: usar componentes de la biblioteca ya aprobados.
 - Flashazo (106): nunca una placa blanca plana. Es subida de exposición + bloom en las luces, tinte cálido leve, pico en 1 cuadro y caída en 5–7 (< 0,25 s), con la piel (cara, cuello y manos) protegida, y punch-in suave 1,00 → 1,05. Si el outfit tiene estampados blancos, bloom bajado en esa zona.
 - Rim flash (149): **siempre blanco**. Línea nítida pegada por fuera al borde de la silueta recortada + halo corto, y el fondo baja solo en una franja alrededor de la silueta; la cara y el interior no se tocan. Solo en golpes de idea, máximo una vez cada 6–8 s.
@@ -65,6 +70,9 @@ Claude: cada vez que el usuario diga que algo no le gusta, pregunta el porqué s
 ### Sonido
 - Efectos limpios y modernos, nunca de videojuego: whoosh suave en transiciones, golpe seco con cuerpo en flashazos y títulos, pop corto en lo que aparece, click sutil en interfaz, rasgado en papel.
 - Voz siempre arriba (−14 LUFS, efectos 8–12 dB abajo), nunca dos efectos a la vez y nunca la misma variante dos veces seguidas. Sin música mientras el usuario no la pida.
+
+### Flujo
+- Cuando el usuario pide correcciones sobre un video ya renderizado, se aplican y se renderiza directo, sin pedir fotos de control (se revisan internamente igual). El plan con "dale" es solo para videos nuevos.
 
 ## Reglas de este usuario
 <!-- Claude: anota aquí las correcciones del usuario, una por línea: "- AAAA-MM-DD: regla en positivo y concreta." -->

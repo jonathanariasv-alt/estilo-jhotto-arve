@@ -152,7 +152,7 @@ Receta de nivel del registro Limpio: `vitrinas/4-explicador-datos.html`.
 | # | Componente | Superficie | Nota |
 |---|---|---|---|
 | 97 | claude-exchange | interfaz | Chat genérico con la IA (sin marca): pedido y respuesta que se escribe; tarjeta en el tercio superior, a ≥ 150 px del pelo |
-| 98 | message-thread-reveal | interfaz | **★ CTA de cierre por defecto**: hilo de comentarios en el teléfono (modo tarjeta), la palabra del CTA se escribe y se envía |
+| 98 | message-thread-reveal | interfaz | **★ CTA de cierre por defecto**: hilo de comentarios en el teléfono (modo tarjeta), la palabra del CTA se escribe y se envía. El texto escrito va en **minúscula, alineado a la izquierda** dentro del margen del campo; el comentario enviado queda a la izquierda dentro del cuadro de la conversación; el teléfono se ve **completo** (esquinas redondeadas abajo, sin cortarse con la tarjeta) |
 | 99 | notes-reveal | interfaz | Nota que se escribe mientras habla (modo tarjeta) |
 | 100 | typed-prompt | interfaz | "edítame…" con ritmo humano; 64 px, peso 700 para que la tilde se vea |
 | 101 | device-frame-stage | interfaz | Teléfono grande (≥ 35 % del ancho, 39 % en la vitrina) en modo tarjeta, lejos de la cara |
@@ -162,7 +162,7 @@ Receta de nivel del registro Limpio: `vitrinas/4-explicador-datos.html`.
 | # | Componente | Superficie | Vitrina | Nota |
 |---|---|---|---|---|
 | 103 | cta-close | limpio | `10-cierre.html` | Modo tarjeta: frase palabra por palabra + cápsula en la palabra exacta |
-| 104 | cta-lockup | limpio | `10-cierre.html` | "comenta" + cápsula (~75 % del ancho) + marca de 4 colores **de la paleta de cada video**; cápsula en el acento oscuro si el claro no da 4,5:1 |
+| 104 | cta-lockup | limpio | `10-cierre.html` | "comenta" + cápsula (~75 % del ancho) que se abre **con el texto ya dentro** (nunca vacía) + marca de 4 colores **de la paleta de cada video**; cápsula en el acento oscuro si el claro no da 4,5:1 |
 | 105 | logo-sting | limpio | `10-cierre.html` | Sello "mi estilo" con la marca de 4 colores y anillo de acento; tercio superior |
 | 106 | beat-accent → flashazo | limpio | `11-flashazo.html` | Exposición + bloom en las luces, tinte cálido, piel protegida, punch-in 1,00 → 1,05; pico 1 cuadro, caída 6. Una vez por video |
 | 149 | rim-flash (propio) | limpio | `13-rimflash.html` | **SIEMPRE BLANCO.** Línea nítida de 5 px pegada al borde + halo corto; el fondo baja 28 % en una franja de ~50 px. Pico 2 cuadros, se apaga en 7. Máx. una vez cada 6–8 s. Necesita los recortes de la persona |
@@ -179,3 +179,17 @@ Todas aprobadas: 109 PaperTear ★ · 110 PaperLayers · 111 PaperFold · 112 Cr
 | 25 | organic-light-leak-overlay | Se parece al 24 y casi no se ve |
 | 107 | lt-accent-underline | Carteles de nombre: no van en el estilo |
 | 108 | lt-kicker-name | Igual que el 107 |
+
+## Texturas de papel (rotar; nunca la misma dos veces seguidas en un video; primero las fotografiadas)
+Clases en `estilo/estilo.css`: se ponen junto a `.papel` (ej. `class="papel tx-arrugado papel-sombra"`). Archivos en `Recursos/texturas/` y copias de trabajo en `Componentes/assets/papel/`.
+| Clase | Archivo | Origen | Para qué sirve |
+|---|---|---|---|
+| `tx-foto-1` | `papel_foto_1_cuadricula_arrugada.jpg` | Foto (papel real) | Cuadrícula fina en papel blanco arrugado. Fichas y listas con chulitos (57), notas: se siente papel real |
+| `tx-foto-2` | `papel_foto_2_cuadricula_crema.jpg` | Foto (papel real) | Cuadrícula azul muy fina sobre crema, liso. Rótulos cortos con frase, etiquetas, tiras |
+| `tx-foto-3` | `papel_foto_3_cuadricula_amarilla.jpg` | Foto (papel real) | Amarillo con cuadrícula rosa, tipo libreta. Nota adhesiva o apunte; solo si el amarillo no choca con la paleta del video |
+| `tx-neutro` (por defecto de `.papel`) | `papel_neutro_codigo.png` | Generada por código | Papel liso con manchas suaves. Rótulos limpios, etiquetas |
+| `tx-arrugado` | `papel_arrugado_codigo.png` | Generada por código | Papel neutro con arrugas marcadas. Collage, fichas, transiciones rasgadas |
+| `papel-oscuro` | `papel_oscuro_codigo.png` | Generada por código | Papel oscuro. Biseles, cartones oscuros, contraste con texto claro |
+| `tx-foto-N` | `papel_foto_N_<descripcion>.jpg` | **Fotos del usuario** | Cuando el usuario fotografía sus papeles: cópialos a `Componentes/assets/papel/` con nombre descriptivo, crea su clase `tx-foto-N` (igual que las de arriba, con `background-size: cover`) y anótalos aquí con su uso. Tienen prioridad sobre las de código |
+
+Si un archivo de textura llega con nombre raro (por ejemplo un hash), renómbralo según lo que es y anota su origen; si el origen es desconocido, úsalo solo en local.

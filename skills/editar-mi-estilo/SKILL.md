@@ -51,6 +51,9 @@ Sonido: voz −14 LUFS; efectos 8–12 dB abajo; nunca dos a la vez; nunca la mi
 5. Califica con la rúbrica (CLAUDE.md §7). Lo que saque < 4 se rehace ANTES de mostrarlo. Muestra fotos + rúbrica.
 6. **Espera el "dale".** Sin "dale" no hay render final.
 
+## Correcciones sobre un video ya renderizado
+Si el usuario pide cambios a un video que ya se renderizó, NO repitas el plan ni pidas el "dale": aplica las correcciones en `Componentes/videos/<video>_vN+1.html`, revisa tú los fotogramas (cara libre, legibilidad, nada cortado), renderiza `<video>_vN+1.mp4`, mide y entrega la tabla corta. Anota cada corrección como regla en `aprendizajes.md`.
+
 ## Fase 6 — Render y control final
 1. `npx --yes hyperframes@0.9.102 render . -o ../Resultados/<video>_vN.mp4 --quality delivery`
 2. Marca con `data-papel` los elementos de papel y usa los ids `sombra`, `fondo`, `gl`, `rasgo`, `fotos` para las capas que no son de delante. Luego:
@@ -62,7 +65,10 @@ Sonido: voz −14 LUFS; efectos 8–12 dB abajo; nunca dos a la vez; nunca la mi
 Si algo no le gusta: pregunta el porqué si no lo dijo, corrige y anota la regla en `aprendizajes.md` (fecha + regla en positivo y concreta), en la sección del usuario.
 
 ## Reglas que no se rompen (resumen; el detalle está en CLAUDE.md)
-- Nada entra a la zona prohibida (cara + 8 %), salvo DETRÁS de la persona recortada y nunca a la altura de la cara.
+- Lo único prohibido es tocar el rostro (cara, ojos, boca); el resto de la pantalla es libre para textos y se varía la posición (nunca más de 2 seguidos en el mismo lugar), cuidando que se lean.
+- Fondo de color plano detrás de la persona: máximo un tramo ≤ 1,5 s por video; lo demás sobre el fondo real.
+- Cine con razón: push-in y punch-in marcados, motion blur, light leak, rim flash (149) en un golpe, whip pan entre bloques, cada uno con una razón en el guion; un recurso nuevo cada 1,5–3 s, máximo 2 gráficos a la vez, transiciones a pantalla completa ≤ 0,4 s solo en cambios de idea.
+- Texturas de papel: rotarlas, priorizar las fotografiadas, nunca la misma dos veces seguidas.
 - Colores solo de la paleta medida del propio video.
 - No inventar cifras, nombres, marcas ni datos.
 - Nunca duplicar a la persona (salvo que esa sea la idea).

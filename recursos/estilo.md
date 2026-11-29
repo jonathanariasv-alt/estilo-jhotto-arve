@@ -2,7 +2,7 @@
 
 ## 0. Principio
 El Estilo Jhotto Arve es la mezcla de tres capas:
-- **Base limpia y profesional**: textos sans + serif cursiva directo sobre el video o sobre fondos PLANOS de la paleta.
+- **Base limpia y profesional**: textos sans + serif cursiva directo sobre el video, sobre el fondo real (luz y pared del propio material). Fondo de color plano detrás de la persona: máximo un tramo ≤ 1,5 s por video.
 - **Dinamismo por densidad**: algo nuevo cada 1,5–3 s alrededor de la persona.
 - **Acentos editoriales**: papel, collage, trazos a mano, letras recortadas — solo en momentos puntuales.
 
@@ -37,7 +37,7 @@ Los colores salen SIEMPRE del material que grabó el usuario. La persona está e
 | **A. Persona + texto limpio** | Pantalla completa; subtítulo dos voces y palabras de acento sobre el video, sin fondos | La mayor parte del video |
 | **B. Persona + elemento al lado** | Pantalla completa; una tarjeta, rótulo, objeto o nota de 25–35 % del ancho junto a la cabeza o en el pecho | Ilustrar algo concreto |
 | **C. Modo tarjeta** | Reparto 50/50: la persona en tarjeta redondeada en la mitad inferior (≥ 70 % del ancho, hoy 80 %) sobre **fondo PLANO limpio** de un color de la paleta; la mitad superior es un gráfico GRANDE que la llena, sin huecos grandes | Datos, listas, comparaciones |
-| **D. Texto detrás** | Persona recortada delante de una palabra gigante o frase apilada (nunca a la altura de la cara) | Gancho, conceptos clave |
+| **D. Texto detrás** | Persona recortada delante de una palabra gigante o frase apilada, sobre el fondo real (con velo local si hace falta); nunca tapa el rostro. Variante con fondo plano de color: máximo un tramo ≤ 1,5 s por video. Ojo: el recorte suele incluir la silla; si tapa el texto, pásalo delante | Gancho, conceptos clave |
 | **E. Escena gráfica** | Collage o animación a pantalla completa, sin persona o con la persona como recorte | Solo en registro Mixto (1–2) o Editorial |
 
 ## 5. Tipografía (todas gratis, ver `catalogo.md`)
@@ -135,6 +135,7 @@ Tiempos a 30 cuadros/s. Son el punto de partida de cada componente; las vitrinas
 | Transiciones de pantalla completa | Máximo 0,4 s y solo en cambios de idea |
 | Golpe de cámara (camera-shake) | 6 cuadros en la palabra fuerte |
 
+Texturas de papel: rotar las de `Componentes/biblioteca.md` → Texturas, priorizando las fotografiadas por el usuario y nunca la misma dos veces seguidas en un video.
 Textura de papel (cuando un elemento SÍ es de papel): base del neutro claro, manchas de baja frecuencia, arrugas al 6–10 %, borde rasgado con filo blanco de 2–4 px, sombra de contacto de 8–14 px de desenfoque, 25–35 % de opacidad y 4–8 px hacia abajo. Cinta semitransparente al 60–70 % con bordes dentados.
 
 Look (punto de partida): altas luces a ~92 %, viñeta con ángulo ~π/5, desenfoque de 0,3–0,5 px en material de celular antes del grano; si el fondo distrae, desenfocarlo 2–4 px con la persona recortada.
@@ -150,6 +151,8 @@ Sonido: efectos de 0,1–0,3 s — papel rasgado (paneles), pop (rótulos, objet
 - Cifras, nombres o marcas que el usuario no dijo.
 - Marcas de agua, logos o @ de videos ajenos.
 - Carteles de nombre (el cierre es con CTA y sello).
-- Textos o gráficos sobre la cara, los ojos o la boca.
+- Textos o gráficos sobre la cara, los ojos o la boca (el resto de la pantalla sí se usa, variando la posición).
+- Más de un tramo de fondo de color plano detrás de la persona, o uno de más de 1,5 s.
+- Efectos sin razón en lo que se dice.
 - Efectos que cambian el color del material grabado.
 - Cualquier herramienta o recurso de pago.

@@ -54,3 +54,12 @@
 .etiqueta-num { position: absolute; left: 34px; top: 16px; font: 400 50px/1 var(--maquina); color: var(--acento-1-papel); }
 .etiqueta-nom { position: absolute; left: 130px; top: 18px; font: 400 46px/1 var(--maquina); color: var(--base-oscura); white-space: nowrap; }
 .etiqueta-des { position: absolute; left: 130px; top: 72px; font: 600 30px/1 var(--voz-1); color: #4a4247; white-space: nowrap; }
+
+/* Texturas de papel para rotar (biblioteca.md · Texturas). Se ponen JUNTO a .papel; nunca la misma dos veces seguidas en un video.
+   Las fotografiadas por el usuario (tx-foto-N) tienen prioridad; se agregan con el mismo formato:
+   .papel.tx-foto-1 { background-image: url("../assets/papel/papel_foto_1_<descripcion>.jpg"); background-size: cover; background-color: #f4ece4; } */
+.papel.tx-foto-1 { background-image: url("../assets/papel/papel_foto_1_cuadricula_arrugada.jpg"); background-size: cover; background-color: #f4ece4; }
+.papel.tx-foto-2 { background-image: url("../assets/papel/papel_foto_2_cuadricula_crema.jpg"); background-size: cover; background-color: #fbf6ef; }
+.papel.tx-foto-3 { background-image: url("../assets/papel/papel_foto_3_cuadricula_amarilla.jpg"); background-size: cover; background-color: #fffaf2; }
+.papel.tx-arrugado { background-image: url("../assets/papel/papel_arrugado_codigo.png"); }
+.papel.tx-neutro { background-image: url("../assets/papel/papel_neutro_codigo.png"); }

@@ -67,7 +67,7 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
 - Un fotograma por cada recurso, en su punto más lleno.
 - Arma una imagen comparativa: tu fotograma al lado del fotograma de la vitrina aprobada de ese componente.
 - Autoevalúa con la rúbrica (§7). Todo lo que saque menos de 4/5 se rehace ANTES de mostrarlo. Muestra la rúbrica junto a las fotos.
-- **Espera el "dale" del usuario.** Sin "dale" no hay render final.
+- **Espera el "dale" del usuario.** Sin "dale" no hay render final. Esto es solo para videos nuevos: si el usuario pide correcciones sobre un video ya renderizado, se aplican y se renderiza directo (vN+1), sin pedirle fotos de control; se revisan internamente igual.
 
 **Fase 6 — Render y control final**
 - Render en `Resultados/<nombre>_vN.mp4`.
@@ -78,7 +78,7 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
 - Si algo no le gusta, pregunta el porqué si no lo dijo, corrige y anota la regla en `aprendizajes.md` (fecha + regla en positivo y concreta).
 
 ## 5. Reglas que no se rompen
-1. **Rostro intocable.** Ningún texto, título, subtítulo, rótulo ni gráfico entra a la zona prohibida (cara + 8 %): nunca tapa la cara, la boca ni los ojos. Única excepción: elementos DETRÁS de la persona recortada, y aun así nunca a la altura de la cara.
+1. **Rostro intocable.** Lo único prohibido es tocar el rostro: ningún texto, título, subtítulo, rótulo ni gráfico tapa la cara, los ojos ni la boca. El resto de la pantalla es libre (arriba, a los lados de la cabeza, pared, camiseta, estampado, abajo): varía posición y tamaño (nunca más de 2 textos seguidos en el mismo lugar) y cuida que cada texto se lea sobre lo que tenga detrás.
 2. **Color del propio material.** La paleta sale del outfit, producto o fondo del video.
 3. **No inventes datos**: precios, cifras, nombres, marcas, teléfonos, direcciones. Si faltan, pregunta.
 4. **Nunca dupliques a la persona** en pantalla (no la muestres a la vez en dos lugares), salvo que la idea sea justamente esa ("todos los videos se ven iguales").
@@ -94,6 +94,9 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
 | Profundidad | Al menos 40 % del video con algo DETRÁS de la persona recortada (forma de color, palabra gigante, collage). |
 | Tamaño | Palabra gigante 12–15 % del alto. Rótulos/objetos 25–35 % del ancho. Nada "decorativo" menor al 15 % del ancho. |
 | Simultaneidad | Máximo 2 gráficos + subtítulo a la vez. |
+| Fondo de color plano | Detrás de la persona: máximo un tramo ≤ 1,5 s por video; lo demás sobre el fondo real (el modo tarjeta no cuenta). |
+| Cine con razón | Push-in y punch-in marcados, motion blur en cambios, light leak, rim flash en un golpe, whip pan entre bloques: cada efecto con una razón en lo que se dice. |
+| Texturas de papel | Rotarlas, priorizar las fotografiadas, nunca la misma dos veces seguidas. |
 | Efectos pesados | 1–2 por cada 15 s (recorte con fondo, collage completo, 3D). |
 | Gancho | Lo más fuerte del video ocurre antes de 1,5 s. |
 | Cierre | El CTA es grande (≥ 40 % del ancho) y tiene transición propia. |
