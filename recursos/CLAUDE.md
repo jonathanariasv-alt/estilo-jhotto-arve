@@ -88,10 +88,11 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
 
 **Fase 6b — Sonido (después del render, antes de entregar)**
 - Herramientas locales y gratis: **real-sfx** (skill, pone sonidos reales en el cuadro exacto), **earshot** (escucha: qué suena, dónde, a qué nivel; MCP `earshot` y `~/.venvs/earshot`) y las librerías `Sonidos/Openverse/` (CC0 / dominio público, créditos en `creditos.txt`) + `Recursos/sonidos/` (propios).
-- Desde `Componentes/`: `python tools/sonido.py --html videos/<video>_vN.html --render ../Resultados/<video>_vN.mp4 --trabajo ../Trabajo/<video>/sonido --salida ../Resultados/<video>_vN_sonido.mp4`
-  - Momentos = los efectos que ya diseñó la composición (golpe, whoosh, pop, click, rasgado/papel, riser, cámara) + entradas de B-roll sin sonido.
+- **Cada video tiene su propio diseño sonoro.** No hay plantilla: antes de mezclar, escucha el render (`earshot timeline`), mira las hojas de revisión y escribe `Trabajo/<video>/sonido/diseno.json` con lo que pide ESTE video: su tema, su ritmo, sus lugares (si el B-roll es un café, ambiente de café; si es la calle, ciudad), sus golpes de idea, sus silencios para respirar, risers antes de una revelación, texturas que acompañan el papel o la interfaz. Cada sonido con su `por_que`. Revisa los `diseno.json` de los videos anteriores y no repitas la misma combinación.
+- El diseño se planea en la columna **Sonido** de la hoja de edición (Fase 4) y se muestra con el plan en los videos nuevos; los efectos que trae la composición son solo un borrador.
+- Desde `Componentes/`: `python tools/sonido.py --html videos/<video>_vN.html --render ../Resultados/<video>_vN.mp4 --diseno ../Trabajo/<video>/sonido/diseno.json --trabajo ../Trabajo/<video>/sonido --salida ../Resultados/<video>_vN_sonido.mp4`
   - Base = SOLO la voz del video (los efectos viejos del render no se duplican). Voz protegida (`--voice-safe`) y final a −14 LUFS, pico ≤ −1 dBTP.
-  - Golpes con pasa-altos 140 Hz; papel recortado a 0,30 s; nunca dos efectos a la vez; nunca el mismo seguido; sin música salvo que el usuario la pida.
+  - Nunca dos efectos a la vez; nunca el mismo seguido; sin música salvo que el usuario la pida.
   - Revisa con la autocrítica de real-sfx (`critique.py`) y escucha con `earshot timeline`; entrega `reporte_sonido.md` (segundo, tipo, sonido, licencia) y dile a el usuario qué momentos escuchar.
 - Sonidos nuevos: `python tools/openverse.py --destino ../Sonidos/Openverse` (solo CC0 / pdm) y reconstruir el índice: `python ~/.claude/skills/real-sfx/scripts/build_index.py`.
 

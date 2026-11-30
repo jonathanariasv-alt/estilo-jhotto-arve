@@ -83,8 +83,9 @@ Si el usuario pide cambios a un video que ya se renderizó, NO repitas el plan n
 
 ## Fase 6b — Sonido (después del render)
 Si están instalados real-sfx, earshot y la librería de Openverse (`/configurar`, paso 4b): desde `Componentes/`,
-`python tools/sonido.py --html videos/<video>_vN.html --render ../Resultados/<video>_vN.mp4 --trabajo ../Trabajo/<video>/sonido --salida ../Resultados/<video>_vN_sonido.mp4`.
-Base = solo la voz (no se duplican los efectos del render), sonidos reales CC0 en el cuadro de cada efecto de la composición y de cada entrada de B-roll, voz protegida, −14 LUFS, golpes con pasa-altos 140 Hz, nunca dos efectos a la vez. Revisa `reporte_sonido.md`, la autocrítica (`critique.py` de real-sfx) y la escucha de earshot; entrega con el reporte y di qué momentos escuchar.
+primero el **diseño sonoro propio de este video** (cada video es distinto: escúchalo con `earshot timeline`, míralo y escribe `../Trabajo/<video>/sonido/diseno.json` con lo que pide, cada sonido con su porqué y sin repetir la combinación de videos anteriores), luego
+`python tools/sonido.py --html videos/<video>_vN.html --render ../Resultados/<video>_vN.mp4 --diseno ../Trabajo/<video>/sonido/diseno.json --trabajo ../Trabajo/<video>/sonido --salida ../Resultados/<video>_vN_sonido.mp4`.
+Base = solo la voz (no se duplican los efectos del render), sonidos reales CC0 en el cuadro exacto del diseño, voz protegida, −14 LUFS, golpes con pasa-altos 140 Hz, nunca dos efectos a la vez. Revisa `reporte_sonido.md`, la autocrítica (`critique.py` de real-sfx) y la escucha de earshot; entrega con el reporte y di qué momentos escuchar.
 
 ## Fase 7 — Aprendizajes
 Si algo no le gusta: pregunta el porqué si no lo dijo, corrige y anota la regla en `aprendizajes.md` (fecha + regla en positivo y concreta), en la sección del usuario.

@@ -22,6 +22,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--html", required=True); ap.add_argument("--render", required=True)
 ap.add_argument("--trabajo", required=True); ap.add_argument("--salida", required=True)
 ap.add_argument("--plan", action="store_true", help="solo mostrar qué pondría, sin mezclar")
+ap.add_argument("--diseno", default=None, help="diseño sonoro PROPIO de este video (JSON): manda sobre los momentos de la composición")
 a = ap.parse_args()
 sys.stdout.reconfigure(encoding="utf-8")
 RAIZ = Path(__file__).resolve().parent.parent           # Componentes/
@@ -36,6 +37,10 @@ def py(script, *args):
 
 html = open(a.html, encoding="utf8").read()
 # ---------- 1. momentos ----------
+# Cada video tiene su diseño sonoro: Claude lo escribe en Trabajo/<video>/sonido/diseno.json después de escuchar
+# (earshot) y mirar el video, con lo que pide ESTE video. Formato: [{"t": s, "type": whoosh|wipe|hit|thump|riser|drop|
+# pop|click|tick|chime|paper|camera|glitch|ambience|..., "len": s, "g": 1.0, "por_que": "..."}].
+# Sin --diseno se parte de los efectos que ya trae la composición (solo como borrador para escribir el diseño).
 TIPO = [("golpe|hit|impact|slam", "hit"), ("whoosh|swoosh|swipe|barrido", "whoosh"), ("pop|aparece", "pop"),
         ("click|clic|tap", "click"), ("rasgado|papel|paper|page", "paper"), ("riser|subida", "riser"), ("camara|camera|obturador|shutter", "camera")]
 eventos = []
@@ -53,6 +58,8 @@ for m in re.finditer(r"<(?:video|img|div)\b[^>]*\b(?:data-marco|data-broll)\b[^>
     st = re.search(r'data-start="([\d.]+)"', m.group(0))
     if st and not any(abs(e["t"] - float(st.group(1))) < 0.15 for e in eventos):
         eventos.append({"t": float(st.group(1)), "type": "whoosh", "len": 0.4, "g": 0.7})
+if a.diseno:
+    eventos = [{k: v for k, v in e.items() if k in ("t", "type", "len", "g", "n")} for e in json.load(open(a.diseno, encoding="utf8"))]
 eventos.sort(key=lambda e: e["t"])
 if not eventos: sys.exit("La composición no tiene momentos de efecto (<audio> de efectos ni entradas de B-roll).")
 json.dump(eventos, open(T / "eventos.json", "w"), indent=0)
