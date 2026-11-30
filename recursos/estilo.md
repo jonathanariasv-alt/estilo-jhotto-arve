@@ -3,6 +3,7 @@
 ## 0. Principio
 El Estilo Jhotto Arve es la mezcla de tres capas:
 - **Base limpia y profesional**: textos sans + serif cursiva directo sobre el video, sobre el fondo real (luz y pared del propio material). Fondo de color plano detrás de la persona: máximo un tramo ≤ 1,5 s por video.
+- **Zona segura de Reels (1080×1920): ningún texto ni gráfico importante en y < 270 px (arriba: usuario y "Audio original"), ni en y > 1500 px (abajo: descripción), ni en x > 930 px cuando y > 900 px (columna de botones de la derecha); margen lateral mínimo 60 px. Fuera del rostro todo es libre, pero SIEMPRE dentro de esta zona: si un título no cabe arriba entre los 270 px y la cara, va al lado de la cabeza, en el pecho o se hace más pequeño; nunca se sube al borde.**
 - **Dinamismo por densidad**: algo nuevo cada 1,5–3 s alrededor de la persona.
 - **Acentos editoriales**: papel, collage, trazos a mano, letras recortadas — solo en momentos puntuales.
 
@@ -152,6 +153,7 @@ Sonido: efectos de 0,1–0,3 s — papel rasgado (paneles), pop (rótulos, objet
 - Marcas de agua, logos o @ de videos ajenos.
 - Carteles de nombre (el cierre es con CTA y sello).
 - Textos o gráficos sobre la cara, los ojos o la boca (el resto de la pantalla sí se usa, variando la posición).
+- Textos o gráficos fuera de la zona segura de Reels: y < 270 px, y > 1500 px, x > 930 px con y > 900 px, o a menos de 60 px de los lados.
 - Más de un tramo de fondo de color plano detrás de la persona, o uno de más de 1,5 s.
 - Efectos sin razón en lo que se dice.
 - Efectos que cambian el color del material grabado.

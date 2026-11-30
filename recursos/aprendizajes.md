@@ -71,6 +71,9 @@ Claude: cada vez que el usuario diga que algo no le gusta, pregunta el porqué s
 - Efectos limpios y modernos, nunca de videojuego: whoosh suave en transiciones, golpe seco con cuerpo en flashazos y títulos, pop corto en lo que aparece, click sutil en interfaz, rasgado en papel.
 - Voz siempre arriba (−14 LUFS, efectos 8–12 dB abajo), nunca dos efectos a la vez y nunca la misma variante dos veces seguidas. Sin música mientras el usuario no la pida.
 
+### Zona segura (Reels)
+- Zona segura de Reels (1080×1920): ningún texto ni gráfico importante en y < 270 px (arriba: usuario y "Audio original"), ni en y > 1500 px (abajo: descripción), ni en x > 930 px cuando y > 900 px (columna de botones de la derecha); margen lateral mínimo 60 px. Fuera del rostro todo es libre, pero SIEMPRE dentro de esta zona: si un título no cabe arriba entre los 270 px y la cara, va al lado de la cabeza, en el pecho o se hace más pequeño; nunca se sube al borde. `medir.py` lo revisa (f) y, si algo queda fuera, se corrige y se vuelve a renderizar antes de entregar.
+
 ### Flujo
 - Cuando el usuario pide correcciones sobre un video ya renderizado, se aplican y se renderiza directo, sin pedir fotos de control (se revisan internamente igual). El plan con "dale" es solo para videos nuevos.
 

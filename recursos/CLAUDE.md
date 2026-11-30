@@ -71,7 +71,7 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
 
 **Fase 6 — Render y control final**
 - Render en `Resultados/<nombre>_vN.mp4`.
-- Corre `Componentes/medir.py` sobre el video final y reporta una tabla corta (huecos máximos, % de tiempo con cámara quieta, choques con la cara, % del tiempo con elementos de papel, volumen). Revisa a ojo cada choque que marque. Si alguna medida falla, corrige y vuelve a renderizar antes de entregar.
+- Corre `Componentes/medir.py` sobre el video final y reporta una tabla corta (huecos máximos, % de tiempo con cámara quieta, choques con la cara, % del tiempo con elementos de papel, volumen, textos fuera de la zona segura). Revisa a ojo cada choque que marque. Si alguna medida falla, corrige y vuelve a renderizar antes de entregar.
 - Avisa en una línea que lo revise antes de publicar.
 
 **Fase 7 — Aprendizajes**
@@ -82,7 +82,7 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
 2. **Color del propio material.** La paleta sale del outfit, producto o fondo del video.
 3. **No inventes datos**: precios, cifras, nombres, marcas, teléfonos, direcciones. Si faltan, pregunta.
 4. **Nunca dupliques a la persona** en pantalla (no la muestres a la vez en dos lugares), salvo que la idea sea justamente esa ("todos los videos se ven iguales").
-5. **Formato** vertical 1080×1920. Zona segura: 6 % arriba, 18 % abajo, 5 % a cada lado.
+5. **Formato** vertical 1080×1920. **Zona segura de Reels (1080×1920): ningún texto ni gráfico importante en y < 270 px (arriba: usuario y "Audio original"), ni en y > 1500 px (abajo: descripción), ni en x > 930 px cuando y > 900 px (columna de botones de la derecha); margen lateral mínimo 60 px. Fuera del rostro todo es libre, pero SIEMPRE dentro de esta zona: si un título no cabe arriba entre los 270 px y la cara, va al lado de la cabeza, en el pecho o se hace más pequeño; nunca se sube al borde.** `medir.py` lo revisa en cada video; si algo queda fuera, se corrige y se vuelve a renderizar antes de entregar.
 6. La IA es la herramienta, no el tema: el protagonista es el material del usuario y su mirada.
 
 ## 6. Mínimos de calidad (medibles, obligatorios)
@@ -104,7 +104,7 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
 | Sonido | Voz a −14 LUFS; efectos 8–12 dB debajo de la voz; música (solo si el usuario la pide) 15–18 dB debajo; efecto corto en cada entrada grande. |
 | Subtítulos | Sin cajas vacías ni saltos; sincronizados ±2 cuadros. |
 
-Para medir: `python Componentes/medir.py --video <final.mp4> --html <composición> --proyecto Componentes --salida <json>` reporta (a) el tramo más largo sin cambios significativos, (b) el % de tiempo con encuadre quieto, (c) si algún gráfico entró en la zona prohibida, (d) el % del tiempo con elementos de papel (`data-papel`), (e) LUFS. Reutilízalo siempre.
+Para medir: `python Componentes/medir.py --video <final.mp4> --html <composición> --proyecto Componentes --salida <json>` reporta (a) el tramo más largo sin cambios significativos, (b) el % de tiempo con encuadre quieto, (c) si algún gráfico entró en la zona prohibida, (d) el % del tiempo con elementos de papel (`data-papel`), (e) LUFS y (f) cualquier texto o gráfico fuera de la zona segura de Reels. Reutilízalo siempre.
 
 ## 7. Rúbrica (se califica cada foto de control, 1 a 5)
 1. **Nivel de vitrina**: puesto al lado de la vitrina aprobada del componente, ¿se ve del mismo nivel de acabado?

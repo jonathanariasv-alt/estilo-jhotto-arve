@@ -7,6 +7,8 @@
 #   (c) gráficos de DELANTE dentro de la zona prohibida (cara + pelo + margen del estilo)
 #   (d) % del tiempo con elementos de papel (elementos marcados data-papel en la composición)
 #   (e) LUFS integrado y pico real
+#   (f) textos y gráficos (delante y detrás) fuera de la zona segura de Reels 1080×1920:
+#       nada en y < 270, y > 1500, x < 60, x > 1020, ni en x > 930 cuando y > 900 (botones de la derecha)
 # Solo numpy + ffmpeg + HyperFrames 0.9.102 por npx (local, gratis). Sin opencv.
 # Convención: las capas que NO son de delante llevan id sombra, fondo, gl, rasgo o fotos.
 import argparse, json, os, re, shutil, subprocess, sys, glob
@@ -72,7 +74,8 @@ html = html.replace("</style>", "  #sombra, #fondo, #gl, #rasgo, #fotos { opacit
 idx = os.path.join(proy, "index.html"); respaldo = open(idx, encoding="utf8").read() if os.path.exists(idx) else None
 open(idx, "w", encoding="utf8").write(html)
 HF = "hyperframes@0.9.102"   # versión fija del Estilo Jhotto Arve (la de las vitrinas aprobadas)
-r = sh(f'npx --yes {HF} snapshot "{proy}" -o "{tmp}" --at {",".join(map(str, tiempos))} --no-end --keep --timeout 170000', cwd=proy)
+SNAP = f'npx --yes {HF} snapshot "{proy}" -o "{{SALIDA}}" --at {",".join(map(str, tiempos))} --no-end --keep --timeout 170000'
+r = sh(SNAP.replace("{SALIDA}", tmp), cwd=proy)
 if respaldo is not None: open(idx, "w", encoding="utf8").write(respaldo)
 
 def piel_caja(fr):
@@ -113,11 +116,37 @@ for t in tiempos:
     if sub.size and sub.mean() > 0.004:
         choques.append({"t": t, "pixeles_%": round(100 * sub.mean(), 2), "zona_px": [round(v) for v in zona]})
 
+# ---------- (f) zona segura de Reels (textos y gráficos de delante y de detrás, sin el video) ----------
+# Prohibido: y < 270 (usuario y "Audio original"), y > 1500 (descripción), x < 60 o x > 1020 (márgenes),
+# y x > 930 cuando y > 900 (columna de botones). El video se oculta y el fondo queda gris medio.
+# Los fondos de color plano a pantalla completa llevan class="fondo-plano" y tampoco cuentan. Las transiciones a pantalla completa (≤ 0,4 s) llevan id fuga, ht o gl y no cuentan.
+ZS = {"arriba": 270, "abajo": 1500, "lado": 60, "botones_x": 930, "botones_y": 900}
+tmp2 = os.path.join(proy, "_tmp", "medir_zona"); shutil.rmtree(tmp2, ignore_errors=True); os.makedirs(tmp2, exist_ok=True)
+html2 = open(a.html, encoding="utf8").read()
+html2 = html2.replace("</style>", "  video, video ~ img, #fondo, #gl, #fotos, #fuga, #ht, .velo, .fondo-plano { opacity: 0 !important; } #sombra { filter: none !important; } #cam, html, body, #root { background: #808080 !important; }" + chr(10) + "  </style>", 1)
+open(idx, "w", encoding="utf8").write(html2)
+r2 = sh(SNAP.replace("{SALIDA}", tmp2), cwd=proy)
+if respaldo is not None: open(idx, "w", encoding="utf8").write(respaldo)
+fuera = []
+def k_(v): return int(round(v / K))
+for t in tiempos:
+    cand = glob.glob(os.path.join(tmp2, f"at-{('%g' % t)}s.png"))
+    if not cand: continue
+    ovb = subprocess.run(f'ffmpeg -v error -i "{cand[0]}" -vf scale={FW}:{FH},format=gray -f rawvideo -', shell=True, capture_output=True).stdout
+    o = np.abs(np.frombuffer(ovb, np.uint8).reshape(FH, FW).astype(int) - 128) > 40   # fondo gris: se ven textos claros y oscuros
+    zonas = {"arriba": o[:k_(ZS["arriba"])], "abajo": o[k_(ZS["abajo"]):], "izquierda": o[:, :k_(ZS["lado"])],
+             "derecha": o[:, k_(1080 - ZS["lado"]):], "botones": o[k_(ZS["botones_y"]):, k_(ZS["botones_x"]):]}
+    malos = {n: int(z.sum()) for n, z in zonas.items() if z.sum() >= 12}
+    if malos: fuera.append({"t": t, "pixeles": malos})
+
 # ---------- (d) papel ----------
-papel = 0.0
+tramos = set()
 for m_ in re.finditer(r'<[^>]*data-papel[^>]*>', open(a.html, encoding="utf8").read()):
     s = re.search(r'data-start="([\d.]+)"', m_.group(0)); dd = re.search(r'data-duration="([\d.]+)"', m_.group(0))
-    if s and dd: papel += float(dd.group(1))
+    if s and dd: tramos.add((round(float(s.group(1)), 2), round(float(s.group(1)) + float(dd.group(1)), 2)))
+papel, fin = 0.0, -1.0                      # unión de tramos: dos elementos de papel a la vez cuentan una sola vez
+for t0, t1 in sorted(tramos):
+    if t1 > fin: papel += t1 - max(t0, fin); fin = t1
 pct_papel = 100 * papel / dur
 
 # ---------- (e) sonido ----------
@@ -128,6 +157,9 @@ rep = {"duracion_s": dur,
        "a_tramo_mas_largo_sin_cambio_s": round(mayor[1] - mayor[0], 2), "a_donde": mayor,
        "b_pct_encuadre_quieto": round(pct_quieto, 1), "b_tramo_quieto_mas_largo_s": mayor_quieto,
        "c_choques_con_la_cara": choques, "c_muestras": len(tiempos),
-       "d_pct_papel": round(pct_papel, 1), "e_lufs": float(lufs), "e_pico_real_dbfs": float(pico)}
-print(json.dumps(rep, ensure_ascii=False, indent=1))
+       "d_pct_papel": round(pct_papel, 1),
+       "f_fuera_de_zona_segura": fuera, "e_lufs": float(lufs), "e_pico_real_dbfs": float(pico)}
 if a.salida: json.dump(rep, open(a.salida, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+sys.stdout.reconfigure(encoding="utf-8")
+print(json.dumps(rep, ensure_ascii=False, indent=1))
+if fuera: print("ATENCIÓN: hay textos o gráficos fuera de la zona segura de Reels en", [float(f["t"]) for f in fuera], "-> corrige y vuelve a renderizar antes de entregar.")

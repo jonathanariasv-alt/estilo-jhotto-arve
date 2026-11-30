@@ -56,9 +56,9 @@ Si el usuario pide cambios a un video que ya se renderizó, NO repitas el plan n
 
 ## Fase 6 — Render y control final
 1. `npx --yes hyperframes@0.9.102 render . -o ../Resultados/<video>_vN.mp4 --quality delivery`
-2. Marca con `data-papel` los elementos de papel y usa los ids `sombra`, `fondo`, `gl`, `rasgo`, `fotos` para las capas que no son de delante. Luego:
+2. Marca con `data-papel` los elementos de papel y usa los ids `sombra`, `fondo`, `gl`, `rasgo`, `fotos` para las capas que no son de delante. Las transiciones a pantalla completa llevan id `fuga`, `ht` o `gl`, y los fondos de color plano `class="fondo-plano"` (no cuentan en la zona segura). Luego:
    `python medir.py --video ../Resultados/<video>_vN.mp4 --html videos/<video>.html --proyecto . --salida ../Trabajo/<video>/medicion_vN.json`
-3. Reporta una tabla corta: tramo más largo sin cambio, % de cámara quieta, choques con la cara, % de papel, LUFS. **Revisa a ojo cada choque marcado**: la detección de piel da falsos positivos (subtítulos en el pecho, papel beige). Si algo falla de verdad, corrige y vuelve a renderizar antes de entregar.
+3. Reporta una tabla corta: tramo más largo sin cambio, % de cámara quieta, choques con la cara, % de papel, LUFS y textos fuera de la zona segura de Reels (`f_fuera_de_zona_segura`; debe estar vacío: si no, corrige y vuelve a renderizar). **Revisa a ojo cada choque marcado**: la detección de piel da falsos positivos (subtítulos en el pecho, papel beige). Si algo falla de verdad, corrige y vuelve a renderizar antes de entregar.
 4. Una línea: "Revísalo antes de publicar."
 
 ## Fase 7 — Aprendizajes
@@ -72,6 +72,6 @@ Si algo no le gusta: pregunta el porqué si no lo dijo, corrige y anota la regla
 - Colores solo de la paleta medida del propio video.
 - No inventar cifras, nombres, marcas ni datos.
 - Nunca duplicar a la persona (salvo que esa sea la idea).
-- 1080×1920; zona segura 6 % arriba, 18 % abajo, 5 % a los lados; textos a ≥ 64 px del borde.
+- 1080×1920. Zona segura de Reels (1080×1920): ningún texto ni gráfico importante en y < 270 px (arriba: usuario y "Audio original"), ni en y > 1500 px (abajo: descripción), ni en x > 930 px cuando y > 900 px (columna de botones de la derecha); margen lateral mínimo 60 px. Fuera del rostro todo es libre, pero SIEMPRE dentro de esta zona: si un título no cabe arriba entre los 270 px y la cara, va al lado de la cabeza, en el pecho o se hace más pequeño; nunca se sube al borde.
 - Sin carteles de nombre; el cierre es con CTA (por defecto 98) y sello (105).
 - Cero pagos: nada de servicios con créditos, bancos de pago ni herramientas de pago.

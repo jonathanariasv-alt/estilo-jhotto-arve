@@ -43,9 +43,10 @@ tu-carpeta/
 - Unos 1,5 GB libres para los modelos locales (transcripción ~640 MB, recorte de persona ~170 MB, onnxruntime ~240 MB), descargados una sola vez.
 
 ## Versión
-1.0.2 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
+1.0.3 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
 
 ### Cambios
+- **1.0.3** — Zona segura de Reels: ningún texto ni gráfico en y < 270 px, y > 1500 px, x > 930 px con y > 900 px (botones) ni a menos de 60 px de los lados. `medir.py` la revisa (f) en textos de delante y de detrás y avisa si algo queda fuera; también cuenta bien el papel cuando dos elementos se cruzan.
 - **1.0.2** — 3 texturas de papel fotografiado (`tx-foto-1/2/3`). Reglas nuevas: lo único prohibido es tocar el rostro (el resto de la pantalla es libre y se varía la posición); fondo de color plano máximo un tramo ≤ 1,5 s; efectos de cámara y transición siempre con una razón en el guion; texturas de papel que rotan (priorizando las fotografiadas); cierre 98 con el texto en minúscula y a la izquierda, teléfono completo; cápsula del 104 nunca vacía; las correcciones sobre un video ya renderizado se aplican y se renderizan directo.
 - **1.0.1** — `configurar` instala y prueba la transcripción local (Parakeet) y el modelo de recorte de persona, y comprueba que FFmpeg traiga `zscale` (HDR→SDR). `editar-mi-estilo` transcribe siempre con `--engine parakeet -l es`.
 - **1.0.0** — primera versión.
