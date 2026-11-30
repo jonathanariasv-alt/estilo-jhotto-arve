@@ -4,11 +4,11 @@ Editor de video vertical (1080×1920) con Claude: tú grabas, Claude edita con e
 
 ## Qué trae
 - **3 skills**
-  - `configurar` — instala y verifica todo (FFmpeg, Node, Python con numpy, HyperFrames 0.9.102, transcripción local en español con Parakeet, recorte de persona, gl-transitions, fuentes), arma tu carpeta de trabajo y hace un render de prueba. Tú no abres ninguna terminal.
+  - `configurar` — instala y verifica todo (FFmpeg, Node, Python con numpy y OpenCV, HyperFrames 0.9.102, transcripción local en español con Parakeet, recorte de persona, gl-transitions, fuentes), arma tu carpeta de trabajo y hace un render de prueba. Tú no abres ninguna terminal.
   - `editar-mi-estilo` — el flujo de 7 fases: análisis → look → ideas → hoja de edición → fotos de control → **tu "dale"** → render con medición → aprendizajes.
   - `recetas` — persona dinámica, explicador con datos, collage editorial y cierre con CTA.
 - **146 efectos aprobados** en 9 grupos (cámara, transiciones de corte, papel, trazos a mano, títulos, datos, interfaz, cierre y golpes, 40 transiciones gl), cada uno con su vitrina.
-- **Medición de calidad** (`medir.py`): ritmo, cámara quieta, choques con la cara, % de papel y volumen.
+- **Control de calidad de 7 puntos** (`medir.py`): zona segura de Reels, rostro (detector OpenCV sobre el video final), texto horizontal, legibilidad medida en el DOM real (`tools/textos.mjs`), ritmo y fondo plano, −14 LUFS y hojas de revisión. Nada se entrega si algo falla.
 - **15 sonidos propios** (whoosh, golpe, pop, click, rasgado), 64 fuentes libres y texturas de papel.
 
 ## Instalar
@@ -43,9 +43,10 @@ tu-carpeta/
 - Unos 1,5 GB libres para los modelos locales (transcripción ~640 MB, recorte de persona ~170 MB, onnxruntime ~240 MB), descargados una sola vez.
 
 ## Versión
-1.0.4 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
+1.0.5 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
 
 ### Cambios
+- **1.0.5** — El control de calidad ya no deja puntos "a ojo": (2) rostro con detector de caras OpenCV sobre el video final (`tools/cara_fina.py`; la mano en la barbilla ya no infla la cara y cuenta el punch-in y el modo tarjeta); (4) legibilidad medida en el DOM real con la caja de tinta de cada letra (`tools/textos.mjs`: textos cortados, pisados o a menos de 20 px, texto vertical y zona segura, entendiendo máscaras `clip-path`); (7) Claude revisa todas las hojas con la rúbrica. Regla de trabajo: Claude revisa sus propios cuadros antes de entregar y nunca entrega algo que falle.
 - **1.0.4** — Control de calidad de 7 puntos antes de entregar cualquier render (zona segura, rostro, texto horizontal, legibilidad sin textos pisados, ritmo y fondo plano ≤ 1,5 s, −14 LUFS y revisión visual de 1 cuadro cada 0,5 s con la rúbrica); se corrige y se vuelve a renderizar hasta que pase todo. Prohibido el texto en vertical. `medir.py` suma (g) texto vertical, (h) segundos de fondo plano, (i) hojas de revisión y la tabla pasa / no pasa.
 - **1.0.3** — Zona segura de Reels: ningún texto ni gráfico en y < 270 px, y > 1500 px, x > 930 px con y > 900 px (botones) ni a menos de 60 px de los lados. `medir.py` la revisa (f) en textos de delante y de detrás y avisa si algo queda fuera; también cuenta bien el papel cuando dos elementos se cruzan.
 - **1.0.2** — 3 texturas de papel fotografiado (`tx-foto-1/2/3`). Reglas nuevas: lo único prohibido es tocar el rostro (el resto de la pantalla es libre y se varía la posición); fondo de color plano máximo un tramo ≤ 1,5 s; efectos de cámara y transición siempre con una razón en el guion; texturas de papel que rotan (priorizando las fotografiadas); cierre 98 con el texto en minúscula y a la izquierda, teléfono completo; cápsula del 104 nunca vacía; las correcciones sobre un video ya renderizado se aplican y se renderizan directo.

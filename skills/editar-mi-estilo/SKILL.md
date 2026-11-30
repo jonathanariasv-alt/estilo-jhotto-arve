@@ -61,9 +61,9 @@ Si el usuario pide cambios a un video que ya se renderizó, NO repitas el plan n
 3. Reporta una tabla corta: tramo más largo sin cambio, % de cámara quieta, choques con la cara, % de papel, LUFS y textos fuera de la zona segura de Reels (`f_fuera_de_zona_segura`; debe estar vacío: si no, corrige y vuelve a renderizar). **Revisa a ojo cada choque marcado**: la detección de piel da falsos positivos (subtítulos en el pecho, papel beige). Si algo falla de verdad, corrige y vuelve a renderizar antes de entregar.
 4. **Control de calidad automático antes de entregar CUALQUIER render (la primera versión debe salir lista).** Corre `medir.py` y corrige tú mismo, re-renderizando, hasta que pasen los 7 puntos. Nunca se entrega nada que falle:
    1. Zona segura Reels: ningún texto en y < 270, y > 1500, ni en x > 930 cuando y > 900 (`f`).
-   2. Rostro: ningún texto ni gráfico sobre cara, ojos o boca (`c`; cada choque marcado se revisa a ojo).
+   2. Rostro: ningún texto ni gráfico sobre la cabeza (pelo → mentón + 24 px) (`c`). La cara se detecta con OpenCV sobre el video final (`tools/cara_fina.py`), así cuenta el punch-in y el modo tarjeta. Una foto congelada del propio video lleva `data-es-video` y no cuenta.
    3. Texto horizontal siempre; prohibido el texto en vertical (`g`).
-   4. Legibilidad: cada texto se lee completo en su cuadro final; nada de palabras partidas, letras a medio aparecer ni textos que se pisen (separación mínima 20 px entre líneas).
+   4. Legibilidad: cada texto se lee completo en su cuadro final; nada de palabras partidas, letras a medio aparecer ni textos que se pisen (separación mínima 20 px entre líneas). Se mide en el DOM real con la caja de tinta de cada letra (`tools/textos.mjs`, `k`).
    5. Ritmo: ningún tramo de más de 3 s sin cambio (`a`); fondo de color plano máximo 1,5 s en total (`h`).
    6. Volumen −14 LUFS (`e`).
    7. Revisión visual: mira TODAS las hojas de `revision/` (1 cuadro cada 0,5 s, `i`) y califica cada recurso con la rúbrica; lo que saque menos de 4 se corrige y se vuelve a renderizar.

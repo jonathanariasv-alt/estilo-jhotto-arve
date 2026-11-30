@@ -1,6 +1,6 @@
 ---
 name: configurar
-description: Instala y verifica todo lo que necesita el Estilo Jhotto Arve (FFmpeg, Node, Python con numpy, HyperFrames 0.9.102, transcripción local Parakeet, recorte de persona, gl-transitions y fuentes), copia las reglas y la biblioteca de componentes a la carpeta de trabajo del usuario y termina con un render de prueba. Úsala la primera vez, cuando el usuario diga "configurar", "instalar el estilo", o cuando falte alguna herramienta.
+description: Instala y verifica todo lo que necesita el Estilo Jhotto Arve (FFmpeg, Node, Python con numpy y OpenCV, HyperFrames 0.9.102, transcripción local Parakeet, recorte de persona, gl-transitions y fuentes), copia las reglas y la biblioteca de componentes a la carpeta de trabajo del usuario y termina con un render de prueba. Úsala la primera vez, cuando el usuario diga "configurar", "instalar el estilo", o cuando falte alguna herramienta.
 ---
 
 # Configurar el Estilo Jhotto Arve
@@ -25,7 +25,7 @@ Haz TÚ todo el trabajo: el usuario nunca abre una terminal ni corre comandos. H
 
 - En Windows, después de instalar con winget la terminal actual no ve los programas nuevos: recarga el PATH en el mismo comando (`$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")`) o usa la ruta completa.
 - En Mac, si no hay Homebrew: pídele al usuario que escriba en Claude (no en una terminal) la línea `! /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`, porque pide su contraseña. Espera a que diga que terminó.
-- Python: `python -m pip install --user "numpy>=2"` (en Mac `python3 -m pip …`). **No hace falta opencv**: `medir.py` y `tools/cara.py` usan solo numpy.
+- Python: `python -m pip install --user "numpy>=2" "opencv-python-headless<5"` (en Mac `python3 -m pip …`). OpenCV 4 (gratis y local) detecta la cara en el control de calidad (`tools/cara_fina.py`); la versión 5 ya no trae ese detector.
 
 ## 3. Copia el sistema a la carpeta de trabajo
 Antes de copiar, mira si ya existe cada destino. **Nunca sobrescribas** `CLAUDE.md`, `aprendizajes.md`, ni nada dentro de `Material grabado/`, `Trabajo/` o `Resultados/` sin preguntar: si existen, pregunta si los reemplaza o los deja.
@@ -66,8 +66,8 @@ Todo lo descargado por HyperFrames queda en `~/.cache/hyperframes/` (compartido 
 | Qué | Cómo | Debe dar |
 |---|---|---|
 | FFmpeg | `ffmpeg -version` | una versión |
-| Node | `node -v` | ≥ 18 |
-| Python + numpy | `python -c "import numpy; print(numpy.__version__)"` | ≥ 2 |
+| Node | `node -v` | ≥ 22 (el control de textos usa el WebSocket de Node) |
+| Python + numpy + OpenCV | `python -c "import numpy, cv2; print(numpy.__version__, cv2.__version__, hasattr(cv2, 'CascadeClassifier'))"` | numpy ≥ 2, OpenCV 4.x, `True` |
 | HyperFrames | `npx --yes hyperframes@0.9.102 --version` | 0.9.102 |
 | gl-transitions | `node -p "require('./node_modules/gl-transitions/package.json').version"` | 3.4.0 |
 | Fuentes | contar familias en `assets/fuentes.css` | 64 |

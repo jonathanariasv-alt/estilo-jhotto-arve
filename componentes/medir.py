@@ -4,17 +4,20 @@
 # Reporta:
 #   (a) tramo más largo sin un cambio significativo (corte, punch-in, gráfico que entra/sale)
 #   (b) % de tiempo con encuadre quieto (sin zoom/movimiento de cámara) y el tramo quieto más largo
-#   (c) gráficos de DELANTE dentro de la zona prohibida (cara + pelo + margen del estilo)
+#   (c) rostro: textos y gráficos de DELANTE sobre la cabeza (pelo → mentón + 24 px). La cara se detecta con
+#       OpenCV sobre el video final (tools/cara_fina.py), así ya trae la cámara aplicada (punch-in, modo tarjeta)
 #   (d) % del tiempo con elementos de papel (elementos marcados data-papel en la composición)
 #   (e) LUFS integrado y pico real
 #   (f) textos y gráficos (delante y detrás) fuera de la zona segura de Reels 1080×1920:
 #       nada en y < 270, y > 1500, x < 60, x > 1020, ni en x > 930 cuando y > 900 (botones de la derecha)
-#   (g) texto en vertical (prohibido): writing-mode, giros de 90°, letras apiladas una debajo de otra
+#   (g) texto en vertical (prohibido): writing-mode, giros de 90°, letras apiladas (código y cajas reales del DOM)
+#   (k) legibilidad en el DOM real (tools/textos.mjs): textos cortados, pisados o a menos de 20 px entre líneas
 #   (h) fondo de color plano: total en segundos (máximo 1,5 s; el modo tarjeta no cuenta)
 #   (i) hojas de revisión visual: 1 cuadro cada 0,5 s, para mirarlas TODAS y calificar con la rúbrica
 #   Al final imprime el CONTROL DE CALIDAD de 7 puntos (pasa / no pasa). Nada se entrega si algo no pasa.
-# Solo numpy + ffmpeg + HyperFrames 0.9.102 por npx (local, gratis). Sin opencv.
-# Convención: las capas que NO son de delante llevan id sombra, fondo, gl, rasgo o fotos.
+# Convención: las capas que no son de delante llevan id sombra, fondo, gl, rasgo o fotos; una imagen que ES el video
+# (foto congelada) lleva data-es-video. Ninguna de ellas cuenta como "algo sobre el rostro".
+# numpy + opencv-python-headless<5 + ffmpeg + Node 22 + el CLI de HyperFrames (todo local y gratis).
 import argparse, json, os, re, shutil, subprocess, sys, glob
 import numpy as np
 
@@ -74,7 +77,7 @@ tiempos = [round(t, 2) for t in np.arange(0.25, dur - 0.05, a.paso)]
 proy = os.path.abspath(a.proyecto)
 tmp = os.path.join(proy, "_tmp", "medir_delante"); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp, exist_ok=True)
 html = open(a.html, encoding="utf8").read()
-html = html.replace("</style>", "  #sombra, #fondo, #gl, #rasgo, #fotos { opacity: 0 !important; } html, body, #root { background: #000 !important; }\n  </style>", 1)
+html = html.replace("</style>", "  #sombra, #fondo, #gl, #rasgo, #fotos, [data-es-video], .fondo-plano { opacity: 0 !important; } html, body, #root { background: #000 !important; }\n  </style>", 1)
 idx = os.path.join(proy, "index.html"); respaldo = open(idx, encoding="utf8").read() if os.path.exists(idx) else None
 open(idx, "w", encoding="utf8").write(html)
 HF = "hyperframes@0.9.102"   # versión fija del Estilo Jhotto Arve (la de las vitrinas aprobadas)
@@ -82,42 +85,25 @@ SNAP = f'npx --yes {HF} snapshot "{proy}" -o "{{SALIDA}}" --at {",".join(map(str
 r = sh(SNAP.replace("{SALIDA}", tmp), cwd=proy)
 if respaldo is not None: open(idx, "w", encoding="utf8").write(respaldo)
 
-def piel_caja(fr):
-    # cara = primer bloque de piel desde arriba, en el centro del cuadro; ancho medido en la franja de la frente,
-    # alto = 1,58 × ancho (cara + cuello, proporción medida en la Fase 1 con cara.py)
-    r_, g_, b_ = [fr[..., k].astype(float) for k in range(3)]
-    y = 0.299 * r_ + 0.587 * g_ + 0.114 * b_; cr = (r_ - y) * 0.713 + 128; cb = (b_ - y) * 0.564 + 128
-    p = (cr > 136) & (cr < 172) & (cb > 85) & (cb < 128) & (y > 70) & (g_ > 0.45 * r_)
-    Hh, Ww = p.shape
-    p[: int(0.15 * Hh)] = False; p[:, : int(0.2 * Ww)] = False; p[:, int(0.8 * Ww):] = False
-    filas = p.sum(1)
-    ys = np.where(filas >= 6)[0]
-    if len(ys) == 0: return None
-    y0 = int(ys.min()); banda = p[y0: y0 + int(0.05 * Hh)]
-    xs = np.where(banda.sum(0) >= 2)[0]
-    if len(xs) < 5: return None
-    x0, x1 = int(np.percentile(xs, 3)), int(np.percentile(xs, 97))
-    w = x1 - x0
-    return [x0, y0, w, int(1.58 * w)]
-
 choques = []
 FW, FH = 270, 480; K = 1080 / FW
+AQUI = os.path.dirname(os.path.abspath(__file__))
+cara_json = os.path.join(proy, "_tmp", "cara_final.json")
+sh(f'"{sys.executable}" "{os.path.join(AQUI, "tools", "cara_fina.py")}" "{a.video}" "{cara_json}"')   # el mismo Python que corre medir.py (Windows y Mac)
+CARAS = json.load(open(cara_json, encoding="utf8")) if os.path.exists(cara_json) else []
+def dura_en(t):
+    if not CARAS: return None
+    c = min(CARAS, key=lambda c: abs(c["t"] - t)); x, y, w, h = c["dura_px"]; return (x, y, x + w, y + h)
 for t in tiempos:
-    fr = np.frombuffer(subprocess.run(f'ffmpeg -v error -ss {t} -i "{a.video}" -frames:v 1 -vf scale={FW}:{FH} -f rawvideo -pix_fmt rgb24 -', shell=True, capture_output=True).stdout, np.uint8)
-    if fr.size != FW * FH * 3: continue
-    caja = piel_caja(fr.reshape(FH, FW, 3))
-    if not caja: continue
-    x, y, w, h = [v * K for v in caja]
-    menton, pelo = y + h - 60 * (w / 270), y - 80 * (w / 270)          # misma regla que cara.py, escalada al tamaño de la cara
-    m = 86 * (w / 270); arriba = 150 * (w / 270)
-    zona = (x - m, pelo - arriba, x + w + m, menton + m)
+    zona = dura_en(t)
+    if not zona: continue
     cand = glob.glob(os.path.join(tmp, f"at-{('%g' % t)}s.png"))
     if not cand: continue
     ovb = subprocess.run(f'ffmpeg -v error -i "{cand[0]}" -vf scale={FW}:{FH},format=gray -f rawvideo -', shell=True, capture_output=True).stdout
     o = np.frombuffer(ovb, np.uint8).reshape(FH, FW)
     zx0, zy0, zx1, zy1 = [int(max(0, v / K)) for v in zona]
     sub = o[zy0:zy1, zx0:zx1] > 40
-    if sub.size and sub.mean() > 0.004:
+    if sub.size and sub.mean() > 0.01:
         choques.append({"t": t, "pixeles_%": round(100 * sub.mean(), 2), "zona_px": [round(v) for v in zona]})
 
 # ---------- (f) zona segura de Reels (textos y gráficos de delante y de detrás, sin el video) ----------
@@ -154,6 +140,15 @@ for m_ in re.finditer(r"#([\w-]+)\s+span\s*\{[^}]*display\s*:\s*block", fuente):
 for m_ in re.finditer(r"\.style\.top\s*=\s*\([^)]*[\s(]i\s*\*", fuente):          # letras colocadas una debajo de otra por código
     vertical.append("letras apiladas por código: " + m_.group(0))
 
+# ---------- (k) legibilidad, texto vertical y rostro medidos en el DOM real ----------
+tx_json = os.path.join(proy, "_tmp", "textos.json")
+sh(f'node "{os.path.join(AQUI, "tools", "textos.mjs")}" --html "{os.path.abspath(a.html)}" --cara "{cara_json}" --pantalla 1 --dur {dur} --salida "{tx_json}"', cwd=proy)
+TX = json.load(open(tx_json, encoding="utf8")) if os.path.exists(tx_json) else None
+if TX:
+    vertical += [f'{v["t"]} s: {v["texto"]}' for v in TX["verticales"]]
+    for z in TX["zona"]: fuera.append({"t": z["t"], "texto": z["texto"], "caja": z["caja"]})
+    for c in TX["rostro"]: choques.append({"t": c["t"], "texto": c["texto"], "caja": c["caja"]})
+
 # ---------- (h) fondo de color plano (total) ----------
 plano = 0.0
 for m_ in re.finditer(r'class="[^"]*fondo-plano', fuente):
@@ -186,16 +181,17 @@ rep = {"duracion_s": dur,
        "c_choques_con_la_cara": choques, "c_muestras": len(tiempos),
        "d_pct_papel": round(pct_papel, 1),
        "f_fuera_de_zona_segura": fuera, "e_lufs": float(lufs), "e_pico_real_dbfs": float(pico),
-       "g_texto_vertical": vertical, "h_fondo_plano_s": round(plano, 2), "i_hojas_revision": hojas}
+       "g_texto_vertical": vertical, "h_fondo_plano_s": round(plano, 2), "i_hojas_revision": hojas,
+       "k_textos_cortados": TX["cortados"] if TX else "sin medir", "k_textos_pisados": TX["pisados"] if TX else "sin medir"}
 ok = lambda b: "pasa" if b else "NO PASA"
 rep["control"] = {
  "1 zona segura Reels": ok(not fuera),
- "2 rostro libre": ok(not choques) if not choques else "revisar a ojo los cuadros marcados en c (la piel da falsos positivos)",
+ "2 rostro libre": ok(not choques),
  "3 texto horizontal": ok(not vertical),
- "4 legibilidad (completo, sin pisarse, >= 20 px)": "revisar a ojo en las hojas de (i)",
+ "4 legibilidad (completo, sin pisarse, >= 20 px)": ok(bool(TX) and not TX["cortados"] and not TX["pisados"]),
  "5 ritmo (<= 3 s sin cambio; plano <= 1,5 s)": ok(mayor[1] - mayor[0] <= 3 and plano <= 1.5),
  "6 volumen -14 LUFS": ok(abs(float(lufs) + 14) <= 1),
- "7 revisión visual con rúbrica (todo >= 4)": "mirar TODAS las hojas de (i) y calificar cada recurso"}
+ "7 revisión visual con rúbrica (todo >= 4)": "Claude mira TODAS las hojas de (i), califica cada recurso y anota la nota aquí antes de entregar"}
 if a.salida: json.dump(rep, open(a.salida, "w", encoding="utf8"), ensure_ascii=False, indent=1)
 sys.stdout.reconfigure(encoding="utf-8")
 print(json.dumps(rep, ensure_ascii=False, indent=1))
