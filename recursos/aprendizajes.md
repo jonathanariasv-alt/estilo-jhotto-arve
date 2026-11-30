@@ -74,7 +74,12 @@ Claude: cada vez que el usuario diga que algo no le gusta, pregunta el porqué s
 ### Zona segura (Reels)
 - Zona segura de Reels (1080×1920): ningún texto ni gráfico importante en y < 270 px (arriba: usuario y "Audio original"), ni en y > 1500 px (abajo: descripción), ni en x > 930 px cuando y > 900 px (columna de botones de la derecha); margen lateral mínimo 60 px. Fuera del rostro todo es libre, pero SIEMPRE dentro de esta zona: si un título no cabe arriba entre los 270 px y la cara, va al lado de la cabeza, en el pecho o se hace más pequeño; nunca se sube al borde. `medir.py` lo revisa (f) y, si algo queda fuera, se corrige y se vuelve a renderizar antes de entregar.
 
+### Texto horizontal y legible
+- Nunca texto en vertical; las palabras clave van en horizontal, grandes y legibles en menos de 1 s.
+- Las líneas de un título van separadas mínimo 20 px; un efecto de corte o de entrada solo afecta su palabra y termina limpio; al final de cada efecto todas las palabras se leen completas, nunca letras partidas ni recortadas por un borde.
+
 ### Flujo
+- Antes de entregar cualquier render se hace el control de calidad de 7 puntos (CLAUDE.md, Fase 6) y se corrige solo hasta que pase todo; se entrega con la tabla pasa / no pasa.
 - Cuando el usuario pide correcciones sobre un video ya renderizado, se aplican y se renderiza directo, sin pedir fotos de control (se revisan internamente igual). El plan con "dale" es solo para videos nuevos.
 
 ## Reglas de este usuario

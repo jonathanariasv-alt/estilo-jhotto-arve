@@ -59,7 +59,16 @@ Si el usuario pide cambios a un video que ya se renderizó, NO repitas el plan n
 2. Marca con `data-papel` los elementos de papel y usa los ids `sombra`, `fondo`, `gl`, `rasgo`, `fotos` para las capas que no son de delante. Las transiciones a pantalla completa llevan id `fuga`, `ht` o `gl`, y los fondos de color plano `class="fondo-plano"` (no cuentan en la zona segura). Luego:
    `python medir.py --video ../Resultados/<video>_vN.mp4 --html videos/<video>.html --proyecto . --salida ../Trabajo/<video>/medicion_vN.json`
 3. Reporta una tabla corta: tramo más largo sin cambio, % de cámara quieta, choques con la cara, % de papel, LUFS y textos fuera de la zona segura de Reels (`f_fuera_de_zona_segura`; debe estar vacío: si no, corrige y vuelve a renderizar). **Revisa a ojo cada choque marcado**: la detección de piel da falsos positivos (subtítulos en el pecho, papel beige). Si algo falla de verdad, corrige y vuelve a renderizar antes de entregar.
-4. Una línea: "Revísalo antes de publicar."
+4. **Control de calidad automático antes de entregar CUALQUIER render (la primera versión debe salir lista).** Corre `medir.py` y corrige tú mismo, re-renderizando, hasta que pasen los 7 puntos. Nunca se entrega nada que falle:
+   1. Zona segura Reels: ningún texto en y < 270, y > 1500, ni en x > 930 cuando y > 900 (`f`).
+   2. Rostro: ningún texto ni gráfico sobre cara, ojos o boca (`c`; cada choque marcado se revisa a ojo).
+   3. Texto horizontal siempre; prohibido el texto en vertical (`g`).
+   4. Legibilidad: cada texto se lee completo en su cuadro final; nada de palabras partidas, letras a medio aparecer ni textos que se pisen (separación mínima 20 px entre líneas).
+   5. Ritmo: ningún tramo de más de 3 s sin cambio (`a`); fondo de color plano máximo 1,5 s en total (`h`).
+   6. Volumen −14 LUFS (`e`).
+   7. Revisión visual: mira TODAS las hojas de `revision/` (1 cuadro cada 0,5 s, `i`) y califica cada recurso con la rúbrica; lo que saque menos de 4 se corrige y se vuelve a renderizar.
+   Entrega el video solo cuando pase los 7, con una tabla de una línea por punto (pasa / no pasa).
+5. Una línea: "Revísalo antes de publicar."
 
 ## Fase 7 — Aprendizajes
 Si algo no le gusta: pregunta el porqué si no lo dijo, corrige y anota la regla en `aprendizajes.md` (fecha + regla en positivo y concreta), en la sección del usuario.
@@ -73,5 +82,6 @@ Si algo no le gusta: pregunta el porqué si no lo dijo, corrige y anota la regla
 - No inventar cifras, nombres, marcas ni datos.
 - Nunca duplicar a la persona (salvo que esa sea la idea).
 - 1080×1920. Zona segura de Reels (1080×1920): ningún texto ni gráfico importante en y < 270 px (arriba: usuario y "Audio original"), ni en y > 1500 px (abajo: descripción), ni en x > 930 px cuando y > 900 px (columna de botones de la derecha); margen lateral mínimo 60 px. Fuera del rostro todo es libre, pero SIEMPRE dentro de esta zona: si un título no cabe arriba entre los 270 px y la cara, va al lado de la cabeza, en el pecho o se hace más pequeño; nunca se sube al borde.
+- Nunca texto en vertical; las palabras clave van en horizontal, grandes y legibles en menos de 1 s.
 - Sin carteles de nombre; el cierre es con CTA (por defecto 98) y sello (105).
 - Cero pagos: nada de servicios con créditos, bancos de pago ni herramientas de pago.

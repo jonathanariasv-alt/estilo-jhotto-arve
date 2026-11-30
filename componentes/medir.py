@@ -9,6 +9,10 @@
 #   (e) LUFS integrado y pico real
 #   (f) textos y gráficos (delante y detrás) fuera de la zona segura de Reels 1080×1920:
 #       nada en y < 270, y > 1500, x < 60, x > 1020, ni en x > 930 cuando y > 900 (botones de la derecha)
+#   (g) texto en vertical (prohibido): writing-mode, giros de 90°, letras apiladas una debajo de otra
+#   (h) fondo de color plano: total en segundos (máximo 1,5 s; el modo tarjeta no cuenta)
+#   (i) hojas de revisión visual: 1 cuadro cada 0,5 s, para mirarlas TODAS y calificar con la rúbrica
+#   Al final imprime el CONTROL DE CALIDAD de 7 puntos (pasa / no pasa). Nada se entrega si algo no pasa.
 # Solo numpy + ffmpeg + HyperFrames 0.9.102 por npx (local, gratis). Sin opencv.
 # Convención: las capas que NO son de delante llevan id sombra, fondo, gl, rasgo o fotos.
 import argparse, json, os, re, shutil, subprocess, sys, glob
@@ -139,6 +143,29 @@ for t in tiempos:
     malos = {n: int(z.sum()) for n, z in zonas.items() if z.sum() >= 12}
     if malos: fuera.append({"t": t, "pixeles": malos})
 
+# ---------- (g) texto en vertical ----------
+fuente = open(a.html, encoding="utf8").read()
+vertical = []
+for m_ in re.finditer(r"writing-mode\s*:\s*vertical[^;]*|text-orientation\s*:[^;]*|rotation\s*:\s*-?(?:90|270)\b|transform\s*:[^;>]*rotate\(\s*-?(?:90|270)deg", fuente):
+    vertical.append(m_.group(0))
+for m_ in re.finditer(r"#([\w-]+)\s+span\s*\{[^}]*display\s*:\s*block", fuente):   # letras sueltas apiladas
+    el = re.search(r'id="' + re.escape(m_.group(1)) + r'"[^>]*>(.*?)</div>', fuente, re.S)
+    if el and len(re.findall(r"<span[^>]*>\s*\S\s*</span>", el.group(1))) >= 3: vertical.append("#" + m_.group(1) + ": letras apiladas")
+for m_ in re.finditer(r"\.style\.top\s*=\s*\([^)]*[\s(]i\s*\*", fuente):          # letras colocadas una debajo de otra por código
+    vertical.append("letras apiladas por código: " + m_.group(0))
+
+# ---------- (h) fondo de color plano (total) ----------
+plano = 0.0
+for m_ in re.finditer(r'class="[^"]*fondo-plano', fuente):
+    antes = [x for x in re.finditer(r'data-start="([\d.]+)"\s+data-duration="([\d.]+)"', fuente[:m_.start()])]
+    if antes: plano += float(antes[-1].group(2))
+
+# ---------- (i) hojas de revisión visual: 1 cuadro cada 0,5 s ----------
+hojas_dir = os.path.join(os.path.dirname(os.path.abspath(a.salida)) if a.salida else proy, "revision")
+shutil.rmtree(hojas_dir, ignore_errors=True); os.makedirs(hojas_dir, exist_ok=True)
+sh(f'ffmpeg -v error -i "{a.video}" -vf "fps=2,scale=216:384,tile=8x2" "{os.path.join(hojas_dir, "hoja_%02d.jpg")}"')  # hoja n = segundos 8(n-1) a 8n, de 0,5 en 0,5
+hojas = sorted(glob.glob(os.path.join(hojas_dir, "hoja_*.jpg")))
+
 # ---------- (d) papel ----------
 tramos = set()
 for m_ in re.finditer(r'<[^>]*data-papel[^>]*>', open(a.html, encoding="utf8").read()):
@@ -158,8 +185,19 @@ rep = {"duracion_s": dur,
        "b_pct_encuadre_quieto": round(pct_quieto, 1), "b_tramo_quieto_mas_largo_s": mayor_quieto,
        "c_choques_con_la_cara": choques, "c_muestras": len(tiempos),
        "d_pct_papel": round(pct_papel, 1),
-       "f_fuera_de_zona_segura": fuera, "e_lufs": float(lufs), "e_pico_real_dbfs": float(pico)}
+       "f_fuera_de_zona_segura": fuera, "e_lufs": float(lufs), "e_pico_real_dbfs": float(pico),
+       "g_texto_vertical": vertical, "h_fondo_plano_s": round(plano, 2), "i_hojas_revision": hojas}
+ok = lambda b: "pasa" if b else "NO PASA"
+rep["control"] = {
+ "1 zona segura Reels": ok(not fuera),
+ "2 rostro libre": ok(not choques) if not choques else "revisar a ojo los cuadros marcados en c (la piel da falsos positivos)",
+ "3 texto horizontal": ok(not vertical),
+ "4 legibilidad (completo, sin pisarse, >= 20 px)": "revisar a ojo en las hojas de (i)",
+ "5 ritmo (<= 3 s sin cambio; plano <= 1,5 s)": ok(mayor[1] - mayor[0] <= 3 and plano <= 1.5),
+ "6 volumen -14 LUFS": ok(abs(float(lufs) + 14) <= 1),
+ "7 revisión visual con rúbrica (todo >= 4)": "mirar TODAS las hojas de (i) y calificar cada recurso"}
 if a.salida: json.dump(rep, open(a.salida, "w", encoding="utf8"), ensure_ascii=False, indent=1)
 sys.stdout.reconfigure(encoding="utf-8")
 print(json.dumps(rep, ensure_ascii=False, indent=1))
+if vertical: print("ATENCIÓN: texto en vertical (prohibido):", vertical)
 if fuera: print("ATENCIÓN: hay textos o gráficos fuera de la zona segura de Reels en", [float(f["t"]) for f in fuera], "-> corrige y vuelve a renderizar antes de entregar.")
