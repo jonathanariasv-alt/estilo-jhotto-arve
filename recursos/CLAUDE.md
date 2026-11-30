@@ -88,6 +88,28 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
 **Fase 7 — Aprendizajes**
 - Si algo no le gusta, pregunta el porqué si no lo dijo, corrige y anota la regla en `aprendizajes.md` (fecha + regla en positivo y concreta).
 
+## 4b. Modo B-roll (se activa solo, según lo que entregue el usuario)
+**Detección (antes de la Fase 1):**
+- **Un solo clip** → estilo normal. No se agrega B-roll externo ni se cambia nada.
+- **Varias tomas** (en el mensaje o en una misma carpeta dentro de `Material grabado/`) → modo B-roll.
+- **"sin broll"** → se edita solo la toma principal aunque haya más. **"con broll"** con un solo clip → avisar que necesita pasar más tomas.
+- Clasificar con `py tools/tomas.py <tomas o carpeta> --salida Trabajo/<video>/tomas.json --hojas Trabajo/<video>/tomas` (audio + fotogramas):
+  - **PRINCIPAL**: la que más voz tiene hablando a cámara. Es la base y su audio manda.
+  - **OTRO_ANGULO**: habla lo mismo a cámara; se sincroniza por el audio (desfase que da la herramienta) y se usa como segundo plano (cerrado / abierto).
+  - **BROLL**: sin voz a cámara (lugares, manos, objetos, acciones, detalles).
+  - **AMBIGUA**: solo en ese caso se le pregunta al usuario.
+- Antes de editar, mostrarle la clasificación **en una línea por toma**.
+
+**Cómo se edita en modo B-roll:**
+- Mirar la hoja de cada B-roll y etiquetarla en `Trabajo/<video>/analisis.md`: qué se ve, acción, luz, colores y mejores segundos (`tomas.json` → `mejores_s`, sin temblor ni desenfoque).
+- Cada B-roll va en la frase donde lo que se dice coincide con lo que se ve. La voz de la principal sigue sonando debajo.
+- Ritmo: alternar cara y B-roll cada 1,5–3 s en la explicación. Volver a la cara en el gancho, en los datos importantes y en el cierre.
+- No repetir una toma de B-roll salvo que no haya más.
+- Si la principal está en 4K, se pueden sacar plano cerrado y abierto recortando, siempre con la cara completa.
+- Sobre el B-roll van subtítulos y textos con todas las reglas (rostro libre, zona segura, nunca vertical, paleta). Los efectos de la biblioteca se usan con una razón, no en todo.
+- Color: igualar cada toma a la principal con `py tools/igualar_color.py <principal_con_look> <toma> <toma>.cube` + `lut3d` (revisar que la piel no se tiña; si pasa, bajar `--fuerza`).
+- El control de calidad de 7 puntos aplica igual.
+
 ## 5. Reglas que no se rompen
 1. **Rostro intocable.** Lo único prohibido es tocar el rostro: ningún texto, título, subtítulo, rótulo ni gráfico tapa la cara, los ojos ni la boca. El resto de la pantalla es libre (arriba, a los lados de la cabeza, pared, camiseta, estampado, abajo): varía posición y tamaño (nunca más de 2 textos seguidos en el mismo lugar) y cuida que cada texto se lea sobre lo que tenga detrás.
 2. **Color del propio material.** La paleta sale del outfit, producto o fondo del video.

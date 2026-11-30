@@ -5,7 +5,7 @@ Editor de video vertical (1080×1920) con Claude: tú grabas, Claude edita con e
 ## Qué trae
 - **4 skills**
   - `configurar` — instala y verifica todo (FFmpeg, Node, Python con numpy y OpenCV, HyperFrames 0.9.102, transcripción local en español con Parakeet, recorte de persona, gl-transitions, fuentes), arma tu carpeta de trabajo y hace un render de prueba. Tú no abres ninguna terminal.
-  - `editar-mi-estilo` — el flujo de 7 fases: análisis → look → ideas → hoja de edición → fotos de control → **tu "dale"** → render con medición → aprendizajes.
+  - `editar-mi-estilo` — detecta solo si es un clip (estilo normal) o varias tomas (modo B-roll: principal, otro ángulo sincronizado por audio y B-roll con color igualado), y sigue el flujo de 7 fases: análisis → look → ideas → hoja de edición → fotos de control → **tu "dale"** → render con medición → aprendizajes.
   - `recetas` — persona dinámica, explicador con datos, collage editorial y cierre con CTA.
   - `panel` — panel local de edición (127.0.0.1) con vista previa en vivo y línea de tiempo: cambias texto, fuente aprobada, color de la paleta, tamaño, posición arrastrando, efecto aprobado y tiempos; bloquea rostro, zona segura y texto vertical. Guardas y Claude aplica, controla y renderiza una vez.
 - **146 efectos aprobados** en 9 grupos (cámara, transiciones de corte, papel, trazos a mano, títulos, datos, interfaz, cierre y golpes, 40 transiciones gl), cada uno con su vitrina.
@@ -45,9 +45,10 @@ tu-carpeta/
 - Unos 1,5 GB libres para los modelos locales (transcripción ~640 MB, recorte de persona ~170 MB, onnxruntime ~240 MB), descargados una sola vez.
 
 ## Versión
-1.1.0 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
+1.3.0 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
 
 ### Cambios
+- **1.3.0** — Modo B-roll automático: con un solo clip se edita igual que siempre; con varias tomas `tools/tomas.py` clasifica cada una por audio y fotogramas (principal, otro ángulo con desfase de audio, B-roll o ambigua) y da luz, colores y mejores segundos de cada B-roll; `tools/igualar_color.py` iguala el color de cada toma a la principal con una LUT 3D. "sin broll" y "con broll" para forzarlo. Mismas reglas y control de 7 puntos.
 - **1.1.0** — Nuevo `/panel` (Windows y Mac, sin dependencias nuevas): servidor local en 127.0.0.1, vista previa idéntica al render (`panel/ajustes.js`), línea de tiempo, edición de texto, fuente, color, tamaño, posición, efecto y tiempos, con bloqueo de rostro, zona segura y texto vertical revisado en todo el tramo de cada texto. Guarda `Trabajo/<video>/panel.json`; `panel/aplicar.mjs` crea la versión siguiente y se renderiza una vez después del control de calidad.
 - **1.0.5** — El control de calidad ya no deja puntos "a ojo": (2) rostro con detector de caras OpenCV sobre el video final (`tools/cara_fina.py`; la mano en la barbilla ya no infla la cara y cuenta el punch-in y el modo tarjeta); (4) legibilidad medida en el DOM real con la caja de tinta de cada letra (`tools/textos.mjs`: textos cortados, pisados o a menos de 20 px, texto vertical y zona segura, entendiendo máscaras `clip-path`); (7) Claude revisa todas las hojas con la rúbrica. Regla de trabajo: Claude revisa sus propios cuadros antes de entregar y nunca entrega algo que falle.
 - **1.0.4** — Control de calidad de 7 puntos antes de entregar cualquier render (zona segura, rostro, texto horizontal, legibilidad sin textos pisados, ritmo y fondo plano ≤ 1,5 s, −14 LUFS y revisión visual de 1 cuadro cada 0,5 s con la rúbrica); se corrige y se vuelve a renderizar hasta que pase todo. Prohibido el texto en vertical. `medir.py` suma (g) texto vertical, (h) segundos de fondo plano, (i) hojas de revisión y la tabla pasa / no pasa.

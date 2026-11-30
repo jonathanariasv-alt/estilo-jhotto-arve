@@ -16,6 +16,14 @@ Este flujo es **cerrado**: no se inventan estilos, efectos ni gráficos fuera de
 
 Nombres: `<video>` = nombre del archivo sin extensión. Todo lo intermedio va en `Trabajo/<video>/`; la composición en `Componentes/videos/<video>.html`; sus medios en `Componentes/assets/<video>/` (HyperFrames solo lee archivos dentro de `Componentes/`).
 
+## ¿Una toma o varias? (modo B-roll, se decide solo)
+- **Un solo clip** → estilo normal, sin B-roll externo.
+- **Varias tomas** (en el mensaje o en una carpeta dentro de `Material grabado/`) → modo B-roll (CLAUDE.md §4b). Si el usuario escribe **"sin broll"**, solo la toma principal; si escribe **"con broll"** y hay un solo clip, pídele más tomas.
+- Desde `Componentes/`: `python tools/tomas.py "../Material grabado/<carpeta o tomas>" --salida ../Trabajo/<video>/tomas.json --hojas ../Trabajo/<video>/tomas` → PRINCIPAL, OTRO_ANGULO (con desfase de audio), BROLL o AMBIGUA, y para cada B-roll luz, colores y mejores segundos.
+- Muéstrale la clasificación **en una línea por toma** antes de editar. Pregunta solo por las AMBIGUA.
+- Mira la hoja de cada B-roll y etiquétala (qué se ve, acción, luz, colores, mejores segundos) en `analisis.md`. Iguala el color de cada toma a la principal con `python tools/igualar_color.py <principal con look> <toma> <toma>.cube` y `lut3d`.
+- En la hoja de edición: cada B-roll en la frase donde lo dicho coincide con lo que se ve (la voz de la principal sigue); alterna cara / B-roll cada 1,5–3 s en la explicación y vuelve a la cara en gancho, datos y cierre; no repitas tomas salvo que no haya más; con principal 4K, plano cerrado y abierto recortando con la cara completa.
+
 ## Fase 1 — Análisis → `Trabajo/<video>/analisis.md`
 1. **Material:** si el clip es HDR (iPhone: `color_transfer` = `arib-std-b67` o `smpte2084`), pásalo a SDR Rec.709 antes de medir (`zscale … tonemap=mobius`, igual que `tools/preparar_clip.mjs`). Escala 1080×1920, 30 p → `Componentes/assets/<video>/base.mp4`.
 2. **Transcripción** por palabra (Parakeet, local y gratis): `npx --yes hyperframes@0.9.102 transcribe assets/<video>/base.mp4 --engine parakeet -l es -d ../Trabajo/<video>` → `Trabajo/<video>/transcript.json`. Corrige nombres, marcas, tildes y puntuación, y guarda la versión corregida como `Trabajo/<video>/transcripcion.json`. Si dice que Parakeet no está instalado, corre la skill `configurar` (no uses whisper ni servicios de pago).
