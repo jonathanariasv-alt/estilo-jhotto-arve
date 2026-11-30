@@ -23,6 +23,7 @@ Nombres: `<video>` = nombre del archivo sin extensión. Todo lo intermedio va en
 - Muéstrale la clasificación **en una línea por toma** antes de editar. Pregunta solo por las AMBIGUA.
 - Mira la hoja de cada B-roll y etiquétala (qué se ve, acción, luz, colores, mejores segundos) en `analisis.md`. Iguala el color de cada toma a la principal con `python tools/igualar_color.py <principal con look> <toma> <toma>.cube` y `lut3d`.
 - Toda toma que va en un marco (B-roll en página editorial, polaroid, tarjeta, carrusel) se prepara con `python tools/encuadre.py <toma> --aspecto <ancho:alto> --dur <s> --ancho <px> --salida assets/<video>/<nombre>.mp4` y lleva `data-marco`: persona con cabeza completa y aire arriba, ojos en el tercio superior y hombros; objeto completo y centrado. Si no cabe (código 3), otra variante u otra toma; nunca se corta el sujeto.
+- En ideas abstractas o frases fuertes del modo B-roll se puede usar **150 pagina-editorial** (máx. 1–2 por video), con su toma encuadrada para el marco de la variante.
 - En la hoja de edición: cada B-roll en la frase donde lo dicho coincide con lo que se ve (la voz de la principal sigue); alterna cara / B-roll cada 1,5–3 s en la explicación y vuelve a la cara en gancho, datos y cierre; no repitas tomas salvo que no haya más; con principal 4K, plano cerrado y abierto recortando con la cara completa.
 
 ## Fase 1 — Análisis → `Trabajo/<video>/analisis.md`

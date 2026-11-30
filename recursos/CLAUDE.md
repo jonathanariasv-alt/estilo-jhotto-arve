@@ -116,6 +116,7 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
 - Sobre el B-roll van subtítulos y textos con todas las reglas (rostro libre, zona segura, nunca vertical, paleta). Los efectos de la biblioteca se usan con una razón, no en todo.
 - Si la principal está en 4K, se pueden sacar plano cerrado y abierto recortando, siempre con la cara completa.
 - Sobre el B-roll van subtítulos y textos con todas las reglas (rostro libre, zona segura, nunca vertical, paleta). Los efectos de la biblioteca se usan con una razón, no en todo.
+- **150 pagina-editorial**: solo en modo B-roll y en una idea abstracta o frase fuerte. Papel fotografiado que rota, una toma de B-roll del usuario en blanco y negro dentro de un marco (preparada con `tools/encuadre.py`), titular de 2 líneas con la palabra clave en un color de la paleta y un párrafo pequeño con lo que dice (sin cifras inventadas).
 - Color: igualar cada toma a la principal con `py tools/igualar_color.py <principal_con_look> <toma> <toma>.cube` + `lut3d` (revisar que la piel no se tiña; si pasa, bajar `--fuerza`).
 - El control de calidad de 7 puntos aplica igual.
 

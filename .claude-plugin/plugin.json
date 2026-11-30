@@ -1,7 +1,7 @@
 {
   "name": "estilo-jhotto-arve",
-  "version": "1.4.0",
-  "description": "Estilo Jhotto Arve: editor de video vertical (1080×1920) con Claude. Flujo de 7 fases con modo B-roll automático, plan, panel local de ajustes a mano, hoja de edición, fotos de control y tu \"dale\" antes del render; 146 efectos aprobados con sus vitrinas, recetas, medición de calidad y sonidos propios. Todo local y gratis (HyperFrames 0.9.102, FFmpeg, Node, Python).",
+  "version": "1.5.0",
+  "description": "Estilo Jhotto Arve: editor de video vertical (1080×1920) con Claude. Flujo de 7 fases con modo B-roll automático, plan, panel local de ajustes a mano, hoja de edición, fotos de control y tu \"dale\" antes del render; 147 efectos aprobados con sus vitrinas, recetas, medición de calidad y sonidos propios. Todo local y gratis (HyperFrames 0.9.102, FFmpeg, Node, Python).",
   "author": {
     "name": "Jhotto Arve"
   },

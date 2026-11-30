@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vitrina 150 — pagina-editorial (3 variantes)</title>
+  <link rel="stylesheet" href="assets/fuentes.css" />
+  <link rel="stylesheet" href="estilo/estilo.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    /* 150 pagina-editorial — solo en modo B-roll, para una idea abstracta o una frase fuerte.
+       Fondo: uno de los 3 papeles fotografiados (rotan). Marco: una toma de B-roll del usuario en blanco y negro.
+       Titular en 2 líneas (la palabra clave en un color de la paleta medida) + párrafo pequeño con lo que dice.
+       Colores: los de la paleta medida del video (estilo/estilo.css). Tomas: assets/clip_usuario/marco_a|b|c.mp4,
+       preparadas con tools/encuadre.py (A --aspecto 824:574, B 464:724, C 1:1) desde las tomas de B-roll del usuario.
+       Textos de ejemplo: en un video van frases que el usuario dice (sin cifras inventadas). */
+    :root { --clave: var(--acento-1-papel); --acento: var(--acento-1); --tinta: var(--base-oscura); --gris: #3d3a3c; }
+    html, body { margin: 0; background: var(--base-oscura); }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--voz-1); background: var(--base-oscura); }
+    .pag { position: absolute; inset: 0; opacity: 0; }
+    .pag > .papel { position: absolute; inset: -20px; }
+    .marco { position: absolute; opacity: 0; }
+    .marco .borde { position: absolute; inset: 0; background: #f7f3ec; box-shadow: 0 14px 26px rgba(11,16,11,.30), 0 2px 4px rgba(11,16,11,.25); }
+    .marco video { position: absolute; left: 18px; top: 18px; object-fit: cover; filter: grayscale(1) contrast(1.18) brightness(1.02); }
+    .marco .grano { position: absolute; left: 18px; top: 18px; background-image: url("assets/papel/papel_neutro_codigo.png"); background-size: 600px; mix-blend-mode: multiply; opacity: .28; }
+    .cinta { position: absolute; width: 230px; height: 70px; background: rgba(247,243,236,.72); box-shadow: 0 2px 5px rgba(0,0,0,.15); }
+    .tit { position: absolute; color: var(--tinta); white-space: nowrap; }
+    .tit .l1 { display: block; font: 800 92px/1 var(--voz-1); letter-spacing: -0.03em; }
+    .tit .l2 { display: block; margin-top: 22px; font: italic 400 150px/0.95 var(--voz-2); letter-spacing: -0.01em; }
+    .tit .l2 em { font-style: italic; color: var(--clave); }
+    .tit span.w { display: inline-block; opacity: 0; }
+    .par { position: absolute; font: 500 40px/1.32 var(--voz-1); color: var(--gris); letter-spacing: -0.005em; }
+    .par span.ln { display: block; opacity: 0; }
+    .raya { position: absolute; height: 8px; border-radius: 4px; background: var(--acento); transform-origin: 0 50%; transform: scaleX(0); }
+
+    /* A · portada: titular arriba, foto grande, párrafo abajo */
+    #a-tit { left: 90px; top: 300px; }
+    #a-raya { left: 92px; top: 568px; width: 300px; }
+    #a-marco { left: 110px; top: 620px; width: 860px; height: 610px; }
+    #a-marco video, #a-marco .grano { width: 824px; height: 574px; }
+    #a-par { left: 110px; top: 1270px; width: 800px; }
+
+    /* B · columna: titular arriba, foto a la izquierda, párrafo a la derecha */
+    #b-tit { left: 90px; top: 300px; }
+    #b-tit .l2 { font-size: 128px; }
+    #b-marco { left: 80px; top: 640px; width: 500px; height: 760px; }
+    #b-marco video, #b-marco .grano { width: 464px; height: 724px; }
+    #b-raya { left: 620px; top: 700px; width: 120px; }
+    #b-par { left: 620px; top: 740px; width: 300px; font-size: 40px; }
+
+    /* C · polaroid: foto arriba con cinta, titular debajo, párrafo al pie */
+    #c-marco { left: 200px; top: 300px; width: 680px; height: 680px; }
+    #c-marco .borde { inset: 0 0 -70px 0; }
+    #c-marco video, #c-marco .grano { width: 644px; height: 644px; }
+    #c-cinta { left: 425px; top: 272px; transform: rotate(-5deg); }
+    #c-tit { left: 90px; top: 1090px; }
+    #c-par { left: 90px; top: 1372px; width: 820px; }
+  </style>
+</head>
+<body>
+<div id="root" data-composition-id="vitrina-150" data-width="1080" data-height="1920" data-duration="10.8" data-fps="30">
+
+  <!-- A · portada (papel 1) -->
+  <div id="pa" class="pag clip" data-start="0" data-duration="3.95" data-track-index="1" data-papel>
+    <div class="papel tx-foto-1"></div>
+    <div id="a-tit" class="tit"><span class="l1"><span class="w">Una</span> <span class="w">idea</span> <span class="w">que</span></span><span class="l2"><em><span class="w">importa</span></em></span></div>
+    <div id="a-raya" class="raya"></div>
+    <div id="a-marco" class="marco"><div class="borde"></div><video id="va" class="clip" data-marco src="assets/clip_usuario/marco_a.mp4" data-start="0" data-duration="3.95" data-track-index="2" muted playsinline></video><div class="grano"></div></div>
+    <div id="a-par" class="par"><span class="ln">Aquí va, en pocas palabras, lo que</span><span class="ln">dices en ese momento del video,</span><span class="ln">sin cifras que no hayas dicho.</span></div>
+  </div>
+
+  <!-- B · columna (papel 2) -->
+  <div id="pb" class="pag clip" data-start="3.6" data-duration="3.95" data-track-index="4" data-papel>
+    <div class="papel tx-foto-2"></div>
+    <div id="b-tit" class="tit"><span class="l1"><span class="w">Lo</span> <span class="w">que</span> <span class="w">dices</span></span><span class="l2"><span class="w">en</span> <span class="w">una</span> <em><span class="w">página</span></em></span></div>
+    <div id="b-marco" class="marco"><div class="borde"></div><video id="vb" class="clip" data-marco src="assets/clip_usuario/marco_b.mp4" data-start="3.6" data-duration="3.95" data-track-index="3" muted playsinline></video><div class="grano"></div></div>
+    <div id="b-raya" class="raya"></div>
+    <div id="b-par" class="par"><span class="ln">Un párrafo</span><span class="ln">corto con</span><span class="ln">la frase</span><span class="ln">que dices</span><span class="ln">en ese</span><span class="ln">momento.</span></div>
+  </div>
+
+  <!-- C · polaroid (papel 3) -->
+  <div id="pc" class="pag clip" data-start="7.2" data-duration="3.6" data-track-index="1" data-papel>
+    <div class="papel tx-foto-3"></div>
+    <div id="c-marco" class="marco"><div class="borde"></div><video id="vc" class="clip" data-marco src="assets/clip_usuario/marco_c.mp4" data-start="7.2" data-duration="3.6" data-track-index="2" muted playsinline></video><div class="grano"></div></div>
+    <div id="c-cinta" class="cinta" style="opacity:0"></div>
+    <div id="c-tit" class="tit"><span class="l1"><span class="w">Una</span> <span class="w">frase</span></span><span class="l2"><em><span class="w">fuerte</span></em></span></div>
+    <div id="c-par" class="par"><span class="ln">La palabra clave va en el color</span><span class="ln">de la paleta de tu video.</span></div>
+  </div>
+
+  <div id="etq" class="etiqueta clip" data-start="0" data-duration="10.8" data-track-index="9"><div class="etiqueta-in"><div class="etiqueta-papel papel papel-sombra"></div><div class="etiqueta-num" id="e-num">150</div><div class="etiqueta-nom" id="e-nom">pagina-editorial</div><div class="etiqueta-des" id="e-des"></div></div></div>
+</div>
+<script src="estilo/estilo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var A = window.ESTILO, F = 1 / 30, DUR = 10.8, tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  A.rasgar(".etiqueta-papel", 7, 12, 1501);
+  function nombre(t, des) { tl.set("#e-des", { textContent: des }, t); }
+  A.etiqueta(tl, "etq", 0, DUR, 1);
+
+  // entrada de la página: sube 0,32 s (cambio de idea ≤ 0,4 s), el papel queda quieto
+  function pagina(sel, t) { if (t === 0) { tl.set(sel, { opacity: 1, yPercent: 0 }, 0); return; } tl.set(sel, { opacity: 0, yPercent: 0 }, 0); tl.fromTo(sel, { opacity: 1, yPercent: 100 }, { yPercent: 0, duration: 0.32, ease: "power3.out", immediateRender: false }, t); }
+  // palabras que suben (74) y palabra clave con golpe (63, máx. 1,12)
+  function titular(sel, t) {
+    var ws = document.querySelectorAll(sel + " .w");
+    ws.forEach(function (w, i) {
+      var clave = w.closest("em");
+      if (clave) { [1.12, 1.06, 1.02, 1].forEach(function (s, k) { tl.set(w, { opacity: 1, scale: s, transformOrigin: "0% 80%" }, t + 0.16 + i * 3 * F + k / 12); }); }
+      else tl.fromTo(w, { opacity: 0, y: 26, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 5 * F, ease: "power2.out", immediateRender: false }, t + i * 3 * F);
+    });
+  }
+  // marco de papel en stop motion (12 fps) desde abajo
+  function marco(sel, t, giro) {
+    [0, 1, 2, 3].forEach(function (k) { var u = k / 3; tl.set(sel, { opacity: 1, y: 70 * (1 - u), rotation: giro + (k % 2 ? 1.4 : -1.4) * (1 - u) }, t + k / 12); });
+    tl.set(sel, { y: 0, rotation: giro }, t + 4 / 12);
+    A.vaiven(tl, sel, t + 5 / 12, t + 3.2, giro > 0 ? 1 : -1, 1502 + Math.round(t * 10));
+  }
+  function parrafo(sel, t) { document.querySelectorAll(sel + " .ln").forEach(function (l, i) { tl.fromTo(l, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 6 * F, ease: "power2.out", immediateRender: false }, t + i * 3 * F); }); }
+  function raya(sel, t) { tl.fromTo(sel, { scaleX: 0 }, { scaleX: 1, duration: 6 * F, ease: "power2.inOut", immediateRender: false }, t); }
+
+  // A · portada
+  nombre(0, "A · portada: titular, foto grande, párrafo");
+  pagina("#pa", 0); titular("#a-tit", 0.15); raya("#a-raya", 0.75); marco("#a-marco", 0.4, -1.2); parrafo("#a-par", 0.95);
+  // B · columna
+  nombre(3.6, "B · columna: foto a la izquierda, texto a la derecha");
+  pagina("#pb", 3.6); titular("#b-tit", 3.75); marco("#b-marco", 4.0, -2.4); raya("#b-raya", 4.45); parrafo("#b-par", 4.55);
+  // C · polaroid
+  nombre(7.2, "C · polaroid: foto con cinta, titular abajo");
+  pagina("#pc", 7.2); marco("#c-marco", 7.35, 1.8); tl.set("#c-cinta", { opacity: 1 }, 7.35 + 4 / 12); titular("#c-tit", 7.7); parrafo("#c-par", 8.3);
+
+  tl.set({}, {}, DUR);
+  window.__timelines["vitrina-150"] = tl;
+})();
+</script>
+</body>
+</html>

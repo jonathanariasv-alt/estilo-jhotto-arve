@@ -8,7 +8,7 @@ Editor de video vertical (1080×1920) con Claude: tú grabas, Claude edita con e
   - `editar-mi-estilo` — detecta solo si es un clip (estilo normal) o varias tomas (modo B-roll: principal, otro ángulo sincronizado por audio y B-roll con color igualado), y sigue el flujo de 7 fases: análisis → look → ideas → hoja de edición → fotos de control → **tu "dale"** → render con medición → aprendizajes.
   - `recetas` — persona dinámica, explicador con datos, collage editorial y cierre con CTA.
   - `panel` — panel local de edición (127.0.0.1) con vista previa en vivo y línea de tiempo: cambias texto, fuente aprobada, color de la paleta, tamaño, posición arrastrando, efecto aprobado y tiempos; bloquea rostro, zona segura y texto vertical. Guardas y Claude aplica, controla y renderiza una vez.
-- **146 efectos aprobados** en 9 grupos (cámara, transiciones de corte, papel, trazos a mano, títulos, datos, interfaz, cierre y golpes, 40 transiciones gl), cada uno con su vitrina.
+- **147 efectos aprobados** en 9 grupos (cámara, transiciones de corte, papel, trazos a mano, títulos, datos, interfaz, cierre y golpes, 40 transiciones gl), cada uno con su vitrina.
 - **Control de calidad de 7 puntos** (`medir.py`): zona segura de Reels, rostro (detector OpenCV sobre el video final), texto horizontal, legibilidad medida en el DOM real (`tools/textos.mjs`), ritmo y fondo plano, −14 LUFS y hojas de revisión. Nada se entrega si algo falla.
 - **15 sonidos propios** (whoosh, golpe, pop, click, rasgado), 64 fuentes libres y texturas de papel.
 
@@ -45,9 +45,10 @@ tu-carpeta/
 - Unos 1,5 GB libres para los modelos locales (transcripción ~640 MB, recorte de persona ~170 MB, onnxruntime ~240 MB), descargados una sola vez.
 
 ## Versión
-1.4.0 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
+1.5.0 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
 
 ### Cambios
+- **1.5.0** — Efecto nuevo aprobado **150 pagina-editorial** (solo modo B-roll): papel fotografiado que rota, toma de B-roll del usuario en B/N dentro de un marco (encuadrada con `tools/encuadre.py`), titular de 2 líneas con la palabra clave en la paleta y párrafo con lo que dice. Variantes portada, columna y polaroid; vitrina en `vitrinas/150-pagina-editorial.html`.
 - **1.4.0** — Encuadre por sujeto para toda toma que va en un marco (B-roll, polaroid, tarjeta, carrusel): `tools/encuadre.py` escoge el tramo nítido y con ojos abiertos (MediaPipe), recorta según la proporción de cada marco centrado en la persona (cabeza completa con aire, ojos en el tercio superior, hombros) o en el objeto principal (saliencia de OpenCV), lo sigue si se mueve y avisa si no cabe. Punto 8 del control de calidad: sujeto dentro del marco, también en modo tarjeta (`data-marco-tarjeta`). Dependencias: numpy<2, opencv-contrib-python 4.11, mediapipe 0.10.21.
 - **1.3.1** — Modo B-roll: toda cara en un B-roll, foto o marco se ve completa (cabeza entera y aire arriba); nunca partida por un borde.
 - **1.3.0** — Modo B-roll automático: con un solo clip se edita igual que siempre; con varias tomas `tools/tomas.py` clasifica cada una por audio y fotogramas (principal, otro ángulo con desfase de audio, B-roll o ambigua) y da luz, colores y mejores segundos de cada B-roll; `tools/igualar_color.py` iguala el color de cada toma a la principal con una LUT 3D. "sin broll" y "con broll" para forzarlo. Mismas reglas y control de 8 puntos.

@@ -173,6 +173,11 @@ Todas aprobadas: 109 PaperTear ★ · 110 PaperLayers · 111 PaperFold · 112 Cr
 - Siempre se fijan TODOS los parámetros de cada shader (por defecto o con la paleta del video).
 - Los cuadros "desde" y "hacia" son fotogramas reales del video en el punto de corte, recortados igual que la cámara.
 
+## Grupo 10 — Modo B-roll · `vitrinas/150-pagina-editorial.html` · 1
+| # | Componente | Superficie | Vitrina | Nota |
+|---|---|---|---|---|
+| 150 | pagina-editorial | editorial | `150-pagina-editorial.html` | Solo en modo B-roll, en una idea abstracta o frase fuerte (máx. 1–2 por video, 2,5–3,5 s; la página sube en ≤ 0,4 s). Papel fotografiado que rota (`tx-foto-1/2/3`), una toma de B-roll del usuario en B/N dentro de un marco de papel en stop motion, titular en 2 líneas con la palabra clave en la paleta del video y párrafo pequeño con lo que dice (sin cifras inventadas). Variantes A portada (824:574), B columna (464:724), C polaroid (1:1). **Las tomas siempre con `tools/encuadre.py`** para la proporción del marco y con `data-marco`. La vitrina lee `assets/clip_usuario/marco_a|b|c.mp4` |
+
 ## Retirados
 | # | Componente | Motivo |
 |---|---|---|
