@@ -8,6 +8,9 @@
 | **gl-transitions** 3.4.0 (40 shaders en `componentes/assets/gl_40.js`) | `componentes/assets/gl_40.js`; paquete npm | MIT o BSD-3-Clause **según cada shader** (39 MIT, 1 BSD-3-Clause: InvertedPageCurl). Autor y licencia también en la cabecera de cada shader | `recursos/licencias/gl-transitions.md`, `recursos/licencias/gl-transitions-LICENSE.txt` |
 | **Fuentes** (64 familias, Fontsource 5.3.0) | `componentes/assets/fonts/` (.woff2) y `assets/fuentes.css` | SIL Open Font License 1.1 (59) o Apache 2.0 (5: Special Elite, Permanent Marker, Rock Salt, Homemade Apple, Ultra) | `recursos/licencias/fuentes/` (un archivo por familia) |
 | **Mapa del mundo** (96 world-map) | `recursos/mapa/mundo_110m.js` | Natural Earth 110m (dominio público) vía world-atlas 2.0.2 | cabecera del archivo |
+| **earshot** 1.0 (escucha de sonido; se instala, no viene en el plugin) | `pip install "earshot[listen,mcp] @ git+https://github.com/Leonxlnx/earshot"` en su propio entorno | MIT (código). Modelos que baja `earshot doctor --fetch`: CLAP `laion/larger_clap_general` Apache-2.0; AST `MIT/ast-finetuned-audioset-10-10-0.4593` (licencia de sus autores) | https://github.com/Leonxlnx/earshot |
+| **real-sfx** (skill de Clipwing; se instala, no viene en el plugin) | `~/.claude/skills/real-sfx` | MIT (scripts); uisfx: código MIT, sonidos CC0 | https://github.com/Clipwing/skills |
+| **Sonidos de Openverse** (los baja `tools/openverse.py` en la carpeta del usuario; **no vienen en el plugin**) | `Sonidos/Openverse/` del usuario | Solo CC0 1.0 o dominio público (Public Domain Mark): uso libre, sin atribución obligatoria. Fuente, autor y licencia de cada uno en `Sonidos/Openverse/creditos.txt` | https://api.openverse.org |
 | **GSAP** 3.14.2 | se carga desde jsDelivr al renderizar | Licencia estándar de GSAP (sin costo) | https://gsap.com/standard-license |
 
 Notas:

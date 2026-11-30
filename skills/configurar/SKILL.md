@@ -62,6 +62,18 @@ Dentro de `TRABAJO/Componentes/`:
 
 Todo lo descargado por HyperFrames queda en `~/.cache/hyperframes/` (compartido entre carpetas de trabajo: no se repite si configuras otra carpeta).
 
+## 4b. Sonido (gratis y local; pregúntale si lo quiere: baja unos 2,5 GB)
+1. **earshot** en su propio entorno (no toca el Python del estilo):
+   Windows `py -3.12 -m venv %USERPROFILE%\.venvs\earshot` · Mac `python3 -m venv ~/.venvs/earshot`; con ese Python:
+   `python -m pip install torch --index-url https://download.pytorch.org/whl/cpu` y
+   `python -m pip install "earshot[listen,mcp] @ git+https://github.com/Leonxlnx/earshot"` (desde GitHub, no desde PyPI).
+   Modelos (~1,1 GB): `earshot doctor --fetch`. Servidor MCP: `claude mcp add earshot --scope user -e EARSHOT_THREADS=3 -- <ruta a earshot> mcp`.
+   Skills: copia `skills/earshot` y `skills/real-sound` del repositorio a `~/.claude/skills/`. No instales el extra `llm` ni pongas claves: eso sube audio a la nube.
+2. **real-sfx**: copia `skills/real-sfx` de https://github.com/Clipwing/skills a `~/.claude/skills/real-sfx` y corre ahí `python scripts/setup.py check`.
+3. **Librería**: desde `Componentes/`, `python tools/openverse.py --destino ../Sonidos/Openverse` (solo CC0 / dominio público, créditos en `creditos.txt`). Luego en real-sfx:
+   `python scripts/setup.py add-library openverse "<ruta>/Sonidos/Openverse" --tier main`, `python scripts/setup.py add-library propios "<ruta>/Recursos/sonidos" --tier extra` y `python scripts/build_index.py`.
+4. Prueba: `earshot timeline` sobre un video corto debe listar la voz y los sonidos con su nivel.
+
 ## 5. Verifica (tabla corta para el usuario)
 | Qué | Cómo | Debe dar |
 |---|---|---|

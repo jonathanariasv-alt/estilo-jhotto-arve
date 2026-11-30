@@ -45,9 +45,10 @@ tu-carpeta/
 - Unos 1,5 GB libres para los modelos locales (transcripción ~640 MB, recorte de persona ~170 MB, onnxruntime ~240 MB), descargados una sola vez.
 
 ## Versión
-1.5.0 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
+1.6.0 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
 
 ### Cambios
+- **1.6.0** — Fase de sonido (6b) con herramientas gratis y locales: `tools/sonido.py` pone sonidos reales en el cuadro exacto con la skill real-sfx (Clipwing, MIT) sobre la voz limpia (sin duplicar los efectos del render), voz protegida y −14 LUFS, y deja un reporte de dónde quedó cada sonido; earshot (MIT) escucha el resultado; `tools/openverse.py` arma una librería solo CC0 / dominio público con sus créditos. El plugin trae las instrucciones y las licencias, no los sonidos.
 - **1.5.0** — Efecto nuevo aprobado **150 pagina-editorial** (solo modo B-roll): papel fotografiado que rota, toma de B-roll del usuario en B/N dentro de un marco (encuadrada con `tools/encuadre.py`), titular de 2 líneas con la palabra clave en la paleta y párrafo con lo que dice. Variantes portada, columna y polaroid; vitrina en `vitrinas/150-pagina-editorial.html`.
 - **1.4.0** — Encuadre por sujeto para toda toma que va en un marco (B-roll, polaroid, tarjeta, carrusel): `tools/encuadre.py` escoge el tramo nítido y con ojos abiertos (MediaPipe), recorta según la proporción de cada marco centrado en la persona (cabeza completa con aire, ojos en el tercio superior, hombros) o en el objeto principal (saliencia de OpenCV), lo sigue si se mueve y avisa si no cabe. Punto 8 del control de calidad: sujeto dentro del marco, también en modo tarjeta (`data-marco-tarjeta`). Dependencias: numpy<2, opencv-contrib-python 4.11, mediapipe 0.10.21.
 - **1.3.1** — Modo B-roll: toda cara en un B-roll, foto o marco se ve completa (cabeza entera y aire arriba); nunca partida por un borde.
