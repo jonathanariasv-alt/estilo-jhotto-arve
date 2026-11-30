@@ -22,6 +22,7 @@ Nombres: `<video>` = nombre del archivo sin extensión. Todo lo intermedio va en
 - Desde `Componentes/`: `python tools/tomas.py "../Material grabado/<carpeta o tomas>" --salida ../Trabajo/<video>/tomas.json --hojas ../Trabajo/<video>/tomas` → PRINCIPAL, OTRO_ANGULO (con desfase de audio), BROLL o AMBIGUA, y para cada B-roll luz, colores y mejores segundos.
 - Muéstrale la clasificación **en una línea por toma** antes de editar. Pregunta solo por las AMBIGUA.
 - Mira la hoja de cada B-roll y etiquétala (qué se ve, acción, luz, colores, mejores segundos) en `analisis.md`. Iguala el color de cada toma a la principal con `python tools/igualar_color.py <principal con look> <toma> <toma>.cube` y `lut3d`.
+- Toda toma que va en un marco (B-roll en página editorial, polaroid, tarjeta, carrusel) se prepara con `python tools/encuadre.py <toma> --aspecto <ancho:alto> --dur <s> --ancho <px> --salida assets/<video>/<nombre>.mp4` y lleva `data-marco`: persona con cabeza completa y aire arriba, ojos en el tercio superior y hombros; objeto completo y centrado. Si no cabe (código 3), otra variante u otra toma; nunca se corta el sujeto.
 - En la hoja de edición: cada B-roll en la frase donde lo dicho coincide con lo que se ve (la voz de la principal sigue); alterna cara / B-roll cada 1,5–3 s en la explicación y vuelve a la cara en gancho, datos y cierre; no repitas tomas salvo que no haya más; con principal 4K, plano cerrado y abierto recortando con la cara completa.
 
 ## Fase 1 — Análisis → `Trabajo/<video>/analisis.md`
@@ -74,6 +75,7 @@ Si el usuario pide cambios a un video que ya se renderizó, NO repitas el plan n
    4. Legibilidad: cada texto se lee completo en su cuadro final; nada de palabras partidas, letras a medio aparecer ni textos que se pisen (separación mínima 20 px entre líneas). Se mide en el DOM real con la caja de tinta de cada letra (`tools/textos.mjs`, `k`).
    5. Ritmo: ningún tramo de más de 3 s sin cambio (`a`); fondo de color plano máximo 1,5 s en total (`h`).
    6. Volumen −14 LUFS (`e`).
+   8. Sujeto dentro del marco (`m`): toda toma con `data-marco` muestra completa a la persona o al objeto.
    7. Revisión visual: mira TODAS las hojas de `revision/` (1 cuadro cada 0,5 s, `i`) y califica cada recurso con la rúbrica; lo que saque menos de 4 se corrige y se vuelve a renderizar.
    Entrega el video solo cuando pase los 7, con una tabla de una línea por punto (pasa / no pasa).
 5. Una línea: "Revísalo antes de publicar."

@@ -81,8 +81,9 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
   4. Legibilidad: cada texto se lee completo en su cuadro final; nada de palabras partidas, letras a medio aparecer ni textos que se pisen (separación mínima 20 px entre líneas). Se mide en el DOM real con la caja de tinta de cada letra (`tools/textos.mjs`, `k`).
   5. Ritmo: ningún tramo de más de 3 s sin cambio (`a`); fondo de color plano máximo 1,5 s en total (`h`).
   6. Volumen −14 LUFS (`e`).
+  8. Sujeto dentro del marco: en toda toma con `data-marco` la persona (cabeza completa con aire hasta los hombros) o el objeto principal se ve completo (`m`; usa la caja que guardó `encuadre.py` o la detecta).
   7. Revisión visual: mira TODAS las hojas de `revision/` (1 cuadro cada 0,5 s, `i`) y califica cada recurso con la rúbrica; lo que saque menos de 4 se corrige y se vuelve a renderizar.
-  Entrega el video solo cuando pase los 7, con una tabla de una línea por punto (pasa / no pasa).
+  Entrega el video solo cuando pase los 8, con una tabla de una línea por punto (pasa / no pasa).
 - Avisa en una línea que lo revise antes de publicar.
 
 **Fase 7 — Aprendizajes**
@@ -105,7 +106,14 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
 - Cada B-roll va en la frase donde lo que se dice coincide con lo que se ve. La voz de la principal sigue sonando debajo.
 - Ritmo: alternar cara y B-roll cada 1,5–3 s en la explicación. Volver a la cara en el gancho, en los datos importantes y en el cierre.
 - No repetir una toma de B-roll salvo que no haya más.
-- Caras completas: toda cara en un B-roll, foto o marco se ve entera (cabeza, pelo o gorro y aire arriba). Si no cabe, se reencuadra o se usa un tramo sin cara; nunca una cara partida por un borde.
+- **Tomas dentro de marcos (B-roll, polaroid, tarjeta, carrusel, página editorial, congelado): siempre con `tools/encuadre.py`**, nunca con un recorte al centro:
+  `python tools/encuadre.py <toma> --aspecto <ancho:alto del marco> --dur <s> --ancho <px> --salida assets/<video>/<nombre>.mp4`
+  - Elige el tramo donde el sujeto está siempre, nítido y (si es persona) con los ojos abiertos (MediaPipe; objeto con saliencia de OpenCV).
+  - Recorta para la proporción de CADA marco, centrado en el sujeto. Persona: cabeza completa con aire arriba (pelo, gorros), ojos en el tercio superior, hombros visibles. Objeto: completo, centrado, con margen. Si el sujeto se mueve, el recorte lo sigue suave.
+  - Si dice que no cabe (código 3), se cambia de variante de layout o de toma; nunca se corta el sujeto. Si avisa que amplía más de 2 veces, mejor otra toma.
+  - En el HTML el `<video>`/`<img>` lleva `data-marco` y `object-fit: cover` sin `object-position` (la toma ya viene encuadrada).
+- Si la principal está en 4K, se pueden sacar plano cerrado y abierto recortando, siempre con la cara completa.
+- Sobre el B-roll van subtítulos y textos con todas las reglas (rostro libre, zona segura, nunca vertical, paleta). Los efectos de la biblioteca se usan con una razón, no en todo.
 - Si la principal está en 4K, se pueden sacar plano cerrado y abierto recortando, siempre con la cara completa.
 - Sobre el B-roll van subtítulos y textos con todas las reglas (rostro libre, zona segura, nunca vertical, paleta). Los efectos de la biblioteca se usan con una razón, no en todo.
 - Color: igualar cada toma a la principal con `py tools/igualar_color.py <principal_con_look> <toma> <toma>.cube` + `lut3d` (revisar que la piel no se tiña; si pasa, bajar `--fuerza`).

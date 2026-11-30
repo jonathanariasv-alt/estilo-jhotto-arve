@@ -11,13 +11,15 @@
 #   (f) textos y gráficos (delante y detrás) fuera de la zona segura de Reels 1080×1920:
 #       nada en y < 270, y > 1500, x < 60, x > 1020, ni en x > 930 cuando y > 900 (botones de la derecha)
 #   (g) texto en vertical (prohibido): writing-mode, giros de 90°, letras apiladas (código y cajas reales del DOM)
+#   (m) sujeto dentro del marco: en cada toma con data-marco (B-roll, polaroid, tarjeta, carrusel, página editorial)
+#       la persona (cabeza completa con aire hasta los hombros) o el objeto principal se ve completo (tools/encuadre.py)
 #   (k) legibilidad en el DOM real (tools/textos.mjs): textos cortados, pisados o a menos de 20 px entre líneas
 #   (h) fondo de color plano: total en segundos (máximo 1,5 s; el modo tarjeta no cuenta)
 #   (i) hojas de revisión visual: 1 cuadro cada 0,5 s, para mirarlas TODAS y calificar con la rúbrica
 #   Al final imprime el CONTROL DE CALIDAD de 7 puntos (pasa / no pasa). Nada se entrega si algo no pasa.
 # Convención: las capas que no son de delante llevan id sombra, fondo, gl, rasgo o fotos; una imagen que ES el video
 # (foto congelada) lleva data-es-video. Ninguna de ellas cuenta como "algo sobre el rostro".
-# numpy + opencv-python-headless<5 + ffmpeg + Node 22 + el CLI de HyperFrames (todo local y gratis).
+# numpy<2 + opencv-contrib-python 4.11 + mediapipe 0.10.21 + ffmpeg + Node 22 + el CLI de HyperFrames (todo local y gratis).
 import argparse, json, os, re, shutil, subprocess, sys, glob
 import numpy as np
 
@@ -149,6 +151,54 @@ if TX:
     for z in TX["zona"]: fuera.append({"t": z["t"], "texto": z["texto"], "caja": z["caja"]})
     for c in TX["rostro"]: choques.append({"t": c["t"], "texto": c["texto"], "caja": c["caja"]})
 
+# ---------- (m) sujeto dentro del marco ----------
+marcos_mal, marcos_revisados = [], 0
+if TX and TX.get("marcos"):
+    sys.path.insert(0, os.path.join(AQUI, "tools"))
+    os.environ.setdefault("GLOG_minloglevel", "3")
+    from encuadre import sujeto, _dims
+    dims = {}
+    for m in TX["marcos"][::2]:                                   # cada 0,5 s
+        f = os.path.join(proy, m["src"])
+        if not os.path.exists(f): continue
+        if f not in dims: dims[f] = _dims(f)
+        vw, vh = dims[f]
+        rx, ry, rw, rh = m["rect"]; X0, Y0, X1, Y1 = m["visible"]
+        cubre = m.get("ajuste", "cover") != "contain"
+        esc = (max if cubre else min)(rw / vw, rh / vh)
+        px, py_ = [float(v.strip("%")) / 100 if v.strip().endswith("%") else 0.5 for v in (m.get("posicion") or "50% 50%").split()[:2]]
+        offx, offy = (rw - vw * esc) * px, (rh - vh * esc) * py_
+        region = [(X0 - rx - offx) / esc, (Y0 - ry - offy) / esc, (X1 - rx - offx) / esc, (Y1 - ry - offy) / esc]
+        side = f + ".encuadre.json"   # toma preparada con encuadre.py: se usa la caja del sujeto que guardó
+        if os.path.exists(side):
+            enc = json.load(open(side, encoding="utf8")); cj = enc["sujeto_en_salida"]
+            su = {"tipo": enc["tipo"], "caja": cj[min(len(cj) - 1, max(0, int(m["t_toma"] * 5)))], "cortado": False}
+        else:
+            raw = subprocess.run(f'ffmpeg -v error -ss {max(0, m["t_toma"])} -i "{f}" -frames:v 1 -f rawvideo -pix_fmt rgb24 -', shell=True, capture_output=True).stdout
+            if len(raw) != vw * vh * 3: continue
+            su = sujeto(np.frombuffer(raw, np.uint8).reshape(vh, vw, 3).copy())
+        marcos_revisados += 1
+        if not su:
+            marcos_mal.append({"t": m["t"], "src": m["src"], "problema": "no se ve sujeto (persona u objeto) en el marco"}); continue
+        x0, y0, x1, y1 = su["caja"]; tol = 0.02 * max(vw, vh)
+        # la caja trae aire y hombros; se exige la cabeza/objeto completos (la caja sin márgenes extra de los hombros)
+        fuera = [n for n, ok_ in (("arriba", y0 >= region[1] - tol), ("izquierda", x0 >= region[0] - tol), ("derecha", x1 <= region[2] + tol), ("abajo", y1 <= region[3] + tol)) if not ok_]
+        if su.get("cortado") or fuera:
+            marcos_mal.append({"t": m["t"], "src": m["src"], "tipo": su["tipo"], "cortado_por": fuera or ["la toma misma"]})
+
+# el punto 2 cuida a la persona que habla; una cara DENTRO de un marco (B-roll, foto) la revisa el punto 8
+if TX and TX.get("marcos") and CARAS:
+    reales = [c for c in CARAS if not c.get("estimada")]
+    def _cara_en_marco(t):
+        c = min(CARAS, key=lambda c: abs(c["t"] - t))
+        if c.get("estimada"):   # no hay cara en ese cuadro: se mira la cara real más cercana
+            if not reales: return True
+            c = min(reales, key=lambda r: abs(r["t"] - t)); t = c["t"]
+        rects = [m["visible"] for m in TX["marcos"] if abs(m["t"] - t) < 0.13]
+        x, y, w, h = c["cara_px"]; cx, cy = x + w / 2, y + h / 2
+        return any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] for r in rects)
+    choques = [c for c in choques if not _cara_en_marco(c["t"])]
+
 # ---------- (h) fondo de color plano (total) ----------
 plano = 0.0
 for m_ in re.finditer(r'class="[^"]*fondo-plano', fuente):
@@ -173,15 +223,17 @@ pct_papel = 100 * papel / dur
 
 # ---------- (e) sonido ----------
 eb = sh(f'ffmpeg -hide_banner -nostats -i "{a.video}" -af ebur128=peak=true -f null -').stderr
-lufs = re.findall(r"I:\s+(-?[\d.]+) LUFS", eb)[-1]; pico = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", eb)[-1]
+_l, _p = re.findall(r"I:\s+(-?[\d.]+) LUFS", eb), re.findall(r"Peak:\s+(-?[\d.]+) dBFS", eb)
+lufs, pico = (_l[-1], _p[-1]) if _l else ("nan", "nan")   # sin audio (vitrinas)
 
 rep = {"duracion_s": dur,
        "a_tramo_mas_largo_sin_cambio_s": round(mayor[1] - mayor[0], 2), "a_donde": mayor,
        "b_pct_encuadre_quieto": round(pct_quieto, 1), "b_tramo_quieto_mas_largo_s": mayor_quieto,
        "c_choques_con_la_cara": choques, "c_muestras": len(tiempos),
        "d_pct_papel": round(pct_papel, 1),
-       "f_fuera_de_zona_segura": fuera, "e_lufs": float(lufs), "e_pico_real_dbfs": float(pico),
+       "f_fuera_de_zona_segura": fuera, "e_lufs": float(lufs) if lufs != "nan" else None, "e_pico_real_dbfs": float(pico) if pico != "nan" else None,
        "g_texto_vertical": vertical, "h_fondo_plano_s": round(plano, 2), "i_hojas_revision": hojas,
+       "m_marcos_revisados": marcos_revisados, "m_sujeto_cortado": marcos_mal,
        "k_textos_cortados": TX["cortados"] if TX else "sin medir", "k_textos_pisados": TX["pisados"] if TX else "sin medir"}
 ok = lambda b: "pasa" if b else "NO PASA"
 rep["control"] = {
@@ -190,7 +242,8 @@ rep["control"] = {
  "3 texto horizontal": ok(not vertical),
  "4 legibilidad (completo, sin pisarse, >= 20 px)": ok(bool(TX) and not TX["cortados"] and not TX["pisados"]),
  "5 ritmo (<= 3 s sin cambio; plano <= 1,5 s)": ok(mayor[1] - mayor[0] <= 3 and plano <= 1.5),
- "6 volumen -14 LUFS": ok(abs(float(lufs) + 14) <= 1),
+ "6 volumen -14 LUFS": ok(abs(float(lufs) + 14) <= 1) if lufs != "nan" else "sin audio",
+ "8 sujeto dentro del marco": ok(not marcos_mal),
  "7 revisión visual con rúbrica (todo >= 4)": "Claude mira TODAS las hojas de (i), califica cada recurso y anota la nota aquí antes de entregar"}
 if a.salida: json.dump(rep, open(a.salida, "w", encoding="utf8"), ensure_ascii=False, indent=1)
 sys.stdout.reconfigure(encoding="utf-8")

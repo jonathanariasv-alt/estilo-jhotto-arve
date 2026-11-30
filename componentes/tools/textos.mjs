@@ -105,10 +105,35 @@ const MEDIR = `(${function (t, ZS) {
     cara = mapa(a.h.map((v, k) => v + (b.h[k] - v) * u));
     margen = mapa(a.p.map((v, k) => v + (b.p[k] - v) * u));
   }
+  // tomas dentro de marcos (data-marco): qué parte del marco se ve, cómo se ajusta la imagen y en qué segundo de la toma va
+  const marcos = [];
+  // data-marco-tarjeta: el video de la cámara cuenta como marco solo mientras está recortado en tarjeta (clip-path inset)
+  for (const m of document.querySelectorAll("video[data-marco], img[data-marco], video[data-marco-tarjeta]")) {
+    if (!vivo(m) || opac(m) < 0.5) continue;
+    const r = m.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
+    let cx0 = 0, cy0 = 0, cx1 = 1080, cy1 = 1920, enTarjeta = false;
+    for (let e = m.parentElement; e && e !== document.body; e = e.parentElement) {
+      const c = getComputedStyle(e), b = e.getBoundingClientRect();
+      if (c.overflow !== "visible") { cx0 = Math.max(cx0, b.left); cy0 = Math.max(cy0, b.top); cx1 = Math.min(cx1, b.right); cy1 = Math.min(cy1, b.bottom); }
+      const ins = (c.clipPath || "").match(/^inset(([^)]*?)(?:s+round[^)]*)?)/);
+      if (ins) {
+        const v = ins[1].trim().split(/s+/).map((x, k) => { const n = parseFloat(x); return x.endsWith("%") ? n / 100 * (k % 2 ? b.width : b.height) : n * (k % 2 ? b.width / (e.offsetWidth || b.width) : b.height / (e.offsetHeight || b.height)); });
+        const [it, ir, ib, il] = [v[0], v[1] ?? v[0], v[2] ?? v[0], v[3] ?? v[1] ?? v[0]];
+        if (it + ir + ib + il > 2) enTarjeta = true;
+        cx0 = Math.max(cx0, b.left + il); cy0 = Math.max(cy0, b.top + it); cx1 = Math.min(cx1, b.right - ir); cy1 = Math.min(cy1, b.bottom - ib);
+      }
+    }
+    if (m.hasAttribute("data-marco-tarjeta") && !enTarjeta) continue;
+    const cs = getComputedStyle(m), cl = m.closest("[data-start]") === m ? m : m;
+    const ts = parseFloat(m.getAttribute("data-start") || (m.closest("[data-start]") || m).getAttribute("data-start") || 0);
+    marcos.push({ src: m.getAttribute("src"), rect: [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10),
+      visible: [Math.max(r.left, cx0), Math.max(r.top, cy0), Math.min(r.right, cx1), Math.min(r.bottom, cy1)].map((v) => Math.round(v)),
+      ajuste: cs.objectFit, posicion: cs.objectPosition, t_toma: Math.round((t - ts + parseFloat(m.getAttribute("data-media-start") || 0)) * 100) / 100 });
+  }
   const out = [];
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const porEl = new Map();
-  for (let n; (n = w.nextNode());) { if (!n.textContent.trim()) continue; const el = n.parentElement; if (!el || ["SCRIPT", "STYLE", "TITLE"].includes(el.tagName)) continue; if (!porEl.has(el)) porEl.set(el, []); porEl.get(el).push(n); }
+  for (let n; (n = w.nextNode());) { if (!n.textContent.trim()) continue; const el = n.parentElement; if (!el || ["SCRIPT", "STYLE", "TITLE"].includes(el.tagName) || el.closest(".etiqueta")) continue; /* .etiqueta = nombre de vitrina */ if (!porEl.has(el)) porEl.set(el, []); porEl.get(el).push(n); }
   for (const [el, nodos] of porEl) {
     if (!vivo(el)) continue;
     const o = opac(el); if (o < 0.9) continue;
@@ -163,15 +188,16 @@ const MEDIR = `(${function (t, ZS) {
   const zona = T.filter((o) => { const [x0, y0, x1, y1] = o.vis; if (x1 <= x0 || y1 <= y0) return false; return y0 < ZS.arriba || y1 > ZS.abajo || x0 < ZS.lado || x1 > 1080 - ZS.lado || (x1 > ZS.bx && y1 > ZS.by); }).map((o) => ({ texto: o.texto, caja: o.vis }));
   const rostro = cara ? T.filter((o) => { const v = o.vis; return v[2] > cara[0] && v[0] < cara[2] && v[3] > cara[1] && v[1] < cara[3]; }).map((o) => ({ texto: o.texto, caja: o.vis })) : [];
   const enMargen = margen ? T.filter((o) => { const v = o.vis; return v[2] > margen[0] && v[0] < margen[2] && v[3] > margen[1] && v[1] < margen[3]; }).length : 0;
-  return { cara, margen, enMargen, rostro, textos: T.length, cortados: T.filter((o) => o.cortado).map((o) => ({ texto: o.texto, caja: o.caja })), verticales: T.filter((o) => o.vertical).map((o) => o.texto), pisados, zona };
+  return { marcos, cara, margen, enMargen, rostro, textos: T.length, cortados: T.filter((o) => o.cortado).map((o) => ({ texto: o.texto, caja: o.caja })), verticales: T.filter((o) => o.vertical).map((o) => o.texto), pisados, zona };
 }})`;
 
-const rep = { cortados: [], pisados: [], verticales: [], zona: [], rostro: [], caras: [], muestras: 0 };
+const rep = { cortados: [], pisados: [], verticales: [], zona: [], rostro: [], caras: [], marcos: [], muestras: 0 };
 for (let t = 0.25; t < dur - 0.02; t += PASO) {
   const tt = Math.round(t * 100) / 100;
   const r = await ev(`${MEDIR}(${tt}, ${JSON.stringify({ ...ZS, sep: SEP })})`);
   rep.muestras++;
   if (r.cara) rep.caras.push({ t: tt, caja: r.cara, margen: r.margen }); if (r.enMargen) rep.avisos_margen = (rep.avisos_margen || 0) + 1;
+  for (const m of r.marcos) rep.marcos.push({ t: tt, ...m });
   for (const k of ["cortados", "pisados", "zona", "rostro"]) for (const x of r[k]) rep[k].push({ t: tt, ...x });
   for (const x of r.verticales) rep.verticales.push({ t: tt, texto: x });
 }

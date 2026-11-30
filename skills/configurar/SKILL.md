@@ -25,7 +25,7 @@ Haz TÚ todo el trabajo: el usuario nunca abre una terminal ni corre comandos. H
 
 - En Windows, después de instalar con winget la terminal actual no ve los programas nuevos: recarga el PATH en el mismo comando (`$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")`) o usa la ruta completa.
 - En Mac, si no hay Homebrew: pídele al usuario que escriba en Claude (no en una terminal) la línea `! /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`, porque pide su contraseña. Espera a que diga que terminó.
-- Python: `python -m pip install --user "numpy>=2" "opencv-python-headless<5"` (en Mac `python3 -m pip …`). OpenCV 4 (gratis y local) detecta la cara en el control de calidad (`tools/cara_fina.py`); la versión 5 ya no trae ese detector.
+- Python: `python -m pip uninstall -y opencv-python-headless opencv-python` (si existen) y `python -m pip install --user "numpy<2" "opencv-contrib-python==4.11.0.86" "mediapipe==0.10.21"` (en Mac `python3 -m pip …`). Todo gratis y local: OpenCV detecta la cara del control (`tools/cara_fina.py`) y la saliencia de objetos; MediaPipe 0.10.21 trae sus modelos dentro (caras, ojos, silueta) para encuadrar tomas en marcos (`tools/encuadre.py`). Las versiones nuevas de MediaPipe ya no los traen y obligarían a descargarlos aparte.
 
 ## 3. Copia el sistema a la carpeta de trabajo
 Antes de copiar, mira si ya existe cada destino. **Nunca sobrescribas** `CLAUDE.md`, `aprendizajes.md`, ni nada dentro de `Material grabado/`, `Trabajo/` o `Resultados/` sin preguntar: si existen, pregunta si los reemplaza o los deja.
@@ -67,7 +67,7 @@ Todo lo descargado por HyperFrames queda en `~/.cache/hyperframes/` (compartido 
 |---|---|---|
 | FFmpeg | `ffmpeg -version` | una versión |
 | Node | `node -v` | ≥ 22 (el control de textos usa el WebSocket de Node) |
-| Python + numpy + OpenCV | `python -c "import numpy, cv2; print(numpy.__version__, cv2.__version__, hasattr(cv2, 'CascadeClassifier'))"` | numpy ≥ 2, OpenCV 4.x, `True` |
+| Python + numpy + OpenCV + MediaPipe | `python -c "import numpy, cv2, mediapipe as mp; print(numpy.__version__, cv2.__version__, hasattr(cv2, 'saliency'), mp.__version__, hasattr(mp, 'solutions'))"` | numpy 1.26, OpenCV 4.11, `True`, 0.10.21, `True` |
 | HyperFrames | `npx --yes hyperframes@0.9.102 --version` | 0.9.102 |
 | gl-transitions | `node -p "require('./node_modules/gl-transitions/package.json').version"` | 3.4.0 |
 | Fuentes | contar familias en `assets/fuentes.css` | 64 |
