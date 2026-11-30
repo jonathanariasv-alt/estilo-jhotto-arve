@@ -45,9 +45,10 @@ tu-carpeta/
 - Unos 1,5 GB libres para los modelos locales (transcripción ~640 MB, recorte de persona ~170 MB, onnxruntime ~240 MB), descargados una sola vez.
 
 ## Versión
-1.3.0 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
+1.3.1 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
 
 ### Cambios
+- **1.3.1** — Modo B-roll: toda cara en un B-roll, foto o marco se ve completa (cabeza entera y aire arriba); nunca partida por un borde.
 - **1.3.0** — Modo B-roll automático: con un solo clip se edita igual que siempre; con varias tomas `tools/tomas.py` clasifica cada una por audio y fotogramas (principal, otro ángulo con desfase de audio, B-roll o ambigua) y da luz, colores y mejores segundos de cada B-roll; `tools/igualar_color.py` iguala el color de cada toma a la principal con una LUT 3D. "sin broll" y "con broll" para forzarlo. Mismas reglas y control de 7 puntos.
 - **1.1.0** — Nuevo `/panel` (Windows y Mac, sin dependencias nuevas): servidor local en 127.0.0.1, vista previa idéntica al render (`panel/ajustes.js`), línea de tiempo, edición de texto, fuente, color, tamaño, posición, efecto y tiempos, con bloqueo de rostro, zona segura y texto vertical revisado en todo el tramo de cada texto. Guarda `Trabajo/<video>/panel.json`; `panel/aplicar.mjs` crea la versión siguiente y se renderiza una vez después del control de calidad.
 - **1.0.5** — El control de calidad ya no deja puntos "a ojo": (2) rostro con detector de caras OpenCV sobre el video final (`tools/cara_fina.py`; la mano en la barbilla ya no infla la cara y cuenta el punch-in y el modo tarjeta); (4) legibilidad medida en el DOM real con la caja de tinta de cada letra (`tools/textos.mjs`: textos cortados, pisados o a menos de 20 px, texto vertical y zona segura, entendiendo máscaras `clip-path`); (7) Claude revisa todas las hojas con la rúbrica. Regla de trabajo: Claude revisa sus propios cuadros antes de entregar y nunca entrega algo que falle.

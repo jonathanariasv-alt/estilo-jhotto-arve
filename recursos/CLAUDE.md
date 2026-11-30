@@ -105,6 +105,7 @@ La hoja debe cumplir los **mínimos de calidad** (§6). Muéstrala al usuario co
 - Cada B-roll va en la frase donde lo que se dice coincide con lo que se ve. La voz de la principal sigue sonando debajo.
 - Ritmo: alternar cara y B-roll cada 1,5–3 s en la explicación. Volver a la cara en el gancho, en los datos importantes y en el cierre.
 - No repetir una toma de B-roll salvo que no haya más.
+- Caras completas: toda cara en un B-roll, foto o marco se ve entera (cabeza, pelo o gorro y aire arriba). Si no cabe, se reencuadra o se usa un tramo sin cara; nunca una cara partida por un borde.
 - Si la principal está en 4K, se pueden sacar plano cerrado y abierto recortando, siempre con la cara completa.
 - Sobre el B-roll van subtítulos y textos con todas las reglas (rostro libre, zona segura, nunca vertical, paleta). Los efectos de la biblioteca se usan con una razón, no en todo.
 - Color: igualar cada toma a la principal con `py tools/igualar_color.py <principal_con_look> <toma> <toma>.cube` + `lut3d` (revisar que la piel no se tiña; si pasa, bajar `--fuerza`).
