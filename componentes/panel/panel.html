@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel de edición</title>
+<style>
+  :root { --bg:#141716; --panel:#1d2120; --line:#2d3331; --ink:#eef1ee; --mute:#9aa39f; --acc:#e0502a; --ok:#31a33a; --bad:#ff4d4d; --sel:#4da3ff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { height: 52px; display: flex; align-items: center; gap: 16px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; font-weight: 700; }
+  header .mute { color: var(--mute); }
+  #estado { margin-left: auto; color: var(--mute); }
+  button { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--mute); }
+  button.prim { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 700; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  main { display: grid; grid-template-columns: auto 1fr; height: calc(100% - 52px - 150px); min-height: 520px; }
+  #escena { padding: 14px 18px; display: flex; justify-content: center; align-items: flex-start; }
+  #marco { position: relative; width: calc(1080px * var(--s)); height: calc(1920px * var(--s)); background: #000; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  #marco iframe { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; border: 0; transform: scale(var(--s)); transform-origin: 0 0; background: #000; }
+  #capa { position: absolute; inset: 0; pointer-events: none; }
+  #capa div { position: absolute; }
+  .prohibido { background: rgba(255,77,77,.16); }
+  #cara { border: 2px dashed var(--bad); border-radius: 6px; }
+  #cara span { position: absolute; top: -18px; left: 0; font-size: 11px; color: var(--bad); white-space: nowrap; }
+  #selbox { border: 2px solid var(--sel); border-radius: 3px; display: none; }
+  #selbox.mal { border-color: var(--bad); background: rgba(255,77,77,.12); }
+  aside { border-left: 1px solid var(--line); padding: 14px 18px; overflow: auto; }
+  aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 16px 0 8px; }
+  label { display: block; color: var(--mute); font-size: 12px; margin: 10px 0 4px; }
+  input[type=text], input[type=number], select { width: 100%; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font: inherit; }
+  .fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #colores { display: flex; flex-wrap: wrap; gap: 6px; }
+  #colores button { width: 30px; height: 30px; padding: 0; border-radius: 7px; border: 2px solid transparent; }
+  #colores button.on { border-color: var(--ink); }
+  #textos button { display: block; width: 100%; text-align: left; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #textos button.on { border-color: var(--sel); }
+  #aviso { margin-top: 12px; padding: 9px 11px; border-radius: 8px; display: none; }
+  #aviso.mal { display: block; background: rgba(255,77,77,.14); color: #ffb3b3; }
+  #aviso.bien { display: block; background: rgba(49,163,58,.16); color: #a9e5ae; }
+  #vacio { color: var(--mute); }
+  footer { height: 150px; border-top: 1px solid var(--line); padding: 10px 18px; }
+  #controles { display: flex; align-items: center; gap: 12px; }
+  #t { font-variant-numeric: tabular-nums; width: 120px; color: var(--mute); }
+  #reglaje { flex: 1; }
+  #pista { position: relative; height: 88px; margin-top: 8px; background: var(--panel); border-radius: 8px; overflow: hidden; cursor: pointer; }
+  .bar { position: absolute; height: 18px; border-radius: 5px; background: #3b4441; font-size: 11px; line-height: 18px; padding: 0 6px; overflow: hidden; white-space: nowrap; color: #dfe5e2; }
+  .bar.on { background: var(--sel); color: #06121f; }
+  #cabezal { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--acc); pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Panel de edición</h1><span class="mute" id="nombre"></span>
+  <span id="estado">Cargando…</span>
+  <button id="guardar" class="prim" disabled>Guardar</button>
+</header>
+<main>
+  <section id="escena">
+    <div id="marco">
+      <iframe id="vista" src="about:blank"></iframe>
+      <div id="capa">
+        <div class="prohibido" style="left:0;top:0;right:0;height:calc(270px*var(--s))"></div>
+        <div class="prohibido" style="left:0;bottom:0;right:0;height:calc(420px*var(--s))"></div>
+        <div class="prohibido" style="left:0;top:calc(270px*var(--s));width:calc(60px*var(--s));height:calc(1230px*var(--s))"></div>
+        <div class="prohibido" style="right:0;top:calc(270px*var(--s));width:calc(60px*var(--s));height:calc(630px*var(--s))"></div>
+        <div class="prohibido" style="right:0;top:calc(900px*var(--s));width:calc(150px*var(--s));height:calc(600px*var(--s))"></div>
+        <div id="cara"><span>rostro</span></div>
+        <div id="selbox"></div>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div id="vacio">Toca un texto en la vista o una barra de la línea de tiempo. Arrástralo para moverlo.</div>
+    <div id="editor" style="display:none">
+      <h2>Textos de este momento</h2>
+      <div id="textos"></div>
+      <h2>Texto seleccionado</h2>
+      <label>Texto</label><input type="text" id="f-texto">
+      <label>Fuente aprobada</label><select id="f-fuente"></select>
+      <label>Color de la paleta</label><div id="colores"></div>
+      <div class="fila2">
+        <div><label>Tamaño (px)</label><input type="number" id="f-tamano" min="24" max="300" step="2"></div>
+        <div><label>Efecto aprobado</label><select id="f-efecto"></select></div>
+      </div>
+      <div class="fila2">
+        <div><label>Entra (s)</label><input type="number" id="f-inicio" step="0.04" min="0"></div>
+        <div><label>Dura (s)</label><input type="number" id="f-duracion" step="0.04" min="0.3"></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px"><button id="restaurar">Restaurar este texto</button></div>
+      <div id="aviso"></div>
+    </div>
+  </aside>
+</main>
+<footer>
+  <div id="controles"><button id="play">▶ Reproducir</button><span id="t">0,00 s</span><input type="range" id="reglaje" min="0" max="30" step="0.01" value="0"></div>
+  <div id="pista"><div id="cabezal"></div></div>
+</footer>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const ZS = { arriba: 270, abajo: 1500, lado: 60, bx: 930, by: 900 };
+let INFO, W, D, TL, VID, DUR = 30, T = 0, jugando = false, sel = null, clips = [], arrastre = null;
+let cambios = [];
+const cambioDe = (s) => cambios.find((c) => c.sel === s);
+const asegurar = (s) => { let c = cambioDe(s); if (!c) { c = { sel: s }; cambios.push(c); } return c; };
+
+function escala() { const h = window.innerHeight - 52 - 150 - 28; const s = Math.min(h / 1920, 0.42); document.documentElement.style.setProperty("--s", s.toFixed(4)); return s; }
+window.addEventListener("resize", escala);
+const fmt = (t) => t.toFixed(2).replace(".", ",") + " s";
+const estado = (m) => { $("#estado").textContent = m; };
+
+function selector(el) {
+  if (el.id) return "#" + CSS.escape(el.id);
+  const p = el.parentElement; return selector(p) + " > " + el.tagName.toLowerCase() + ":nth-child(" + ([...p.children].indexOf(el) + 1) + ")";
+}
+const directo = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+const clipDe = (el) => el.closest("[data-start]");
+const activo = (c, t) => t >= +c.getAttribute("data-start") && t < +c.getAttribute("data-start") + +c.getAttribute("data-duration");
+function opac(el) { let o = 1; for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const c = W.getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden") return 0; o *= +c.opacity; } return o; }
+
+// ---------- reloj ----------
+function verEn(t) {
+  T = Math.max(0, Math.min(DUR, t));
+  if (TL) TL.seek(T, false);
+  for (const c of clips) c.el.style.visibility = activo(c.el, T) ? "" : "hidden";
+  D.querySelectorAll("audio").forEach((a) => (a.style.visibility = ""));
+  $("#t").textContent = fmt(T); $("#reglaje").value = T;
+  $("#cabezal").style.left = (100 * T / DUR) + "%";
+  dibujarCara(); dibujarSel();
+}
+function irA(t) { if (VID) { try { VID.currentTime = t; estado("Buscando cuadro…"); VID.addEventListener("seeked", () => estado("Listo"), { once: true }); } catch (e) {} } verEn(t); }
+function bucle() {
+  if (!jugando) return;
+  verEn(VID ? VID.currentTime : T + 1 / 60);
+  if (T >= DUR - 0.02) return parar();
+  requestAnimationFrame(bucle);
+}
+function parar() { jugando = false; if (VID) VID.pause(); $("#play").textContent = "▶ Reproducir"; }
+$("#play").onclick = () => {
+  if (jugando) return parar();
+  if (T >= DUR - 0.05) irA(0);
+  jugando = true; $("#play").textContent = "❚❚ Pausa";
+  if (VID) { VID.muted = false; VID.play().catch(() => { VID.muted = true; VID.play(); }); }
+  requestAnimationFrame(bucle);
+};
+$("#reglaje").oninput = (e) => { parar(); irA(+e.target.value); };
+$("#pista").onclick = (e) => { if (e.target.classList.contains("bar")) return; const r = $("#pista").getBoundingClientRect(); parar(); irA(DUR * (e.clientX - r.left) / r.width); };
+
+// ---------- cara (Fase 1, llevada por la cámara real) ----------
+function cajaCara(t) {
+  const C = INFO.caras; if (!C || !C.length || !VID) return null;
+  if ([...D.querySelectorAll(".fondo-plano")].some((e) => clipDe(e) && activo(clipDe(e), t) && opac(e) > 0.5)) return null;
+  const tv = t - +(VID.getAttribute("data-start") || 0) + +(VID.getAttribute("data-media-start") || 0);
+  let a = C[0], b = C[C.length - 1];
+  for (let i = 0; i < C.length - 1; i++) if (C[i].t <= tv && C[i + 1].t >= tv) { a = C[i]; b = C[i + 1]; break; }
+  const u = b.t > a.t ? Math.min(1, Math.max(0, (tv - a.t) / (b.t - a.t))) : 0;
+  const ka = a.dura_px || a.prohibida_px, kb = b.dura_px || b.prohibida_px; if (!ka) return null;
+  const q = ka.map((v, k) => v + (kb[k] - v) * u);
+  const rv = VID.getBoundingClientRect(), sx = rv.width / (VID.offsetWidth || 1080), sy = rv.height / (VID.offsetHeight || 1920);
+  return [rv.left + q[0] * sx, rv.top + q[1] * sy, rv.left + (q[0] + q[2]) * sx, rv.top + (q[1] + q[3]) * sy];
+}
+function caja(div, b) { const s = escala(); if (!b) { div.style.display = "none"; return; } div.style.display = "block"; Object.assign(div.style, { left: b[0] * s + "px", top: b[1] * s + "px", width: (b[2] - b[0]) * s + "px", height: (b[3] - b[1]) * s + "px" }); }
+function dibujarCara() { caja($("#cara"), cajaCara(T)); }
+
+// ---------- caja de tinta real del texto (igual que tools/textos.mjs) ----------
+const cv = document.createElement("canvas").getContext("2d");
+function tinta(el) {
+  const cs = W.getComputedStyle(el); cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const r = D.createRange();
+  for (const n of el.childNodes) { if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+    const m = cv.measureText(n.textContent.trim()); const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
+    r.selectNodeContents(n);
+    for (const q of r.getClientRects()) { if (q.width < 1) continue; const k = q.height / (fa + fd || q.height);
+      x0 = Math.min(x0, q.left); x1 = Math.max(x1, q.right); y0 = Math.min(y0, q.top + Math.max(0, fa - m.actualBoundingBoxAscent) * k); y1 = Math.max(y1, q.bottom - Math.max(0, fd - m.actualBoundingBoxDescent) * k); } }
+  if (x0 > x1) return null;
+  let cx0 = 0, cy0 = 0, cx1 = 1080, cy1 = 1920;
+  for (let e = el.parentElement; e && e !== D.body; e = e.parentElement) { const c = W.getComputedStyle(e); if (c.overflow !== "visible") { const b = e.getBoundingClientRect(); cx0 = Math.max(cx0, b.left); cy0 = Math.max(cy0, b.top); cx1 = Math.min(cx1, b.right); cy1 = Math.min(cy1, b.bottom); } }
+  const v = [Math.max(x0, cx0), Math.max(y0, cy0), Math.min(x1, cx1), Math.min(y1, cy1)];
+  return v[2] - v[0] < 2 || v[3] - v[1] < 2 ? null : v;
+}
+function giro(el) { let g = 0; for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const c = W.getComputedStyle(e); const m = c.transform.match(/matrix\(([^)]+)\)/); if (m) { const [a, b] = m[1].split(",").map(Number); g += Math.atan2(b, a) * 180 / Math.PI; } if ((c.writingMode || "").startsWith("vertical")) g += 90; } return Math.abs(((g % 180) + 180) % 180); }
+// problemas de un texto en el instante actual: rostro, zona segura, vertical
+function problemasAhora(el) {
+  const cl = clipDe(el); if (!cl || !activo(cl, T) || opac(el) < 0.9) return [];
+  const b = tinta(el); if (!b) return [];
+  const out = [], txt = el.textContent.trim();
+  if (b[1] < ZS.arriba || b[3] > ZS.abajo || b[0] < ZS.lado || b[2] > 1080 - ZS.lado || (b[2] > ZS.bx && b[3] > ZS.by)) out.push("sale de la zona segura de Reels");
+  const c = cajaCara(T); if (c && b[2] > c[0] && b[0] < c[2] && b[3] > c[1] && b[1] < c[3]) out.push("toca el rostro");
+  const g = giro(el); if ((g > 45 && g < 135) || (txt.length >= 3 && b[3] - b[1] > 2.2 * (b[2] - b[0]))) out.push("queda en vertical");
+  return out.map((p) => p + " en " + fmt(T));
+}
+// revisa el texto en TODO su tramo (cada 0,2 s) y vuelve al instante donde estabas
+function revisarTramo(el) {
+  const cl = clipDe(el); if (!cl) return [];
+  const t0 = +cl.getAttribute("data-start"), t1 = t0 + +cl.getAttribute("data-duration"), aqui = T, prob = [];
+  const ts = []; for (let t = t0 + 0.02; t < t1 - 0.01; t += 0.1) ts.push(t); ts.push(t1 - 0.01);   // cada 0,1 s y el último cuadro
+  for (const t of ts) { verEn(t); const p = problemasAhora(el); if (p.length) { prob.push(p[0]); break; } }
+  verEn(aqui); return prob;
+}
+
+function revisarPieza(p) { for (const h of textosDe(p)) { const r = revisarTramo(h); if (r.length) return [h.textContent.trim() + ": " + r[0]]; } return []; }
+// ---------- selección ----------
+function dibujarSel() {
+  if (!sel || !D) return caja($("#selbox"), null);
+  if (arrastre) { const r = sel.pieza.getBoundingClientRect(); caja($("#selbox"), [r.left, r.top, r.right, r.bottom]); return; }
+  const b = tinta(sel.el) || (() => { const r = sel.el.getBoundingClientRect(); return r.width ? [r.left, r.top, r.right, r.bottom] : null; })();
+  caja($("#selbox"), b); $("#selbox").classList.toggle("mal", problemasAhora(sel.el).length > 0);
+}
+// la pieza que se arrastra: el hijo directo del clip que contiene el texto (línea completa, tira de papel, tarjeta)
+function piezaDe(el) { const cl = clipDe(el); let p = el; while (p.parentElement && p.parentElement !== cl) p = p.parentElement; return p; }
+const textosDe = (p) => hojas().filter((h) => h === p || p.contains(h));
+function seleccionar(el) {
+  sel = { el, s: selector(el), clip: clipDe(el), pieza: piezaDe(el) }; sel.cs = selector(sel.clip); sel.ps = selector(sel.pieza);
+  $("#vacio").style.display = "none"; $("#editor").style.display = "block";
+  const c = cambioDe(sel.s) || {}, ct = cambioDe(sel.cs) || {}, cs = W.getComputedStyle(el);
+  $("#f-texto").value = el.textContent.trim(); $("#f-texto").disabled = el.children.length > 0;
+  $("#f-fuente").value = c.fuente || (cs.fontFamily.split(",")[0].replace(/"/g, "").trim());
+  $("#f-tamano").value = c.tamano || Math.round(parseFloat(cs.fontSize));
+  $("#f-efecto").value = c.efecto || "original";
+  $("#f-inicio").value = (+sel.clip.getAttribute("data-start")).toFixed(2);
+  $("#f-duracion").value = (+sel.clip.getAttribute("data-duration")).toFixed(2);
+  document.querySelectorAll("#colores button").forEach((b) => b.classList.toggle("on", b.dataset.v === (c.color || "")));
+  listarTextos(); pintarPista(); dibujarSel();
+}
+function listarTextos() {
+  const box = $("#textos"); box.innerHTML = "";
+  const vivos = hojas().filter((e) => activo(clipDe(e), T));
+  for (const e of vivos) { const b = document.createElement("button"); b.textContent = e.textContent.trim(); b.classList.toggle("on", sel && sel.el === e); b.onclick = () => seleccionar(e); box.appendChild(b); }
+}
+const hojas = () => [...D.querySelectorAll("[data-start] *")].filter((e) => !/^(SCRIPT|STYLE|VIDEO|AUDIO|svg|path)$/i.test(e.tagName) && directo(e) && clipDe(e) && !/^(VIDEO|AUDIO)$/.test(clipDe(e).tagName));
+function aviso(m, mal) { const a = $("#aviso"); a.textContent = m; a.className = mal ? "mal" : "bien"; }
+
+// ---------- línea de tiempo ----------
+function pintarPista() {
+  const p = $("#pista"); p.querySelectorAll(".bar").forEach((b) => b.remove());
+  const filas = [];
+  clips.forEach((c) => {
+    const s = +c.el.getAttribute("data-start"), d = +c.el.getAttribute("data-duration");
+    let f = 0; while (filas[f] && filas[f] > s) f++; filas[f] = s + d;
+    const b = document.createElement("div"); b.className = "bar" + (sel && sel.clip === c.el ? " on" : "");
+    Object.assign(b.style, { left: (100 * s / DUR) + "%", width: (100 * d / DUR) + "%", top: (4 + (f % 4) * 21) + "px" });
+    b.textContent = c.nombre; b.title = c.nombre + " · " + fmt(s) + " → " + fmt(s + d);
+    b.onclick = (e) => { e.stopPropagation(); parar(); irA(s + Math.min(d / 2, 0.6)); const h = hojas().find((x) => clipDe(x) === c.el); if (h) seleccionar(h); };
+    p.appendChild(b);
+  });
+}
+
+// ---------- cambios: cada uno se prueba en todo su tramo; si choca, se deshace ----------
+async function enviarBorrador() { await fetch("/api/borrador", { method: "POST", body: JSON.stringify({ cambios }) }); }
+async function aplicar(mod, conRecarga) {
+  const antes = JSON.stringify(cambios), selS = sel && sel.s, t = T;
+  mod();
+  cambios = cambios.filter((c) => Object.keys(c).length > 1);
+  await enviarBorrador(); await cargar(t, selS);
+  const prob = sel ? revisarPieza(sel.pieza) : [];
+  if (prob.length) {
+    cambios = JSON.parse(antes); await enviarBorrador(); await cargar(t, selS);
+    aviso("Bloqueado: " + prob[0] + ". Lo dejé como estaba.", true);
+  } else aviso("Listo. Se ve igual que en el render. Guarda cuando termines.", false);
+  $("#guardar").disabled = false;
+}
+$("#f-texto").onchange = (e) => aplicar(() => { asegurar(sel.s).texto = e.target.value; });
+$("#f-fuente").onchange = (e) => aplicar(() => { asegurar(sel.s).fuente = e.target.value; });
+$("#f-tamano").onchange = (e) => aplicar(() => { asegurar(sel.s).tamano = +e.target.value; });
+$("#f-efecto").onchange = (e) => aplicar(() => { const c = asegurar(sel.s); if (e.target.value === "original") delete c.efecto; else c.efecto = e.target.value; });
+$("#f-inicio").onchange = (e) => aplicar(() => { asegurar(sel.cs).inicio = +(+e.target.value).toFixed(2); });
+$("#f-duracion").onchange = (e) => aplicar(() => { asegurar(sel.cs).duracion = +Math.max(0.3, +e.target.value).toFixed(2); });
+$("#restaurar").onclick = () => aplicar(() => { cambios = cambios.filter((c) => c.sel !== sel.s && c.sel !== sel.cs && c.sel !== sel.ps); });
+
+// arrastrar dentro de la vista (las coordenadas del iframe ya son px del cuadro 1080×1920)
+function engancharArrastre() {
+  D.addEventListener("mousedown", (e) => {
+    const h = hojas().find((x) => x === e.target || x.contains(e.target)); if (!h) return;
+    e.preventDefault(); parar(); if (!sel || sel.el !== h) seleccionar(h);
+    const c = cambioDe(sel.ps) || {};
+    arrastre = { x: e.clientX, y: e.clientY, dx: c.dx || 0, dy: c.dy || 0 };
+  });
+  D.addEventListener("mousemove", (e) => {
+    if (!arrastre) return;
+    const dx = Math.round(arrastre.dx + e.clientX - arrastre.x), dy = Math.round(arrastre.dy + e.clientY - arrastre.y);
+    sel.pieza.style.setProperty("translate", dx + "px " + dy + "px"); arrastre.nx = dx; arrastre.ny = dy; dibujarSel();
+  });
+  D.addEventListener("mouseup", () => {
+    if (!arrastre) return; const a = arrastre; arrastre = null;
+    if (a.nx === undefined) return;
+    const prob = revisarPieza(sel.pieza);
+    if (prob.length) { sel.pieza.style.setProperty("translate", a.dx + "px " + a.dy + "px"); dibujarSel(); aviso("Bloqueado: " + prob[0] + ". Volvió a su lugar.", true); return; }
+    const c = asegurar(sel.ps); c.dx = a.nx; c.dy = a.ny; enviarBorrador(); $("#guardar").disabled = false;
+    aviso("Movido " + a.nx + " px, " + a.ny + " px. Sin choques en todo su tramo.", false);
+  });
+}
+
+$("#guardar").onclick = async () => {
+  const r = await (await fetch("/api/guardar", { method: "POST", body: JSON.stringify({ cambios, problemas: [] }) })).json();
+  if (r.ok) { estado("Guardado en " + r.archivo + " — dile a Claude «apliqué el panel»"); $("#guardar").disabled = true; } else estado("No se guardó: " + r.error);
+};
+
+// ---------- carga de la vista ----------
+function cargar(t, selS) {
+  return new Promise((ok) => {
+    const f = $("#vista");
+    f.onload = async () => {
+      W = f.contentWindow; D = W.document;
+      for (let i = 0; i < 150 && !(W.__timelines && Object.keys(W.__timelines).length); i++) await new Promise((r) => setTimeout(r, 100));
+      await D.fonts.ready;
+      TL = W.__timelines[Object.keys(W.__timelines)[0]];
+      VID = D.querySelector("#cam video") || D.querySelector("video");
+      if (VID) { VID.muted = true; VID.pause(); }
+      D.querySelectorAll("audio").forEach((a) => (a.muted = true));
+      clips = [...D.querySelectorAll("[data-start]")].filter((e) => !/^(VIDEO|AUDIO)$/.test(e.tagName) && e.textContent.trim())
+        .map((e) => ({ el: e, nombre: e.textContent.replace(/\s+/g, " ").trim().slice(0, 28) }));
+      engancharArrastre(); irA(t || 0);
+      if (selS) { const el = D.querySelector(selS); if (el) seleccionar(el); else sel = null; }
+      pintarPista(); listarTextos(); ok();
+    };
+    f.src = "/c/index.html?" + Date.now();
+  });
+}
+(async () => {
+  escala();
+  INFO = await (await fetch("/api/info")).json();
+  DUR = INFO.dur; cambios = INFO.cambios || [];
+  $("#nombre").textContent = INFO.video + " · " + INFO.html; $("#reglaje").max = DUR;
+  for (const f of INFO.fuentes) { const o = document.createElement("option"); o.value = o.textContent = f; $("#f-fuente").appendChild(o); }
+  for (const ef of INFO.efectos) { const o = document.createElement("option"); o.value = ef.id; o.textContent = ef.nombre; $("#f-efecto").appendChild(o); }
+  for (const p of INFO.paleta) { const b = document.createElement("button"); b.style.background = p.valor; b.title = p.nombre + " " + p.valor; b.dataset.v = p.valor;
+    b.onclick = () => aplicar(() => { asegurar(sel.s).color = p.valor; }); $("#colores").appendChild(b); }
+  await cargar(0);
+  estado(cambios.length ? cambios.length + " cambios guardados antes" : "Listo");
+})();
+</script>
+</body>
+</html>

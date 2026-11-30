@@ -3,10 +3,11 @@
 Editor de video vertical (1080×1920) con Claude: tú grabas, Claude edita con el **Estilo Jhotto Arve** y tú das el **"dale"** antes de cada render. Todo local y gratis: no hay que pagar nada aparte de Claude.
 
 ## Qué trae
-- **3 skills**
+- **4 skills**
   - `configurar` — instala y verifica todo (FFmpeg, Node, Python con numpy y OpenCV, HyperFrames 0.9.102, transcripción local en español con Parakeet, recorte de persona, gl-transitions, fuentes), arma tu carpeta de trabajo y hace un render de prueba. Tú no abres ninguna terminal.
   - `editar-mi-estilo` — el flujo de 7 fases: análisis → look → ideas → hoja de edición → fotos de control → **tu "dale"** → render con medición → aprendizajes.
   - `recetas` — persona dinámica, explicador con datos, collage editorial y cierre con CTA.
+  - `panel` — panel local de edición (127.0.0.1) con vista previa en vivo y línea de tiempo: cambias texto, fuente aprobada, color de la paleta, tamaño, posición arrastrando, efecto aprobado y tiempos; bloquea rostro, zona segura y texto vertical. Guardas y Claude aplica, controla y renderiza una vez.
 - **146 efectos aprobados** en 9 grupos (cámara, transiciones de corte, papel, trazos a mano, títulos, datos, interfaz, cierre y golpes, 40 transiciones gl), cada uno con su vitrina.
 - **Control de calidad de 7 puntos** (`medir.py`): zona segura de Reels, rostro (detector OpenCV sobre el video final), texto horizontal, legibilidad medida en el DOM real (`tools/textos.mjs`), ritmo y fondo plano, −14 LUFS y hojas de revisión. Nada se entrega si algo falla.
 - **15 sonidos propios** (whoosh, golpe, pop, click, rasgado), 64 fuentes libres y texturas de papel.
@@ -24,7 +25,8 @@ Después abre Claude Code en la carpeta donde quieres trabajar y escribe: **conf
 2. Escribe: **edita mi video** (o el nombre del archivo).
 3. Claude te muestra el plan, la hoja de edición y las fotos de control. Revisa y responde **"dale"** para el render.
 4. El video sale en `Resultados/<nombre>_v1.mp4` con su tabla de medición.
-5. Si algo no te gusta, dilo y di por qué: Claude lo corrige y lo anota en `aprendizajes.md` para que no vuelva a pasar.
+5. Para ajustar a mano un video ya renderizado, escribe **/panel**: se abre en tu navegador, mueves y cambias, guardas y Claude renderiza.
+6. Si algo no te gusta, dilo y di por qué: Claude lo corrige y lo anota en `aprendizajes.md` para que no vuelva a pasar.
 
 ## Carpeta de trabajo (la crea `configurar`)
 ```
@@ -43,9 +45,10 @@ tu-carpeta/
 - Unos 1,5 GB libres para los modelos locales (transcripción ~640 MB, recorte de persona ~170 MB, onnxruntime ~240 MB), descargados una sola vez.
 
 ## Versión
-1.0.5 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
+1.1.0 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
 
 ### Cambios
+- **1.1.0** — Nuevo `/panel` (Windows y Mac, sin dependencias nuevas): servidor local en 127.0.0.1, vista previa idéntica al render (`panel/ajustes.js`), línea de tiempo, edición de texto, fuente, color, tamaño, posición, efecto y tiempos, con bloqueo de rostro, zona segura y texto vertical revisado en todo el tramo de cada texto. Guarda `Trabajo/<video>/panel.json`; `panel/aplicar.mjs` crea la versión siguiente y se renderiza una vez después del control de calidad.
 - **1.0.5** — El control de calidad ya no deja puntos "a ojo": (2) rostro con detector de caras OpenCV sobre el video final (`tools/cara_fina.py`; la mano en la barbilla ya no infla la cara y cuenta el punch-in y el modo tarjeta); (4) legibilidad medida en el DOM real con la caja de tinta de cada letra (`tools/textos.mjs`: textos cortados, pisados o a menos de 20 px, texto vertical y zona segura, entendiendo máscaras `clip-path`); (7) Claude revisa todas las hojas con la rúbrica. Regla de trabajo: Claude revisa sus propios cuadros antes de entregar y nunca entrega algo que falle.
 - **1.0.4** — Control de calidad de 7 puntos antes de entregar cualquier render (zona segura, rostro, texto horizontal, legibilidad sin textos pisados, ritmo y fondo plano ≤ 1,5 s, −14 LUFS y revisión visual de 1 cuadro cada 0,5 s con la rúbrica); se corrige y se vuelve a renderizar hasta que pase todo. Prohibido el texto en vertical. `medir.py` suma (g) texto vertical, (h) segundos de fondo plano, (i) hojas de revisión y la tabla pasa / no pasa.
 - **1.0.3** — Zona segura de Reels: ningún texto ni gráfico en y < 270 px, y > 1500 px, x > 930 px con y > 900 px (botones) ni a menos de 60 px de los lados. `medir.py` la revisa (f) en textos de delante y de detrás y avisa si algo queda fuera; también cuenta bien el papel cuando dos elementos se cruzan.
