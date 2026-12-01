@@ -2,8 +2,8 @@
 # Igual que los papeles fotografiados: cuando el tipo es "papel", los fotografiados del usuario (tx-foto-*) van primero.
 # Lleva la cuenta en Trabajo/<video>/texturas_usadas.json (orden de uso en ese video).
 # Uso (desde Componentes/):
-#   py tools/textura.py --video IMG_0300 --tipo papel            → assets/papel/gio/papel/gio_papel_04.jpg
-#   py tools/textura.py --video IMG_0300 --tipo pared --orient vertical --tono claro
+#   py tools/textura.py --video MI_VIDEO --tipo papel            → assets/papel/gio/papel/gio_papel_04.jpg
+#   py tools/textura.py --video MI_VIDEO --tipo pared --orient vertical --tono claro
 #   py tools/textura.py --lista                                   → tipos y cantidades
 import argparse, json, os, sys
 from pathlib import Path
