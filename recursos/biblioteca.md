@@ -198,3 +198,22 @@ Clases en `estilo/estilo.css`: se ponen junto a `.papel` (ej. `class="papel tx-a
 | `tx-foto-N` | `papel_foto_N_<descripcion>.jpg` | **Fotos del usuario** | Cuando el usuario fotografía sus papeles: cópialos a `Componentes/assets/papel/` con nombre descriptivo, crea su clase `tx-foto-N` (igual que las de arriba, con `background-size: cover`) y anótalos aquí con su uso. Tienen prioridad sobre las de código |
 
 Si un archivo de textura llega con nombre raro (por ejemplo un hash), renómbralo según lo que es y anota su origen; si el origen es desconocido, úsalo solo en local.
+
+### Texture pack de Gio (@dzn_gio, incluido con su autorización) · `assets/papel/gio/` · 125
+Índice con tipo, colores dominantes y uso: `assets/papel/gio/texturas.md`. Se piden con `py tools/textura.py --video <video> --tipo <tipo> [--orient vertical] [--tono claro|oscuro]` (rota, primero los papeles fotografiados cuando el tipo es papel, nunca repite la misma seguida).
+| Tipo | Cant. | Uso principal |
+|---|---|---|
+| papel | 10 | fondo completo (páginas, tarjetas, 150, hoja-mesa) y recorte |
+| papel_negro | 14 | fondo oscuro y marco |
+| papel_color | 8 | fondo/recorte de color, solo si está en la paleta |
+| fotocopia | 8 | superposición multiply 15–35 % |
+| escaner | 7 | superposición screen 10–30 % (transiciones, fondos oscuros) |
+| manchas | 2 | superposición puntual |
+| pared | 21 | fondo de escena y recorte de letras |
+| suelo | 6 | base de escena |
+| pintura_descascarada | 11 | recorte de letras con carácter, fondo de golpes |
+| metal_oxidado | 8 | recorte industrial, fondo de cierres |
+| metal | 20 | fondo de tarjeta, marco |
+| tapa_metal | 3 | patrón con moderación |
+| madera | 3 | mesa, fondo cálido |
+| tela | 4 | trama suave |

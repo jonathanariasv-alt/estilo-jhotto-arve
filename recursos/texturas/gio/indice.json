@@ -1,0 +1,1752 @@
+[
+{
+"tipo": "papel",
+"archivo": "papel/gio_papel_01.jpg",
+"original": 6,
+"hex": [
+"#929294",
+"#878789",
+"#9e9ea0"
+],
+"color": "gris claro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.77
+},
+{
+"tipo": "papel",
+"archivo": "papel/gio_papel_02.jpg",
+"original": 7,
+"hex": [
+"#ead9be",
+"#dec6a9",
+"#c7ab90"
+],
+"color": "naranja",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.64
+},
+{
+"tipo": "papel",
+"archivo": "papel/gio_papel_03.jpg",
+"original": 11,
+"hex": [
+"#cfb4a0",
+"#c6ab97",
+"#655243"
+],
+"color": "naranja",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.58
+},
+{
+"tipo": "papel",
+"archivo": "papel/gio_papel_04.jpg",
+"original": 30,
+"hex": [
+"#fbfbfb",
+"#f1f1f1",
+"#545454"
+],
+"color": "blanco",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.2
+},
+{
+"tipo": "papel",
+"archivo": "papel/gio_papel_05.jpg",
+"original": 77,
+"hex": [
+"#eeeef8",
+"#eaeaf4",
+"#f7f7fb"
+],
+"color": "blanco",
+"orient": "vertical",
+"px": "638×876",
+"mb": 0.04
+},
+{
+"tipo": "papel",
+"archivo": "papel/gio_papel_06.jpg",
+"original": 163,
+"hex": [
+"#b2a694",
+"#a29987",
+"#918670"
+],
+"color": "naranja",
+"orient": "vertical",
+"px": "1481×2160",
+"mb": 0.32
+},
+{
+"tipo": "papel",
+"archivo": "papel/gio_papel_07.jpg",
+"original": 167,
+"hex": [
+"#937846",
+"#a98e5a",
+"#735d30"
+],
+"color": "marrón",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.91
+},
+{
+"tipo": "papel",
+"archivo": "papel/gio_papel_08.jpg",
+"original": 184,
+"hex": [
+"#f2dbc9",
+"#836b68",
+"#efeceb"
+],
+"color": "naranja",
+"orient": "vertical",
+"px": "1565×2160",
+"mb": 0.47
+},
+{
+"tipo": "papel",
+"archivo": "papel/gio_papel_09.jpg",
+"original": 185,
+"hex": [
+"#c2ccc9",
+"#bec5c0",
+"#bbbcb1"
+],
+"color": "blanco",
+"orient": "vertical",
+"px": "1659×2160",
+"mb": 0.46
+},
+{
+"tipo": "papel",
+"archivo": "papel/gio_papel_10.jpg",
+"original": 208,
+"hex": [
+"#afb1ad",
+"#b3b5b2",
+"#a9aba8"
+],
+"color": "gris claro",
+"orient": "horizontal",
+"px": "2160×1443",
+"mb": 0.44
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_01.jpg",
+"original": 3,
+"hex": [
+"#1b1b1b",
+"#222222",
+"#2c2c2c"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.35
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_02.jpg",
+"original": 4,
+"hex": [
+"#1a1a1a",
+"#161617",
+"#1d1d1e"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.26
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_03.jpg",
+"original": 12,
+"hex": [
+"#2b2a30",
+"#242329",
+"#333238"
+],
+"color": "gris oscuro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.61
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_04.jpg",
+"original": 23,
+"hex": [
+"#474543",
+"#3d3c3a",
+"#52504d"
+],
+"color": "gris oscuro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.59
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_05.jpg",
+"original": 24,
+"hex": [
+"#181a17",
+"#1d1f1c",
+"#151613"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.32
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_06.jpg",
+"original": 25,
+"hex": [
+"#393836",
+"#333230",
+"#41403e"
+],
+"color": "gris oscuro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.58
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_07.jpg",
+"original": 34,
+"hex": [
+"#161616",
+"#131313",
+"#1a1a1a"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.26
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_08.jpg",
+"original": 37,
+"hex": [
+"#151515",
+"#202020",
+"#2f2f2f"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.93
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_09.jpg",
+"original": 70,
+"hex": [
+"#191919",
+"#2d2d2d",
+"#464646"
+],
+"color": "negro",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.24
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_10.jpg",
+"original": 187,
+"hex": [
+"#0d0d0f",
+"#29292b",
+"#4c4c4e"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1527×2160",
+"mb": 1.24
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_11.jpg",
+"original": 189,
+"hex": [
+"#0c0c0e",
+"#2b2b2d",
+"#626264"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1527×2160",
+"mb": 1.39
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_12.jpg",
+"original": 201,
+"hex": [
+"#0a0a0a",
+"#202021",
+"#4b4b4c"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1527×2160",
+"mb": 0.74
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_13.jpg",
+"original": 240,
+"hex": [
+"#3e3d40",
+"#5a595b",
+"#fefefe"
+],
+"color": "gris oscuro",
+"orient": "horizontal",
+"px": "2160×1411",
+"mb": 0.81
+},
+{
+"tipo": "papel_negro",
+"archivo": "papel_negro/gio_papel_negro_14.jpg",
+"original": 246,
+"hex": [
+"#332e2d",
+"#2b2625",
+"#3c3837"
+],
+"color": "gris oscuro",
+"orient": "horizontal",
+"px": "2160×1441",
+"mb": 0.56
+},
+{
+"tipo": "papel_color",
+"archivo": "papel_color/gio_papel_color_01.jpg",
+"original": 14,
+"hex": [
+"#5c5541",
+"#8e7257",
+"#c39673"
+],
+"color": "ocre oscuro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 1.18
+},
+{
+"tipo": "papel_color",
+"archivo": "papel_color/gio_papel_color_02.jpg",
+"original": 21,
+"hex": [
+"#4f564e",
+"#444944",
+"#373a39"
+],
+"color": "gris",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.55
+},
+{
+"tipo": "papel_color",
+"archivo": "papel_color/gio_papel_color_03.jpg",
+"original": 183,
+"hex": [
+"#b02342",
+"#aa1e3c",
+"#b52a49"
+],
+"color": "rojo",
+"orient": "vertical",
+"px": "1416×2160",
+"mb": 0.44
+},
+{
+"tipo": "papel_color",
+"archivo": "papel_color/gio_papel_color_04.jpg",
+"original": 186,
+"hex": [
+"#3d3b47",
+"#7a737b",
+"#b7aeaa"
+],
+"color": "azul oscuro",
+"orient": "vertical",
+"px": "1440×2160",
+"mb": 1.05
+},
+{
+"tipo": "papel_color",
+"archivo": "papel_color/gio_papel_color_05.jpg",
+"original": 191,
+"hex": [
+"#c8c0b9",
+"#424c4f",
+"#7a8081"
+],
+"color": "gris claro",
+"orient": "vertical",
+"px": "1440×2160",
+"mb": 0.99
+},
+{
+"tipo": "papel_color",
+"archivo": "papel_color/gio_papel_color_06.jpg",
+"original": 238,
+"hex": [
+"#030a4b",
+"#01033c",
+"#0a2360"
+],
+"color": "azul oscuro",
+"orient": "horizontal",
+"px": "2160×1653",
+"mb": 0.63
+},
+{
+"tipo": "papel_color",
+"archivo": "papel_color/gio_papel_color_07.jpg",
+"original": 248,
+"hex": [
+"#296c97",
+"#39759e",
+"#dfe0db"
+],
+"color": "azul",
+"orient": "horizontal",
+"px": "2160×1585",
+"mb": 0.54
+},
+{
+"tipo": "papel_color",
+"archivo": "papel_color/gio_papel_color_08.jpg",
+"original": 250,
+"hex": [
+"#a94c5a",
+"#b85765",
+"#984350"
+],
+"color": "rojo",
+"orient": "horizontal",
+"px": "2160×1471",
+"mb": 0.64
+},
+{
+"tipo": "fotocopia",
+"archivo": "fotocopia/gio_fotocopia_01.jpg",
+"original": 172,
+"hex": [
+"#121212",
+"#2c2c2c",
+"#717171"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1312×2160",
+"mb": 0.71
+},
+{
+"tipo": "fotocopia",
+"archivo": "fotocopia/gio_fotocopia_02.jpg",
+"original": 173,
+"hex": [
+"#121212",
+"#303030",
+"#797979"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1354×2160",
+"mb": 0.78
+},
+{
+"tipo": "fotocopia",
+"archivo": "fotocopia/gio_fotocopia_03.jpg",
+"original": 174,
+"hex": [
+"#232323",
+"#6d6d6d",
+"#bebebe"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1356×2160",
+"mb": 1.12
+},
+{
+"tipo": "fotocopia",
+"archivo": "fotocopia/gio_fotocopia_04.jpg",
+"original": 176,
+"hex": [
+"#191919",
+"#575757",
+"#9d9d9d"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1336×2160",
+"mb": 1.0
+},
+{
+"tipo": "fotocopia",
+"archivo": "fotocopia/gio_fotocopia_05.jpg",
+"original": 193,
+"hex": [
+"#2e2e30",
+"#6e6e70",
+"#b0b0b2"
+],
+"color": "gris oscuro",
+"orient": "vertical",
+"px": "1440×2160",
+"mb": 0.7
+},
+{
+"tipo": "fotocopia",
+"archivo": "fotocopia/gio_fotocopia_06.jpg",
+"original": 197,
+"hex": [
+"#17181a",
+"#b9b9ba",
+"#68686a"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1440×2160",
+"mb": 1.08
+},
+{
+"tipo": "fotocopia",
+"archivo": "fotocopia/gio_fotocopia_07.jpg",
+"original": 237,
+"hex": [
+"#f4f4f4",
+"#d7d7d7",
+"#929292"
+],
+"color": "blanco",
+"orient": "horizontal",
+"px": "2160×1718",
+"mb": 0.48
+},
+{
+"tipo": "fotocopia",
+"archivo": "fotocopia/gio_fotocopia_08.jpg",
+"original": 239,
+"hex": [
+"#101010",
+"#3c3c3c",
+"#7c7c7c"
+],
+"color": "negro",
+"orient": "horizontal",
+"px": "2160×1411",
+"mb": 1.18
+},
+{
+"tipo": "escaner",
+"archivo": "escaner/gio_escaner_01.jpg",
+"original": 35,
+"hex": [
+"#151515",
+"#2e2e2e",
+"#989898"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.34
+},
+{
+"tipo": "escaner",
+"archivo": "escaner/gio_escaner_02.jpg",
+"original": 36,
+"hex": [
+"#050505",
+"#292929",
+"#a3a0a2"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.73
+},
+{
+"tipo": "escaner",
+"archivo": "escaner/gio_escaner_03.jpg",
+"original": 177,
+"hex": [
+"#f2f2f2",
+"#c5c5c5",
+"#959595"
+],
+"color": "blanco",
+"orient": "vertical",
+"px": "1573×2160",
+"mb": 0.2
+},
+{
+"tipo": "escaner",
+"archivo": "escaner/gio_escaner_04.jpg",
+"original": 179,
+"hex": [
+"#d3d3d3",
+"#c6c6c6",
+"#b6b6b6"
+],
+"color": "blanco",
+"orient": "vertical",
+"px": "1573×2160",
+"mb": 0.54
+},
+{
+"tipo": "escaner",
+"archivo": "escaner/gio_escaner_05.jpg",
+"original": 190,
+"hex": [
+"#090909",
+"#212121",
+"#4d4d4e"
+],
+"color": "negro",
+"orient": "vertical",
+"px": "1527×2160",
+"mb": 0.61
+},
+{
+"tipo": "escaner",
+"archivo": "escaner/gio_escaner_06.jpg",
+"original": 202,
+"hex": [
+"#252423",
+"#3d3c3b",
+"#727170"
+],
+"color": "negro",
+"orient": "horizontal",
+"px": "2160×2160",
+"mb": 0.88
+},
+{
+"tipo": "escaner",
+"archivo": "escaner/gio_escaner_07.jpg",
+"original": 221,
+"hex": [
+"#585749",
+"#c3c5c1",
+"#868983"
+],
+"color": "ocre oscuro",
+"orient": "vertical",
+"px": "1441×2160",
+"mb": 0.33
+},
+{
+"tipo": "manchas",
+"archivo": "manchas/gio_manchas_01.jpg",
+"original": 214,
+"hex": [
+"#fefefe",
+"#161616",
+"#828282"
+],
+"color": "blanco",
+"orient": "horizontal",
+"px": "2000×1271",
+"mb": 0.11
+},
+{
+"tipo": "manchas",
+"archivo": "manchas/gio_manchas_02.jpg",
+"original": 249,
+"hex": [
+"#fcfcfc",
+"#a6a6a6",
+"#2e2e2e"
+],
+"color": "blanco",
+"orient": "horizontal",
+"px": "2160×1696",
+"mb": 0.39
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_01.jpg",
+"original": 29,
+"hex": [
+"#7c7e80",
+"#878b8f",
+"#5c5e5f"
+],
+"color": "gris",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 0.61
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_02.jpg",
+"original": 40,
+"hex": [
+"#6a686a",
+"#7e7c7e",
+"#504e4f"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.85
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_03.jpg",
+"original": 45,
+"hex": [
+"#a06e61",
+"#b6887e",
+"#84594e"
+],
+"color": "rojo",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.59
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_04.jpg",
+"original": 46,
+"hex": [
+"#989f8d",
+"#889382",
+"#a5aa98"
+],
+"color": "gris claro",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.39
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_05.jpg",
+"original": 48,
+"hex": [
+"#999f8a",
+"#7e836b",
+"#5c614b"
+],
+"color": "gris claro",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.51
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_06.jpg",
+"original": 78,
+"hex": [
+"#595d5b",
+"#454948",
+"#6d7170"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.67
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_07.jpg",
+"original": 79,
+"hex": [
+"#4a4e4d",
+"#5b6160",
+"#7e8585"
+],
+"color": "gris oscuro",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.58
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_08.jpg",
+"original": 80,
+"hex": [
+"#707474",
+"#505454",
+"#979d9d"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.67
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_09.jpg",
+"original": 81,
+"hex": [
+"#474546",
+"#5a5959",
+"#767474"
+],
+"color": "gris oscuro",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.42
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_10.jpg",
+"original": 122,
+"hex": [
+"#cecebd",
+"#c0bfae",
+"#aca78e"
+],
+"color": "blanco",
+"orient": "horizontal",
+"px": "2160×816",
+"mb": 0.18
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_11.jpg",
+"original": 123,
+"hex": [
+"#646260",
+"#4c4948",
+"#7c7a79"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.84
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_12.jpg",
+"original": 146,
+"hex": [
+"#6f6e70",
+"#848486",
+"#5a595b"
+],
+"color": "gris",
+"orient": "vertical",
+"px": "1156×2160",
+"mb": 0.41
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_13.jpg",
+"original": 147,
+"hex": [
+"#90a08e",
+"#a3b2a0",
+"#758472"
+],
+"color": "gris claro",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.72
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_14.jpg",
+"original": 156,
+"hex": [
+"#4d4d3e",
+"#6f7060",
+"#989987"
+],
+"color": "ocre oscuro",
+"orient": "horizontal",
+"px": "2160×1233",
+"mb": 0.79
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_15.jpg",
+"original": 157,
+"hex": [
+"#9aa8b9",
+"#a6b3c3",
+"#8b9aac"
+],
+"color": "azul",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.41
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_16.jpg",
+"original": 159,
+"hex": [
+"#ebeae8",
+"#e2e2e0",
+"#665a47"
+],
+"color": "blanco",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.14
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_17.jpg",
+"original": 161,
+"hex": [
+"#747568",
+"#8b8c7e",
+"#5c5d51"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1289",
+"mb": 0.73
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_18.jpg",
+"original": 195,
+"hex": [
+"#242322",
+"#3f3f3d",
+"#656462"
+],
+"color": "negro",
+"orient": "horizontal",
+"px": "2160×2160",
+"mb": 0.83
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_19.jpg",
+"original": 205,
+"hex": [
+"#7b7b7b",
+"#888888",
+"#6b6b6b"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1441",
+"mb": 0.69
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_20.jpg",
+"original": 207,
+"hex": [
+"#817d7a",
+"#a3a3a4",
+"#635d57"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1443",
+"mb": 0.83
+},
+{
+"tipo": "pared",
+"archivo": "pared/gio_pared_21.jpg",
+"original": 227,
+"hex": [
+"#7f8d74",
+"#969f86",
+"#5f775f"
+],
+"color": "verde",
+"orient": "horizontal",
+"px": "2160×1441",
+"mb": 0.13
+},
+{
+"tipo": "suelo",
+"archivo": "suelo/gio_suelo_01.jpg",
+"original": 43,
+"hex": [
+"#719c7e",
+"#648b6f",
+"#526d56"
+],
+"color": "verde",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.79
+},
+{
+"tipo": "suelo",
+"archivo": "suelo/gio_suelo_02.jpg",
+"original": 57,
+"hex": [
+"#5e8d74",
+"#6b9b82",
+"#4f7860"
+],
+"color": "verde",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.67
+},
+{
+"tipo": "suelo",
+"archivo": "suelo/gio_suelo_03.jpg",
+"original": 61,
+"hex": [
+"#c9c7bd",
+"#58534a",
+"#9f9c91"
+],
+"color": "blanco",
+"orient": "horizontal",
+"px": "2160×1308",
+"mb": 0.87
+},
+{
+"tipo": "suelo",
+"archivo": "suelo/gio_suelo_04.jpg",
+"original": 63,
+"hex": [
+"#ac8e60",
+"#89714e",
+"#4b3f29"
+],
+"color": "naranja",
+"orient": "vertical",
+"px": "1906×2160",
+"mb": 1.11
+},
+{
+"tipo": "suelo",
+"archivo": "suelo/gio_suelo_05.jpg",
+"original": 72,
+"hex": [
+"#8e806c",
+"#7e6f5c",
+"#5f5140"
+],
+"color": "marrón",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.72
+},
+{
+"tipo": "suelo",
+"archivo": "suelo/gio_suelo_06.jpg",
+"original": 73,
+"hex": [
+"#726a5d",
+"#564f43",
+"#342e23"
+],
+"color": "marrón",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.57
+},
+{
+"tipo": "pintura_descascarada",
+"archivo": "pintura_descascarada/gio_pintura_descascarada_01.jpg",
+"original": 44,
+"hex": [
+"#48694f",
+"#6e836b",
+"#b1a792"
+],
+"color": "verde",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.75
+},
+{
+"tipo": "pintura_descascarada",
+"archivo": "pintura_descascarada/gio_pintura_descascarada_02.jpg",
+"original": 52,
+"hex": [
+"#5e595a",
+"#697073",
+"#829591"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.48
+},
+{
+"tipo": "pintura_descascarada",
+"archivo": "pintura_descascarada/gio_pintura_descascarada_03.jpg",
+"original": 58,
+"hex": [
+"#425c45",
+"#6a7461",
+"#a0a196"
+],
+"color": "verde oscuro",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.86
+},
+{
+"tipo": "pintura_descascarada",
+"archivo": "pintura_descascarada/gio_pintura_descascarada_04.jpg",
+"original": 93,
+"hex": [
+"#942026",
+"#a6a9a5",
+"#a85258"
+],
+"color": "rojo",
+"orient": "horizontal",
+"px": "2160×1504",
+"mb": 0.6
+},
+{
+"tipo": "pintura_descascarada",
+"archivo": "pintura_descascarada/gio_pintura_descascarada_05.jpg",
+"original": 94,
+"hex": [
+"#37383d",
+"#616267",
+"#acacae"
+],
+"color": "gris oscuro",
+"orient": "vertical",
+"px": "1360×2160",
+"mb": 0.7
+},
+{
+"tipo": "pintura_descascarada",
+"archivo": "pintura_descascarada/gio_pintura_descascarada_06.jpg",
+"original": 99,
+"hex": [
+"#2d4e6b",
+"#10476e",
+"#898685"
+],
+"color": "azul",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.61
+},
+{
+"tipo": "pintura_descascarada",
+"archivo": "pintura_descascarada/gio_pintura_descascarada_07.jpg",
+"original": 124,
+"hex": [
+"#ad544b",
+"#95433a",
+"#c7b6a9"
+],
+"color": "rojo",
+"orient": "vertical",
+"px": "1680×2160",
+"mb": 0.61
+},
+{
+"tipo": "pintura_descascarada",
+"archivo": "pintura_descascarada/gio_pintura_descascarada_08.jpg",
+"original": 125,
+"hex": [
+"#57958c",
+"#a09f93",
+"#3b6052"
+],
+"color": "turquesa",
+"orient": "horizontal",
+"px": "2160×1423",
+"mb": 0.61
+},
+{
+"tipo": "pintura_descascarada",
+"archivo": "pintura_descascarada/gio_pintura_descascarada_09.jpg",
+"original": 126,
+"hex": [
+"#596c83",
+"#7085a0",
+"#404f62"
+],
+"color": "azul",
+"orient": "vertical",
+"px": "1442×2160",
+"mb": 0.63
+},
+{
+"tipo": "pintura_descascarada",
+"archivo": "pintura_descascarada/gio_pintura_descascarada_10.jpg",
+"original": 151,
+"hex": [
+"#b1afaf",
+"#5f4b3a",
+"#8b827d"
+],
+"color": "gris claro",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.89
+},
+{
+"tipo": "pintura_descascarada",
+"archivo": "pintura_descascarada/gio_pintura_descascarada_11.jpg",
+"original": 211,
+"hex": [
+"#bfbfb0",
+"#ced2d0",
+"#979688"
+],
+"color": "gris claro",
+"orient": "horizontal",
+"px": "2160×1443",
+"mb": 0.53
+},
+{
+"tipo": "metal_oxidado",
+"archivo": "metal_oxidado/gio_metal_oxidado_01.jpg",
+"original": 89,
+"hex": [
+"#83693f",
+"#5a482f",
+"#aa8a5a"
+],
+"color": "marrón",
+"orient": "vertical",
+"px": "1442×2160",
+"mb": 0.94
+},
+{
+"tipo": "metal_oxidado",
+"archivo": "metal_oxidado/gio_metal_oxidado_02.jpg",
+"original": 96,
+"hex": [
+"#e6722f",
+"#cf5e10",
+"#7b400a"
+],
+"color": "naranja",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.6
+},
+{
+"tipo": "metal_oxidado",
+"archivo": "metal_oxidado/gio_metal_oxidado_03.jpg",
+"original": 120,
+"hex": [
+"#c95a33",
+"#41281b",
+"#81422c"
+],
+"color": "naranja",
+"orient": "vertical",
+"px": "1442×2160",
+"mb": 0.44
+},
+{
+"tipo": "metal_oxidado",
+"archivo": "metal_oxidado/gio_metal_oxidado_04.jpg",
+"original": 121,
+"hex": [
+"#634130",
+"#8c6245",
+"#dfa338"
+],
+"color": "marrón oscuro",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.83
+},
+{
+"tipo": "metal_oxidado",
+"archivo": "metal_oxidado/gio_metal_oxidado_05.jpg",
+"original": 132,
+"hex": [
+"#5a5555",
+"#6f6a67",
+"#93938e"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.73
+},
+{
+"tipo": "metal_oxidado",
+"archivo": "metal_oxidado/gio_metal_oxidado_06.jpg",
+"original": 134,
+"hex": [
+"#b98c07",
+"#bb9644",
+"#634727"
+],
+"color": "amarillo",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.51
+},
+{
+"tipo": "metal_oxidado",
+"archivo": "metal_oxidado/gio_metal_oxidado_07.jpg",
+"original": 136,
+"hex": [
+"#afa586",
+"#a58d5d",
+"#875d2a"
+],
+"color": "amarillo",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.6
+},
+{
+"tipo": "metal_oxidado",
+"archivo": "metal_oxidado/gio_metal_oxidado_08.jpg",
+"original": 234,
+"hex": [
+"#87554e",
+"#5f4340",
+"#b09a97"
+],
+"color": "rojo",
+"orient": "horizontal",
+"px": "2160×1443",
+"mb": 0.9
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_01.jpg",
+"original": 66,
+"hex": [
+"#656f78",
+"#56606b",
+"#79828a"
+],
+"color": "azul",
+"orient": "vertical",
+"px": "1442×2160",
+"mb": 0.56
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_02.jpg",
+"original": 87,
+"hex": [
+"#888e8c",
+"#747976",
+"#9ba2a4"
+],
+"color": "gris claro",
+"orient": "vertical",
+"px": "1442×2160",
+"mb": 0.38
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_03.jpg",
+"original": 91,
+"hex": [
+"#947c43",
+"#856f2f",
+"#594a30"
+],
+"color": "amarillo",
+"orient": "vertical",
+"px": "1440×2160",
+"mb": 0.43
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_04.jpg",
+"original": 98,
+"hex": [
+"#383a3f",
+"#524d4d",
+"#161313"
+],
+"color": "gris oscuro",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.48
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_05.jpg",
+"original": 105,
+"hex": [
+"#3264a1",
+"#105ca3",
+"#5f82ad"
+],
+"color": "azul",
+"orient": "vertical",
+"px": "1442×2160",
+"mb": 0.62
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_06.jpg",
+"original": 110,
+"hex": [
+"#d7ab01",
+"#c19a01",
+"#e1b926"
+],
+"color": "amarillo",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.32
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_07.jpg",
+"original": 111,
+"hex": [
+"#66635e",
+"#484743",
+"#807d77"
+],
+"color": "gris",
+"orient": "vertical",
+"px": "1442×2160",
+"mb": 0.54
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_08.jpg",
+"original": 112,
+"hex": [
+"#434343",
+"#535353",
+"#f2f2f2"
+],
+"color": "gris oscuro",
+"orient": "horizontal",
+"px": "2160×1506",
+"mb": 0.43
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_09.jpg",
+"original": 113,
+"hex": [
+"#5e605a",
+"#535550",
+"#b1b2b0"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.15
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_10.jpg",
+"original": 114,
+"hex": [
+"#777871",
+"#666761",
+"#c7c7c4"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1555",
+"mb": 0.17
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_11.jpg",
+"original": 115,
+"hex": [
+"#6b876e",
+"#7b9179",
+"#58765d"
+],
+"color": "verde",
+"orient": "horizontal",
+"px": "2160×1442",
+"mb": 0.44
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_12.jpg",
+"original": 116,
+"hex": [
+"#616161",
+"#4c4a4b",
+"#727171"
+],
+"color": "gris",
+"orient": "vertical",
+"px": "1440×2160",
+"mb": 0.62
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_13.jpg",
+"original": 117,
+"hex": [
+"#87a59f",
+"#799a94",
+"#607a6d"
+],
+"color": "turquesa",
+"orient": "horizontal",
+"px": "2160×1286",
+"mb": 0.21
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_14.jpg",
+"original": 118,
+"hex": [
+"#4e8bac",
+"#2a7292",
+"#aeb2af"
+],
+"color": "azul",
+"orient": "vertical",
+"px": "1399×2160",
+"mb": 0.7
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_15.jpg",
+"original": 119,
+"hex": [
+"#b37879",
+"#915955",
+"#5c3835"
+],
+"color": "rojo",
+"orient": "vertical",
+"px": "1652×2160",
+"mb": 0.67
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_16.jpg",
+"original": 129,
+"hex": [
+"#3a3c3c",
+"#2c2c2b",
+"#4d4f4f"
+],
+"color": "gris oscuro",
+"orient": "vertical",
+"px": "1442×2160",
+"mb": 0.39
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_17.jpg",
+"original": 138,
+"hex": [
+"#3c3d40",
+"#515156",
+"#a19896"
+],
+"color": "gris oscuro",
+"orient": "horizontal",
+"px": "2160×1498",
+"mb": 0.43
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_18.jpg",
+"original": 144,
+"hex": [
+"#5c6a78",
+"#495259",
+"#333b41"
+],
+"color": "azul",
+"orient": "vertical",
+"px": "1394×2160",
+"mb": 0.47
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_19.jpg",
+"original": 215,
+"hex": [
+"#2f2f2e",
+"#3d3e3e",
+"#18171a"
+],
+"color": "gris oscuro",
+"orient": "horizontal",
+"px": "2160×1556",
+"mb": 0.28
+},
+{
+"tipo": "metal",
+"archivo": "metal/gio_metal_20.jpg",
+"original": 216,
+"hex": [
+"#616161",
+"#808080",
+"#080808"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1743",
+"mb": 0.25
+},
+{
+"tipo": "tapa_metal",
+"archivo": "tapa_metal/gio_tapa_metal_01.jpg",
+"original": 53,
+"hex": [
+"#8f8173",
+"#756759",
+"#a79c91"
+],
+"color": "marrón",
+"orient": "horizontal",
+"px": "2160×2135",
+"mb": 1.11
+},
+{
+"tipo": "tapa_metal",
+"archivo": "tapa_metal/gio_tapa_metal_02.jpg",
+"original": 55,
+"hex": [
+"#8d9187",
+"#b4af9d",
+"#5f5d52"
+],
+"color": "gris claro",
+"orient": "horizontal",
+"px": "2160×1521",
+"mb": 0.79
+},
+{
+"tipo": "tapa_metal",
+"archivo": "tapa_metal/gio_tapa_metal_03.jpg",
+"original": 56,
+"hex": [
+"#93785b",
+"#b39479",
+"#6b583e"
+],
+"color": "marrón",
+"orient": "horizontal",
+"px": "2160×1282",
+"mb": 0.83
+},
+{
+"tipo": "madera",
+"archivo": "madera/gio_madera_01.jpg",
+"original": 27,
+"hex": [
+"#c6d1d6",
+"#96a0a8",
+"#4c4847"
+],
+"color": "blanco",
+"orient": "vertical",
+"px": "1620×2160",
+"mb": 1.5
+},
+{
+"tipo": "madera",
+"archivo": "madera/gio_madera_02.jpg",
+"original": 153,
+"hex": [
+"#a2a2a5",
+"#2b2725",
+"#767373"
+],
+"color": "gris claro",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.74
+},
+{
+"tipo": "madera",
+"archivo": "madera/gio_madera_03.jpg",
+"original": 166,
+"hex": [
+"#8d895d",
+"#62624b",
+"#b1a988"
+],
+"color": "ocre",
+"orient": "horizontal",
+"px": "2160×1059",
+"mb": 0.7
+},
+{
+"tipo": "tela",
+"archivo": "tela/gio_tela_01.jpg",
+"original": 220,
+"hex": [
+"#172e69",
+"#832020",
+"#6ec44b"
+],
+"color": "azul",
+"orient": "horizontal",
+"px": "2160×1441",
+"mb": 1.48
+},
+{
+"tipo": "tela",
+"archivo": "tela/gio_tela_02.jpg",
+"original": 224,
+"hex": [
+"#757575",
+"#a7a7a7",
+"#313131"
+],
+"color": "gris",
+"orient": "horizontal",
+"px": "2160×1440",
+"mb": 0.89
+},
+{
+"tipo": "tela",
+"archivo": "tela/gio_tela_03.jpg",
+"original": 225,
+"hex": [
+"#182219",
+"#303d30",
+"#516651"
+],
+"color": "negro",
+"orient": "horizontal",
+"px": "2160×1441",
+"mb": 1.16
+},
+{
+"tipo": "tela",
+"archivo": "tela/gio_tela_04.jpg",
+"original": 233,
+"hex": [
+"#a2998f",
+"#867c72",
+"#60564c"
+],
+"color": "gris claro",
+"orient": "horizontal",
+"px": "2160×1493",
+"mb": 1.13
+}
+]

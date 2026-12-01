@@ -10,7 +10,7 @@ Editor de video vertical (1080×1920) con Claude: tú grabas, Claude edita con e
   - `panel` — panel local de edición (127.0.0.1) con vista previa en vivo y línea de tiempo: cambias texto, fuente aprobada, color de la paleta, tamaño, posición arrastrando, efecto aprobado y tiempos; bloquea rostro, zona segura y texto vertical. Guardas y Claude aplica, controla y renderiza una vez.
 - **147 efectos aprobados** en 9 grupos (cámara, transiciones de corte, papel, trazos a mano, títulos, datos, interfaz, cierre y golpes, 40 transiciones gl), cada uno con su vitrina.
 - **Control de calidad de 7 puntos** (`medir.py`): zona segura de Reels, rostro (detector OpenCV sobre el video final), texto horizontal, legibilidad medida en el DOM real (`tools/textos.mjs`), ritmo y fondo plano, −14 LUFS y hojas de revisión. Nada se entrega si algo falla.
-- **15 sonidos propios** (whoosh, golpe, pop, click, rasgado), 64 fuentes libres y texturas de papel.
+- **15 sonidos propios** (whoosh, golpe, pop, click, rasgado), 64 fuentes libres, texturas de papel y el Texture pack de Gio (125 texturas).
 
 ## Instalar
 En Claude Code:
@@ -45,9 +45,10 @@ tu-carpeta/
 - Unos 1,5 GB libres para los modelos locales (transcripción ~640 MB, recorte de persona ~170 MB, onnxruntime ~240 MB), descargados una sola vez.
 
 ## Versión
-1.6.1 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
+1.6.2 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
 
 ### Cambios
+- **1.6.2** — Texture pack de Gio (@dzn_gio, incluido con su autorización): 125 texturas optimizadas para video vertical (≤ 2160 px, JPG 85, sin metadatos, ninguna > 5 MB) en 14 tipos con índice `recursos/texturas/texturas.md`; `tools/textura.py` las rota sin repetir la misma seguida, después de los papeles fotografiados. Gracias, Gio.
 - **1.6.1** — Diseño sonoro propio de cada video: Claude escucha y mira el video y escribe `diseno.json` (lugares, ritmo, golpes de idea, silencios, risers, ambientes, cada sonido con su porqué); `tools/sonido.py --diseno` lo mezcla. Nunca una plantilla fija.
 - **1.6.0** — Fase de sonido (6b) con herramientas gratis y locales: `tools/sonido.py` pone sonidos reales en el cuadro exacto con la skill real-sfx (Clipwing, MIT) sobre la voz limpia (sin duplicar los efectos del render), voz protegida y −14 LUFS, y deja un reporte de dónde quedó cada sonido; earshot (MIT) escucha el resultado; `tools/openverse.py` arma una librería solo CC0 / dominio público con sus créditos. El plugin trae las instrucciones y las licencias, no los sonidos.
 - **1.5.0** — Efecto nuevo aprobado **150 pagina-editorial** (solo modo B-roll): papel fotografiado que rota, toma de B-roll del usuario en B/N dentro de un marco (encuadrada con `tools/encuadre.py`), titular de 2 líneas con la palabra clave en la paleta y párrafo con lo que dice. Variantes portada, columna y polaroid; vitrina en `vitrinas/150-pagina-editorial.html`.

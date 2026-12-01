@@ -289,3 +289,7 @@ Sistema recomendado: **Inter Tight** (voz 1) + **Instrument Serif Italic** (voz 
 | 62 | Fredoka | `@fontsource/fredoka` | OFL-1.1 | Redonda amable |
 | 63 | VT323 | `@fontsource/vt323` | OFL-1.1 | Terminal / VHS |
 | 64 | Press Start 2P | `@fontsource/press-start-2p` | OFL-1.1 | Pixel / videojuego |
+
+## 4. Texturas
+- Papeles fotografiados (`tx-foto-*`) y texturas por código: `biblioteca.md` → Texturas.
+- **Texture pack de Gio** (@dzn_gio, incluido con su autorización): 125 texturas en 14 tipos, `Componentes/assets/papel/gio/` con su índice `texturas.md`. Se rotan con `tools/textura.py`.

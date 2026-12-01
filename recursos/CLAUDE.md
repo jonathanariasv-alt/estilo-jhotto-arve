@@ -13,6 +13,7 @@ El objetivo no es "editar bien": es que cada video quede **al nivel de las vitri
 ## 1. Carpetas
 - `Material grabado/` — brutos del usuario. Nunca se modifican.
 - `Recursos/texturas/` — papeles. Vienen 3 texturas hechas con código; si el usuario fotografía sus propios papeles, se agregan aquí (nunca papel blanco liso).
+- `Componentes/assets/papel/gio/` — **Texture pack de Gio** (@dzn_gio, incluido con su autorización): 125 texturas en 14 tipos con su índice `texturas.md` (colores dominantes y usos: fondo completo, superposición, marco, recorte). Se eligen con `python tools/textura.py --video <video> --tipo <tipo>`: rota, pone primero los papeles fotografiados y nunca repite la misma textura seguida en un video. Las de color fuerte solo si su color está en la paleta medida.
 - `Recursos/recortes/` — PNG con fondo quitado, reutilizables.
 - `Recursos/sonidos/` — efectos propios generados con FFmpeg (15). Si se agrega uno nuevo: gratis (CC0 o generado con FFmpeg) y anotado en `Recursos/sonidos/LICENCIAS.txt`.
 - `Componentes/` — biblioteca de componentes de HyperFrames y proyecto de render (ver §3).
