@@ -45,9 +45,10 @@ tu-carpeta/
 - Unos 1,5 GB libres para los modelos locales (transcripción ~640 MB, recorte de persona ~170 MB, onnxruntime ~240 MB), descargados una sola vez.
 
 ## Versión
-1.6.2 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
+1.6.3 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
 
 ### Cambios
+- **1.6.3** — `tools/textura.py`: filtros `--color` (color dominante, para seguir la paleta del video) y `--solo-gio` (pruebas del pack sin los papeles fotografiados).
 - **1.6.2** — Texture pack de Gio (@dzn_gio, incluido con su autorización): 125 texturas optimizadas para video vertical (≤ 2160 px, JPG 85, sin metadatos, ninguna > 5 MB) en 14 tipos con índice `recursos/texturas/texturas.md`; `tools/textura.py` las rota sin repetir la misma seguida, después de los papeles fotografiados. Gracias, Gio.
 - **1.6.1** — Diseño sonoro propio de cada video: Claude escucha y mira el video y escribe `diseno.json` (lugares, ritmo, golpes de idea, silencios, risers, ambientes, cada sonido con su porqué); `tools/sonido.py --diseno` lo mezcla. Nunca una plantilla fija.
 - **1.6.0** — Fase de sonido (6b) con herramientas gratis y locales: `tools/sonido.py` pone sonidos reales en el cuadro exacto con la skill real-sfx (Clipwing, MIT) sobre la voz limpia (sin duplicar los efectos del render), voz protegida y −14 LUFS, y deja un reporte de dónde quedó cada sonido; earshot (MIT) escucha el resultado; `tools/openverse.py` arma una librería solo CC0 / dominio público con sus créditos. El plugin trae las instrucciones y las licencias, no los sonidos.

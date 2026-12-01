@@ -2,8 +2,8 @@
 # Igual que los papeles fotografiados: cuando el tipo es "papel", los fotografiados del usuario (tx-foto-*) van primero.
 # Lleva la cuenta en Trabajo/<video>/texturas_usadas.json (orden de uso en ese video).
 # Uso (desde Componentes/):
-#   py tools/textura.py --video MI_VIDEO --tipo papel            → assets/papel/gio/papel/gio_papel_04.jpg
-#   py tools/textura.py --video MI_VIDEO --tipo pared --orient vertical --tono claro
+#   py tools/textura.py --video IMG_0300 --tipo papel            → assets/papel/gio/papel/gio_papel_04.jpg
+#   py tools/textura.py --video IMG_0300 --tipo pared --orient vertical --tono claro
 #   py tools/textura.py --lista                                   → tipos y cantidades
 import argparse, json, os, sys
 from pathlib import Path
@@ -14,6 +14,8 @@ FOTOS = ["assets/papel/papel_foto_1_cuadricula_arrugada.jpg", "assets/papel/pape
 ap = argparse.ArgumentParser()
 ap.add_argument("--video"); ap.add_argument("--tipo"); ap.add_argument("--orient", choices=["vertical", "horizontal"])
 ap.add_argument("--tono", choices=["claro", "oscuro"]); ap.add_argument("--lista", action="store_true")
+ap.add_argument("--solo-gio", action="store_true", help="sin los papeles fotografiados (pruebas del pack)")
+ap.add_argument("--color", help="filtra por nombre de color dominante (ej. naranja, verde)")
 a = ap.parse_args()
 sys.stdout.reconfigure(encoding="utf-8")
 idx = json.load(open(GIO / "indice.json", encoding="utf8"))
@@ -27,9 +29,9 @@ def luz(hexa):
     h = hexa.lstrip("#"); r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 cand = [f for f in idx if f["tipo"] == a.tipo and (not a.orient or f["orient"] == a.orient)
-        and (not a.tono or (luz(f["hex"][0]) > 128) == (a.tono == "claro"))]
+        and (not a.tono or (luz(f["hex"][0]) > 128) == (a.tono == "claro")) and (not a.color or a.color in f["color"])]
 rutas = [f"assets/papel/gio/{f['archivo']}" for f in cand]
-fotos = [p for p in FOTOS if (RAIZ / p).exists()] if a.tipo == "papel" and a.tono != "oscuro" else []
+fotos = [p for p in FOTOS if (RAIZ / p).exists()] if a.tipo == "papel" and a.tono != "oscuro" and not a.solo_gio else []
 if not rutas and not fotos: sys.exit(f"No hay texturas de tipo {a.tipo} con esos filtros.")
 
 reg = RAIZ.parent / "Trabajo" / a.video / "texturas_usadas.json"
