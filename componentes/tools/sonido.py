@@ -3,6 +3,7 @@
 # voz limpia del video (la voz manda: voice-safe, −14 LUFS) y sin duplicar los efectos que ya traía el render:
 # la base se reconstruye SOLO con la voz, así los efectos viejos (sintéticos) desaparecen.
 #
+# Recortes en el diseño: "slice": [inicio, duración] (formato de real-sfx), no [inicio, fin].
 # Uso (desde Componentes/):
 #   py tools/sonido.py --html videos/<video>_vN.html --render ../Resultados/<video>_vN.mp4 \
 #        --trabajo ../Trabajo/<video>/sonido --salida ../Resultados/<video>_vN_sonido.mp4
@@ -58,13 +59,19 @@ for m in re.finditer(r"<(?:video|img|div)\b[^>]*\b(?:data-marco|data-broll)\b[^>
     st = re.search(r'data-start="([\d.]+)"', m.group(0))
     if st and not any(abs(e["t"] - float(st.group(1))) < 0.15 for e in eventos):
         eventos.append({"t": float(st.group(1)), "type": "whoosh", "len": 0.4, "g": 0.7})
+mapa_extra = {}
 if a.diseno:
-    eventos = [{k: v for k, v in e.items() if k in ("t", "type", "len", "g", "n")} for e in json.load(open(a.diseno, encoding="utf8"))]
+    D = json.load(open(a.diseno, encoding="utf8"))
+    if isinstance(D, dict):          # {"eventos": [...], "mapa": {tipo: {"ids": [{"id": N, "slice": [a, b]}], "role": ...}}}
+        mapa_extra = D.get("mapa", {}); D = D.get("eventos", [])
+    eventos = [{k: v for k, v in e.items() if k in ("t", "type", "len", "g", "n")} for e in D]
 eventos.sort(key=lambda e: e["t"])
 if not eventos: sys.exit("La composición no tiene momentos de efecto (<audio> de efectos ni entradas de B-roll).")
 json.dump(eventos, open(T / "eventos.json", "w"), indent=0)
 # papel corto (como el rasgado del estilo) y golpes sin graves (pasa-altos 140 Hz: no se suman al pecho de la voz)
-json.dump({"paper": {"pick": {"role": "paper"}, "slice": [0, 0.30]}}, open(T / "mapa.json", "w"))
+
+
+json.dump({"paper": {"pick": {"role": "paper"}, "slice": [0, 0.30]}, **mapa_extra}, open(T / "mapa.json", "w"))
 
 # ---------- 2. base = solo la voz ----------
 v = re.search(r'<video\b[^>]*data-has-audio="true"[^>]*>', html) or re.search(r"<video\b[^>]*>", html)
@@ -96,6 +103,8 @@ def campo(c, *ks, d=None):
 fila = []
 for c in cues:
     t = float(campo(c, "start", "t", "time", d=0)); dur = float(campo(c, "seg", "len", "dur", "length", d=0) or 0)
+    sl = c.get("slice")
+    if isinstance(sl, list) and len(sl) == 2: dur = float(sl[1])   # real-sfx: slice = [inicio, duración]
     f = campo(c, "file", "path", d="") or ""; g = campo(c, "gain_applied_db", "gain_db", "gain", d="")
     fila.append((t, dur, os.path.basename(str(f)), campo(c, "role", "label", "type", d=""), round(g, 1) if isinstance(g, (int, float)) else g))
 pisan = [(x[0], y[0]) for x, y in zip(fila, fila[1:]) if x[1] and x[0] + x[1] > y[0] + 0.08]   # colas con fundido ≤ 80 ms no cuentan

@@ -18,7 +18,7 @@
 #   (i) hojas de revisión visual: 1 cuadro cada 0,5 s, para mirarlas TODAS y calificar con la rúbrica
 #   Al final imprime el CONTROL DE CALIDAD de 7 puntos (pasa / no pasa). Nada se entrega si algo no pasa.
 # Convención: las capas que no son de delante llevan id sombra, fondo, gl, rasgo o fotos; una imagen que ES el video
-# (foto congelada) lleva data-es-video. Ninguna de ellas cuenta como "algo sobre el rostro".
+# (foto congelada) lleva data-es-video y el fondo de papel de una escena lleva class="fondo-escena". Ninguna cuenta como "algo sobre el rostro".
 # numpy<2 + opencv-contrib-python 4.11 + mediapipe 0.10.21 + ffmpeg + Node 22 + el CLI de HyperFrames (todo local y gratis).
 import argparse, json, os, re, shutil, subprocess, sys, glob
 import numpy as np
@@ -79,7 +79,7 @@ tiempos = [round(t, 2) for t in np.arange(0.25, dur - 0.05, a.paso)]
 proy = os.path.abspath(a.proyecto)
 tmp = os.path.join(proy, "_tmp", "medir_delante"); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp, exist_ok=True)
 html = open(a.html, encoding="utf8").read()
-html = html.replace("</style>", "  #sombra, #fondo, #gl, #rasgo, #fotos, [data-es-video], .fondo-plano { opacity: 0 !important; } html, body, #root { background: #000 !important; }\n  </style>", 1)
+html = html.replace("</style>", "  #sombra, #fondo, #gl, #rasgo, #fotos, [data-es-video], .fondo-plano, .fondo-escena { opacity: 0 !important; } html, body, #root { background: #000 !important; }\n  </style>", 1)
 idx = os.path.join(proy, "index.html"); respaldo = open(idx, encoding="utf8").read() if os.path.exists(idx) else None
 open(idx, "w", encoding="utf8").write(html)
 HF = "hyperframes@0.9.102"   # versión fija del Estilo Jhotto Arve (la de las vitrinas aprobadas)
@@ -93,9 +93,14 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 cara_json = os.path.join(proy, "_tmp", "cara_final.json")
 sh(f'"{sys.executable}" "{os.path.join(AQUI, "tools", "cara_fina.py")}" "{a.video}" "{cara_json}"')   # el mismo Python que corre medir.py (Windows y Mac)
 CARAS = json.load(open(cara_json, encoding="utf8")) if os.path.exists(cara_json) else []
+REALES = [c for c in CARAS if not c.get("estimada")]
 def dura_en(t):
-    if not CARAS: return None
-    c = min(CARAS, key=lambda c: abs(c["t"] - t)); x, y, w, h = c["dura_px"]; return (x, y, x + w, y + h)
+    # una cara "estimada" (no detectada en ese cuadro) solo cuenta si hay una real a menos de 0,5 s
+    # (en B-roll sin personas no hay rostro que proteger; en un video hablado, un texto que tapa la cara sí se atrapa)
+    if not REALES: return None
+    c = min(REALES, key=lambda c: abs(c["t"] - t))
+    if abs(c["t"] - t) > 0.5: return None
+    x, y, w, h = c["dura_px"]; return (x, y, x + w, y + h)
 for t in tiempos:
     zona = dura_en(t)
     if not zona: continue
@@ -144,7 +149,9 @@ for m_ in re.finditer(r"\.style\.top\s*=\s*\([^)]*[\s(]i\s*\*", fuente):        
 
 # ---------- (k) legibilidad, texto vertical y rostro medidos en el DOM real ----------
 tx_json = os.path.join(proy, "_tmp", "textos.json")
-sh(f'node "{os.path.join(AQUI, "tools", "textos.mjs")}" --html "{os.path.abspath(a.html)}" --cara "{cara_json}" --pantalla 1 --dur {dur} --salida "{tx_json}"', cwd=proy)
+cara_reales = os.path.join(proy, "_tmp", "cara_final_reales.json")
+json.dump(REALES, open(cara_reales, "w", encoding="utf8"))
+sh(f'node "{os.path.join(AQUI, "tools", "textos.mjs")}" --html "{os.path.abspath(a.html)}" --cara "{cara_reales}" --pantalla 1 --dur {dur} --salida "{tx_json}"', cwd=proy)
 TX = json.load(open(tx_json, encoding="utf8")) if os.path.exists(tx_json) else None
 if TX:
     vertical += [f'{v["t"]} s: {v["texto"]}' for v in TX["verticales"]]
@@ -198,6 +205,10 @@ if TX and TX.get("marcos") and CARAS:
         x, y, w, h = c["cara_px"]; cx, cy = x + w / 2, y + h / 2
         return any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] for r in rects)
     choques = [c for c in choques if not _cara_en_marco(c["t"])]
+# mientras una escena de papel (class="fondo-escena") cubre la pantalla, la toma de abajo no se ve: su cara no cuenta
+if TX and TX.get("escenas"):
+    esc = TX["escenas"]
+    choques = [c for c in choques if not any(abs(c["t"] - e) <= 0.13 for e in esc)]
 
 # ---------- (h) fondo de color plano (total) ----------
 plano = 0.0

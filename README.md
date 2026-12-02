@@ -45,9 +45,10 @@ tu-carpeta/
 - Unos 1,5 GB libres para los modelos locales (transcripción ~640 MB, recorte de persona ~170 MB, onnxruntime ~240 MB), descargados una sola vez.
 
 ## Versión
-1.6.3 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
+1.6.4 · HyperFrames fijo en **0.9.102** · Parakeet tdt-0.6b-v3 · gl-transitions 3.4.0 · Fontsource 5.3.0.
 
 ### Cambios
+- **1.6.4** — Control de calidad más fino para B-roll: la cara se detecta con MediaPipe (OpenCV de respaldo) y se descartan luces (bombillos, velas, sol) que parecían caras; una cara estimada solo cuenta si hay una real a menos de 0,5 s; el fondo de papel de una escena (`class="fondo-escena"`) no cuenta como algo sobre el rostro; `sonido.py` acepta un `diseno.json` con su propio `mapa` y mide bien los tramos `[inicio, duración]`; `openverse.py` suma tipos de sonido de lugares y acciones (avión, burbujas, agua, parrilla, marcador, pasos, carretera, velas).
 - **1.6.3** — `tools/textura.py`: filtros `--color` (color dominante, para seguir la paleta del video) y `--solo-gio` (pruebas del pack sin los papeles fotografiados).
 - **1.6.2** — Texture pack de Gio (@dzn_gio, incluido con su autorización): 125 texturas optimizadas para video vertical (≤ 2160 px, JPG 85, sin metadatos, ninguna > 5 MB) en 14 tipos con índice `recursos/texturas/texturas.md`; `tools/textura.py` las rota sin repetir la misma seguida, después de los papeles fotografiados. Gracias, Gio.
 - **1.6.1** — Diseño sonoro propio de cada video: Claude escucha y mira el video y escribe `diseno.json` (lugares, ritmo, golpes de idea, silencios, risers, ambientes, cada sonido con su porqué); `tools/sonido.py --diseno` lo mezcla. Nunca una plantilla fija.

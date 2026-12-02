@@ -72,7 +72,7 @@ await ev("document.fonts.ready.then(()=>1)");
 // cabeza "dura": el mentón sale de la proporción de la cara (1,3 × ancho de la frente), no de la piel,
 // porque la mano o el cuello bajo la barbilla inflan la caja de piel. 60 px sobre el pelo y 30 px a los lados y bajo el mentón.
 function cabezaDura([x, y, w]) { const x0 = x - 0.06 * w - 30, y0 = y - 80 - 60, x1 = x + 1.06 * w + 30, y1 = y + 1.3 * w + 30; return [x0, y0, x1 - x0, y1 - y0]; }
-const CARA = args.cara && existsSync(args.cara) ? JSON.parse(readFileSync(args.cara, "utf8")).map((c) => ({ t: c.t, p: c.prohibida_px, h: c.cara_px && cabezaDura(c.cara_px) })).filter((c) => c.p && c.h) : null;
+const CARA = args.cara && existsSync(args.cara) ? JSON.parse(readFileSync(args.cara, "utf8")).map((c) => ({ t: c.t, p: c.prohibida_px, h: c.dura_px || (c.cara_px && cabezaDura(c.cara_px)) })).filter((c) => c.p && c.h) : null;
 await ev("window.__cara = " + JSON.stringify(CARA) + "; window.__pantalla = " + (args.pantalla === "1" ? "true" : "false"));
 const dur = parseFloat(args.dur || (await ev("Math.max(...Object.values(window.__timelines).map(t=>t.duration()))")));
 
@@ -99,11 +99,12 @@ const MEDIR = `(${function (t, ZS) {
     const C = window.__cara; let a = C[0], b = C[C.length - 1];
     for (let i = 0; i < C.length - 1; i++) if (C[i].t <= tv && C[i + 1].t >= tv) { a = C[i]; b = C[i + 1]; break; }
     const u = b.t > a.t ? Math.min(1, Math.max(0, (tv - a.t) / (b.t - a.t))) : 0;
+    if (Math.min(Math.abs(tv - a.t), Math.abs(tv - b.t)) > 0.5) a.h = null;   // sin cara real cerca: nada que proteger
     const rv = window.__pantalla ? { left: 0, top: 0, width: 1080, height: 1920 } : vid.getBoundingClientRect(), sx = window.__pantalla ? 1 : rv.width / (vid.offsetWidth || 1080), sy = window.__pantalla ? 1 : rv.height / (vid.offsetHeight || 1920);
     const mapa = (q) => [rv.left + q[0] * sx, rv.top + q[1] * sy, rv.left + (q[0] + q[2]) * sx, rv.top + (q[1] + q[3]) * sy].map((v) => Math.round(v));
     // duro: cabeza (pelo → mentón) + 30 px a los lados y abajo, 60 px sobre el pelo · aviso: zona prohibida completa (+86 px, 150 px sobre el pelo)
-    cara = mapa(a.h.map((v, k) => v + (b.h[k] - v) * u));
-    margen = mapa(a.p.map((v, k) => v + (b.p[k] - v) * u));
+    if (a.h) { cara = mapa(a.h.map((v, k) => v + (b.h[k] - v) * u));
+    margen = mapa(a.p.map((v, k) => v + (b.p[k] - v) * u)); }
   }
   // tomas dentro de marcos (data-marco): qué parte del marco se ve, cómo se ajusta la imagen y en qué segundo de la toma va
   const marcos = [];
@@ -188,15 +189,17 @@ const MEDIR = `(${function (t, ZS) {
   const zona = T.filter((o) => { const [x0, y0, x1, y1] = o.vis; if (x1 <= x0 || y1 <= y0) return false; return y0 < ZS.arriba || y1 > ZS.abajo || x0 < ZS.lado || x1 > 1080 - ZS.lado || (x1 > ZS.bx && y1 > ZS.by); }).map((o) => ({ texto: o.texto, caja: o.vis }));
   const rostro = cara ? T.filter((o) => { const v = o.vis; return v[2] > cara[0] && v[0] < cara[2] && v[3] > cara[1] && v[1] < cara[3]; }).map((o) => ({ texto: o.texto, caja: o.vis })) : [];
   const enMargen = margen ? T.filter((o) => { const v = o.vis; return v[2] > margen[0] && v[0] < margen[2] && v[3] > margen[1] && v[1] < margen[3]; }).length : 0;
-  return { marcos, cara, margen, enMargen, rostro, textos: T.length, cortados: T.filter((o) => o.cortado).map((o) => ({ texto: o.texto, caja: o.caja })), verticales: T.filter((o) => o.vertical).map((o) => o.texto), pisados, zona };
+  const escena = [...document.querySelectorAll(".fondo-escena")].some((e) => vivo(e) && opac(e) > 0.5);
+  return { escena, marcos, cara, margen, enMargen, rostro, textos: T.length, cortados: T.filter((o) => o.cortado).map((o) => ({ texto: o.texto, caja: o.caja })), verticales: T.filter((o) => o.vertical).map((o) => o.texto), pisados, zona };
 }})`;
 
-const rep = { cortados: [], pisados: [], verticales: [], zona: [], rostro: [], caras: [], marcos: [], muestras: 0 };
+const rep = { cortados: [], pisados: [], verticales: [], zona: [], rostro: [], caras: [], marcos: [], escenas: [], muestras: 0 };
 for (let t = 0.25; t < dur - 0.02; t += PASO) {
   const tt = Math.round(t * 100) / 100;
   const r = await ev(`${MEDIR}(${tt}, ${JSON.stringify({ ...ZS, sep: SEP })})`);
   rep.muestras++;
   if (r.cara) rep.caras.push({ t: tt, caja: r.cara, margen: r.margen }); if (r.enMargen) rep.avisos_margen = (rep.avisos_margen || 0) + 1;
+  if (r.escena) rep.escenas.push(tt);
   for (const m of r.marcos) rep.marcos.push({ t: tt, ...m });
   for (const k of ["cortados", "pisados", "zona", "rostro"]) for (const x of r[k]) rep[k].push({ t: tt, ...x });
   for (const x of r.verticales) rep.verticales.push({ t: tt, texto: x });

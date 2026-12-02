@@ -17,6 +17,33 @@ frontal = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface
 alt = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_alt2.xml")
 perfil = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_profileface.xml")
 
+try:   # MediaPipe (más preciso, pocos falsos positivos en follaje, texto o agua); si no está, Haar de OpenCV
+    import os as _os; _os.environ.setdefault("GLOG_minloglevel", "3")
+    import mediapipe as _mp
+    _MPF = _mp.solutions.face_detection.FaceDetection(model_selection=1, min_detection_confidence=0.6)
+except Exception:
+    _MPF = None
+
+def detectar_mp(rgb):
+    r = _MPF.process(rgb)
+    if not r.detections: return None
+    caras = []
+    for d in r.detections:
+        b = d.location_data.relative_bounding_box
+        caras.append((b.xmin * W, b.ymin * H, b.width * W, b.height * H))
+    caras = [c for c in caras if c[2] > 12]
+    # descarta luces (bombillos, sol, velas): una "cara" con más de un cuarto de píxeles quemados no es una cara
+    def quemada(c):
+        x, y, w, h = [int(round(v)) for v in c]
+        z = rgb[max(0, y):max(0, y) + max(1, h), max(0, x):max(0, x) + max(1, w)]
+        if not z.size: return False
+        m = z.astype(float).mean(axis=2)
+        if float((m > 205).mean()) > 0.2 or float((m > 230).mean()) > 0.06: return True   # luz muy brillante o un punto de luz
+        b = m[m > 180]   # bombillo: mancha clara y plana (sin textura de piel) sobre fondo oscuro
+        return b.size > 0 and float((m > 180).mean()) > 0.12 and float(b.std()) < 18
+    caras = [c for c in caras if not quemada(c)]
+    return max(caras, key=lambda b: b[2] * b[3] - 2 * abs(b[0] + b[2] / 2 - W / 2)) if caras else None
+
 def detectar(g):
     g = cv2.equalizeHist(g)
     for c in (frontal, alt, perfil):
@@ -27,7 +54,12 @@ def detectar(g):
             return max(f, key=lambda b: b[2] * b[3] - 2 * abs(b[0] + b[2] / 2 - W / 2))
     return None
 
-det = [detectar(g) for g in cuadros]
+if _MPF:
+    raw_c = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-vf", f"fps={1/paso},scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    color = np.frombuffer(raw_c, np.uint8).reshape(-1, H, W, 3)
+    det = [detectar_mp(np.ascontiguousarray(c)) for c in color]
+else:
+    det = [detectar(g) for g in cuadros]
 # huecos: se rellenan con la detección más cercana en el tiempo (la cara no salta)
 ok = [i for i, d in enumerate(det) if d is not None]
 res = []
@@ -39,7 +71,8 @@ for i in range(len(cuadros)):
         d = det[i]; estimada = False
     x, y, w, h = [int(v) * K for v in d]
     x0, x1 = x - 0.12 * w - 24, x + 1.12 * w + 24
-    y0, y1 = y - 0.40 * h - 24, y + 1.12 * h + 24          # pelo arriba, mentón abajo
+    # pelo arriba, mentón abajo: la caja de MediaPipe ya llega a la barbilla; la de Haar se queda en la boca
+    y0, y1 = (y - 0.45 * h - 24, y + 1.0 * h + 24) if _MPF else (y - 0.40 * h - 24, y + 1.12 * h + 24)
     dura = [round(x0), round(y0), round(x1 - x0), round(y1 - y0)]
     pro = [round(x0 - 86), round(y0 - 150), round(x1 - x0 + 172), round(y1 - y0 + 236)]
     res.append({"t": round(i * paso, 2), "cara_px": [x, y, w, h], "dura_px": dura, "prohibida_px": pro, "estimada": estimada})

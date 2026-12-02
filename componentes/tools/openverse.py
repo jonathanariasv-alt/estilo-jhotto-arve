@@ -11,6 +11,11 @@ TIPOS = {   # carpeta: (búsqueda, duración mín. y máx. en s)
     "click": ("click", 0.01, 2), "page_turn": ("page turn", 0.2, 5), "camera_shutter": ("camera shutter", 0.05, 3),
     "ambiente_ciudad": ("city ambience", 10, 180), "ambiente_cafe": ("cafe ambience", 10, 180),
     "ambiente_lluvia": ("rain ambience", 10, 180),
+    "avion_cabina": ("airplane cabin ambience", 8, 180), "burbujas": ("underwater bubbles", 0.5, 20),
+    "agua_salpicar": ("water splash", 0.3, 6), "fichas_tablero": ("split flap", 0.2, 8),
+    "parrilla": ("sizzle grill", 2, 60), "marcador": ("marker writing", 0.3, 8),
+    "pasos_madera": ("footsteps wood", 1, 20), "carretera_noche": ("car interior road", 8, 180),
+    "velas_fuego": ("candle fire crackle", 3, 120),
 }
 UA = {"User-Agent": "editor-video-local/1.0"}   # cliente genérico, sin datos personales
 
